@@ -28,9 +28,11 @@ void python_clear_dll();
 
 #define _Py_NoneStruct (*static_cast<PyObject*>(pointer__Py_NoneStruct))
 #define _Py_NotImplementedStruct (*static_cast<PyObject*>(pointer__Py_NotImplementedStruct))
-#define _Py_TrueStruct (*static_cast<PyIntObject*>(pointer__Py_TrueStruct))
+#define _Py_FalseStruct (*static_cast<PyLongObject*>(pointer__Py_FalseStruct))
+#define _Py_TrueStruct (*static_cast<PyLongObject*>(pointer__Py_TrueStruct))
 #define _Py_ZeroStruct (*static_cast<PyIntObject*>(pointer__Py_ZeroStruct))
 
+#define PyExc_OSError (*static_cast<PyObject**>(pointer_PyExc_OSError))
 #define PyExc_RuntimeError (*static_cast<PyObject**>(pointer_PyExc_RuntimeError))
 #define PyExc_SystemExit (*static_cast<PyObject**>(pointer_PyExc_SystemExit))
 #define PyExc_TypeError (*static_cast<PyObject**>(pointer_PyExc_TypeError))

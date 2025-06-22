@@ -11,6 +11,6 @@ Spyce dir:
 ssl dir:
   Contains cert.pem which holds root certificates for use with the python _ssl library.
 
-python27.zlib
+python34.zlib
   This is a zip archive containing pre-compiled core .py python libraries. It was generetad using
   addons/script.python.tools/default.py on Xbox.
