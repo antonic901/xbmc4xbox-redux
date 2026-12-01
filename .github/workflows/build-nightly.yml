@@ -1,7 +1,48 @@
-name: Build Nightly
+name: Build 4.x Release
 
 on:
   workflow_dispatch:
+    inputs:
+      channel:
+        description: Channel embedded in the application
+        required: true
+        type: choice
+        default: stable
+        options:
+          - stable
+          - nightly
+      migrate_legacy:
+        description: Also publish stable 4.0.0 to the legacy nightly endpoint
+        type: boolean
+        default: false
+      updater_tag:
+        description: xbmc-updater release tag containing the migration fixes
+        required: true
+        type: string
+      major:
+        default: "4"
+        description: Major version (non-negative integer)
+        required: true
+        type: string
+      minor:
+        default: "0"
+        description: Minor version (non-negative integer)
+        required: true
+        type: string
+      patch:
+        default: "0"
+        description: Patch version (non-negative integer)
+        required: true
+        type: string
+
+
+permissions:
+  contents: write
+
+# Both publishing paths can update the legacy nightly assets.
+concurrency:
+  group: release-4x
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -9,10 +50,21 @@ jobs:
       - self-hosted
 
     steps:
-      - name: Checkout master branch
+      - name: Validate migration request
+        shell: pwsh
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          VERSION: ${{ inputs.major }}.${{ inputs.minor }}.${{ inputs.patch }}
+          MIGRATE_LEGACY: ${{ inputs.migrate_legacy }}
+        run: |
+          if ($env:MIGRATE_LEGACY -eq 'true' -and ($env:CHANNEL -ne 'stable' -or $env:VERSION -ne '4.0.0')) {
+            throw 'Legacy migration must publish stable 4.0.0.'
+          }
+
+      - name: Checkout 4.x branch
         uses: actions/checkout@v4
         with:
-          ref: master
+          ref: 4.x
           submodules: recursive
 
       - name: Generate version.txt
@@ -30,25 +82,47 @@ jobs:
 
       - name: Download XBMC updater
         shell: pwsh
+        env:
+          UPDATER_TAG: ${{ inputs.updater_tag }}
         run: |
           $repo = "xbmc4xbox/xbmc-updater"
           $assetName = "updater.xbe"
-          $release = Invoke-RestMethod "https://api.github.com/repos/$repo/releases/latest"
+          $tag = [Uri]::EscapeDataString($env:UPDATER_TAG)
+          $release = Invoke-RestMethod "https://api.github.com/repos/$repo/releases/tags/$tag"
           $asset = $release.assets | Where-Object { $_.name -eq $assetName }
           if (-not $asset) {
-              Write-Error "updater.xbe not found in latest release"
+              Write-Error "updater.xbe not found in selected release"
               exit 1
           }
           Invoke-WebRequest $asset.browser_download_url -OutFile $assetName
 
       - name: Generate svn_rev.h
         shell: powershell
+        env:
+          APP_CHANNEL: ${{ inputs.channel }}
+          APP_VERSION_MAJOR: ${{ inputs.major }}
+          APP_VERSION_MINOR: ${{ inputs.minor }}
+          APP_VERSION_PATCH: ${{ inputs.patch }}
         run: |
-          $template = Get-Content ".\xbmc\xbox\svn_rev.tmpl"
-          $rev = git rev-parse --short origin/master
+          foreach ($component in @('MAJOR', 'MINOR', 'PATCH')) {
+            $value = [Environment]::GetEnvironmentVariable("APP_VERSION_$component")
+            if ($value -cnotmatch '\A(0|[1-9][0-9]*)\z') {
+              throw "$component version must be a non-negative integer without leading zeros."
+            }
+          }
+          $template = Get-Content ".\xbmc\xbox\svn_rev.tmpl" -Raw
+          $rev = git rev-parse --short HEAD
+          if ($LASTEXITCODE -ne 0) { throw "Failed to read the build revision." }
           $date = Get-Date -Format "yyyy-MM-dd HH:mm"
-          $output = $template -replace '\$WCREV\$', "$rev-py2" -replace '\$WCDATE\$', $date
-          $output | Set-Content ".\xbmc\xbox\svn_rev.h"
+          $version = "$env:APP_VERSION_MAJOR.$env:APP_VERSION_MINOR.$env:APP_VERSION_PATCH"
+          $output = $template.Replace('$APP_CHANNEL$', $env:APP_CHANNEL).
+            Replace('$APP_VERSION_MAJOR$', $env:APP_VERSION_MAJOR).
+            Replace('$APP_VERSION_MINOR$', $env:APP_VERSION_MINOR).
+            Replace('$APP_VERSION_PATCH$', $env:APP_VERSION_PATCH).
+            Replace('$APP_VERSION_CODE$', $version).
+            Replace('$WCREV$', $rev).
+            Replace('$WCDATE$', $date)
+          $output | Set-Content ".\xbmc\xbox\svn_rev.h" -Encoding ASCII
 
       - name: Generate XBMC Python bindings
         run: |
@@ -58,16 +132,42 @@ jobs:
       - name: Build XBMC
         run: .\Build.bat noprompt build1
 
-      - name: Create Nightly Release
+      - name: Prepare compatible updater archive
+        shell: pwsh
+        run: Copy-Item XBMC4Xbox.tar Xodi.tar -Force
+
+      - name: Create Stable Release
+        if: inputs.channel == 'stable'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: nightly
-          name: Nightly build
+          tag_name: ${{ inputs.major }}.${{ inputs.minor }}.${{ inputs.patch }}
+          target_commitish: 4.x
+          name: XBMC4Xbox ${{ inputs.major }}.${{ inputs.minor }}.${{ inputs.patch }}
           files: |
             XBMC4XBOX.zip
             XBMC4Xbox.tar
+            Xodi.tar
             version.txt
-          body: "Automated nightly build."
+          fail_on_unmatched_files: true
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Old applications only check this tag, regardless of the payload's channel.
+      - name: Publish Nightly or Legacy Migration
+        if: inputs.channel == 'nightly' || inputs.migrate_legacy
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: nightly
+          name: ${{ inputs.migrate_legacy && 'Upgrade to stable 4.0.0' || 'Nightly build' }}
+          files: |
+            XBMC4XBOX.zip
+            XBMC4Xbox.tar
+            Xodi.tar
+            version.txt
+          fail_on_unmatched_files: true
+          body: ${{ inputs.migrate_legacy && 'Migration build for existing 4.x users. Installs stable 4.0.0.' || 'Automated nightly build.' }}
           draft: false
           prerelease: true
         env:

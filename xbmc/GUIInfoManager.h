@@ -38,7 +38,7 @@
 
 // NOTE: Version string MUST NOT contain spaces.  It is used in the HTTP request user agent.
 #ifdef SVN_REV
-#define VERSION_STRING "4.0-"SVN_REV
+#define VERSION_STRING APP_VERSION_MAJOR "." APP_VERSION_MINOR "-" SVN_REV
 #else
 #define VERSION_STRING "4.0-dev-py2"
 #endif
