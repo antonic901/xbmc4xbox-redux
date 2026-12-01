@@ -18,6 +18,7 @@
 #include "cores/playercorefactory/PlayerCoreFactory.h"
 #include "favourites/FavouritesService.h"
 #include "input/InputManager.h"
+#include "insignia/InsigniaManager.h"
 #include "interfaces/generic/ScriptInvocationManager.h"
 #include "interfaces/python/XBPython.h"
 #include "network/Network.h"
@@ -84,6 +85,7 @@ bool CServiceManager::InitStageTwo(const std::string& profilesUserDataFolder)
   m_inputManager = boost::movelib::make_unique<CInputManager>();
   m_inputManager->InitializeInputs();
 
+  m_insigniaManager = boost::movelib::make_unique<CInsigniaManager>();
   m_weatherManager = boost::movelib::make_unique<CWeatherManager>();
 
   m_mediaManager = boost::movelib::make_unique<CMediaManager>();
@@ -115,6 +117,7 @@ void CServiceManager::DeinitStageTwo()
   init_level = 1;
 
   m_weatherManager.reset();
+  m_insigniaManager.reset();
   m_inputManager.reset();
   m_contextMenuManager.reset();
   m_serviceAddons.reset();
@@ -189,6 +192,11 @@ CInputManager& CServiceManager::GetInputManager()
 CNetwork& CServiceManager::GetNetwork()
 {
   return *m_network;
+}
+
+CInsigniaManager& CServiceManager::GetInsigniaManager()
+{
+  return *m_insigniaManager;
 }
 
 CWeatherManager& CServiceManager::GetWeatherManager()

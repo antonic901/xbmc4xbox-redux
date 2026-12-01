@@ -32,6 +32,7 @@ class XBPython;
 class CFavouritesService;
 class CNetwork;
 class CWinSystemBase;
+class CInsigniaManager;
 class CWeatherManager;
 
 class CInputManager;
@@ -70,6 +71,7 @@ public:
   CFavouritesService& GetFavouritesService();
   CInputManager& GetInputManager();
 
+  CInsigniaManager& GetInsigniaManager();
   CWeatherManager& GetWeatherManager();
 
   CPlayerCoreFactory& GetPlayerCoreFactory();
@@ -91,6 +93,7 @@ protected:
   boost::movelib::unique_ptr<CFavouritesService> m_favouritesService;
   boost::movelib::unique_ptr<CInputManager> m_inputManager;
   boost::movelib::unique_ptr<CNetwork> m_network;
+  boost::movelib::unique_ptr<CInsigniaManager> m_insigniaManager;
   boost::movelib::unique_ptr<CWeatherManager> m_weatherManager;
   boost::movelib::unique_ptr<CPlayerCoreFactory> m_playerCoreFactory;
   boost::movelib::unique_ptr<CDatabaseManager> m_databaseManager;

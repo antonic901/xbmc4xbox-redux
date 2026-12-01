@@ -10,6 +10,7 @@
 
 #include "guilib/guiinfo/AddonsGUIInfo.h"
 #include "guilib/guiinfo/GUIControlsGUIInfo.h"
+#include "guilib/guiinfo/InsigniaGUIInfo.h"
 #include "guilib/guiinfo/LibraryGUIInfo.h"
 #include "guilib/guiinfo/MusicGUIInfo.h"
 #include "guilib/guiinfo/PicturesGUIInfo.h"
@@ -139,6 +140,7 @@ private:
   CSystemGUIInfo m_systemGUIInfo;
   CVideoGUIInfo m_videoGUIInfo;
   CVisualisationGUIInfo m_visualisationGUIInfo;
+  CInsigniaGUIInfo m_insigniaGUIInfo;
   CWeatherGUIInfo m_weatherGUIInfo;
 };
 
