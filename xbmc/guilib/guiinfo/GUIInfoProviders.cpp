@@ -25,6 +25,7 @@ CGUIInfoProviders::CGUIInfoProviders()
   RegisterProvider(&m_playerGUIInfo);
   RegisterProvider(&m_libraryGUIInfo);
   RegisterProvider(&m_addonsGUIInfo);
+  RegisterProvider(&m_insigniaGUIInfo);
   RegisterProvider(&m_weatherGUIInfo);
   RegisterProvider(&m_systemGUIInfo);
   RegisterProvider(&m_visualisationGUIInfo);
@@ -37,6 +38,7 @@ CGUIInfoProviders::~CGUIInfoProviders()
   UnregisterProvider(&m_visualisationGUIInfo);
   UnregisterProvider(&m_systemGUIInfo);
   UnregisterProvider(&m_weatherGUIInfo);
+  UnregisterProvider(&m_insigniaGUIInfo);
   UnregisterProvider(&m_addonsGUIInfo);
   UnregisterProvider(&m_libraryGUIInfo);
   UnregisterProvider(&m_playerGUIInfo);

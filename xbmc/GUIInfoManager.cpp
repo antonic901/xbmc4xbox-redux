@@ -1169,6 +1169,42 @@ const infomap player_process[] = {{"videodecoder", PLAYER_PROCESS_VIDEODECODER},
                                   {"videoscantype", PLAYER_PROCESS_VIDEOSCANTYPE}};
 
 /// \page modules__infolabels_boolean_conditions
+/// \subsection modules__infolabels_boolean_conditions_Insignia Insignia
+/// \table_start
+///   \table_h3{ Labels, Type, Description }
+///   \table_row3{   <b>`Insignia.IsFetched`</b>,
+///                  \anchor Insignia_IsFetched
+///                  _boolean_,
+///     @return **True** when downloaded Insignia data is available.
+///     <p>
+///   }
+///   \table_row3{   <b>`Insignia.GamesSupported`</b>,
+///                  \anchor Insignia_GamesSupported
+///                  _string_,
+///     @return The number of games supported by Insignia.
+///     <p>
+///   }
+///   \table_row3{   <b>`Insignia.RegisteredUsers`</b>,
+///                  \anchor Insignia_RegisteredUsers
+///                  _string_,
+///     @return The number of users registered with Insignia.
+///     <p>
+///   }
+///   \table_row3{   <b>`Insignia.OnlineUsers`</b>,
+///                  \anchor Insignia_OnlineUsers
+///                  _string_,
+///     @return The number of users online when Insignia statistics were last fetched.
+///     <p>
+///   }
+/// \table_end
+///
+/// -----------------------------------------------------------------------------
+const infomap insignia[] =       {{ "isfetched",        INSIGNIA_IS_FETCHED },
+                                  { "gamessupported",   INSIGNIA_GAMES_SUPPORTED },
+                                  { "registeredusers",  INSIGNIA_REGISTERED_USERS },
+                                  { "onlineusers",      INSIGNIA_ONLINE_USERS }};
+
+/// \page modules__infolabels_boolean_conditions
 /// \subsection modules__infolabels_boolean_conditions_Weather Weather
 /// \table_start
 ///   \table_h3{ Labels, Type, Description }
@@ -8718,6 +8754,14 @@ int CGUIInfoManager::TranslateSingleString(const std::string &strCondition, bool
       {
         if (prop.name == addons[i].str && prop.num_params() == 2)
           return AddMultiInfo(CGUIInfo(addons[i].val, prop.param(0), prop.param(1)));
+      }
+    }
+    else if (cat.name == "insignia")
+    {
+      for (size_t i = 0; i < sizeof(insignia) / sizeof(infomap); ++i)
+      {
+        if (prop.name == insignia[i].str)
+          return insignia[i].val;
       }
     }
     else if (cat.name == "weather")

@@ -146,6 +146,11 @@ CRenderSystemBase* CServiceBroker::GetRenderSystem()
   return NULL;
 }
 
+CInsigniaManager& CServiceBroker::GetInsigniaManager()
+{
+  return g_application.m_ServiceManager->GetInsigniaManager();
+}
+
 CWeatherManager& CServiceBroker::GetWeatherManager()
 {
   return g_application.m_ServiceManager->GetWeatherManager();

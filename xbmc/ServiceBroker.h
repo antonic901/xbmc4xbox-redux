@@ -46,6 +46,7 @@ class CInputManager;
 class CNetwork;
 class CWinSystemBase;
 class CRenderSystemBase;
+class CInsigniaManager;
 class CWeatherManager;
 class CPlayerCoreFactory;
 class CDatabaseManager;
@@ -86,6 +87,7 @@ public:
   static bool IsAddonInterfaceUp();
   static bool IsServiceManagerUp();
   static CNetwork& GetNetwork();
+  static CInsigniaManager& GetInsigniaManager();
   static CWeatherManager& GetWeatherManager();
   static CPlayerCoreFactory& GetPlayerCoreFactory();
   static CDatabaseManager& GetDatabaseManager();
