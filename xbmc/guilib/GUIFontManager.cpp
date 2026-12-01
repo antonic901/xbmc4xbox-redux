@@ -398,6 +398,10 @@ CGUIFont* GUIFontManager::GetDefaultFont(bool border)
 
 void GUIFontManager::Clear()
 {
+  for (size_t i = 0; i < m_vecFonts.size(); ++i)
+  {
+    delete m_vecFonts[i];
+  }
   m_vecFonts.clear();
   m_vecFontFiles.clear();
   m_vecFontInfo.clear();
