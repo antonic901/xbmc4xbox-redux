@@ -16,7 +16,12 @@
 #include "utils/StringUtils.h"
 #include "utils/log.h"
 
-#define INSIGNIA_API "https://insignia-notify-job-app.fly.dev/api/"
+#include <algorithm>
+
+namespace
+{
+const std::string INSIGNIA_API = "https://insignia.live/api/v2/titles";
+}
 
 static bool MakeRequest(const std::string& strURL, std::string& strResponse)
 {
@@ -35,84 +40,73 @@ bool CInsigniaJob::DoWork()
     return false;
 
   std::string strResponse;
-  std::string strURL = StringUtils::Format("%sgames", INSIGNIA_API);
-  if (!MakeRequest(strURL, strResponse))
+  if (!MakeRequest(INSIGNIA_API + "?sort=active_user_count", strResponse))
     return false;
 
-  CVariant body = CJSONVariantParser::Parse(strResponse);
-  if (!body.isMember("games") || !body["games"].isArray())
+  const CVariant titles = CJSONVariantParser::Parse(strResponse);
+  if (!titles.isArray())
     return false;
 
-  const CVariant &value = body["games"];
-  for (CVariant::const_iterator_array it = value.begin_array(); it != value.end_array(); it++)
+  unsigned int activeUserCount = 0;
+  std::vector<game_info> games;
+  for (unsigned int i = 0; i < titles.size() && i < 11; ++i)
   {
-    const CVariant &val = *it;
-    game_info game = game_info();
-    if (val.isMember("code") && val["code"].isString())
-      game.code = val["code"].asString();
+    const CVariant& title = titles[i];
+    if (!title["hex_id"].isString() || !title["name"].isString() ||
+        !title["active_user_count"].isInteger())
+      continue;
 
-    if (val.isMember("name") && val["name"].isString())
-      game.name = val["name"].asString();
+    const std::string hexId = StringUtils::ToUpper(title["hex_id"].asString());
+    if (hexId != "FFFE07D1")
+    {
+      game_info game = game_info();
+      game.code = hexId;
+      game.name = title["name"].asString();
+      game.serial = StringUtils::ToUpper(title["id"].asString());
+      game.active_users = title["active_user_count"].asInteger();
+      games.push_back(game);
 
-    if (val.isMember("serial") && val["serial"].isString())
-      game.serial = val["serial"].asString();
-
-    if (val.isMember("url") && val["url"].isString())
-      game.url = val["url"].asString();
-
-    if (val.isMember("last_active_sessions") && val["last_active_sessions"].isInteger())
-      game.last_active_sessions = val["last_active_sessions"].asInteger();
-
-    if (val.isMember("last_active_users") && val["last_active_users"].isInteger())
-      game.last_active_users = val["last_active_users"].asInteger();
-
-    if (val.isMember("active_users") && val["active_users"].isInteger())
-      game.active_users = val["active_users"].asInteger();
-
-    if (val.isMember("active_sessions") && val["active_sessions"].isInteger())
-      game.active_sessions = val["active_sessions"].asInteger();
-
-    if (val.isMember("thumbnail") && val["thumbnail"].isString())
-      game.thumbnail = val["thumbnail"].asString();
-
-    if (val.isMember("online_users") && val["online_users"].isInteger())
-      game.online_users = val["online_users"].asInteger();
-
-    if (val.isMember("has_live_aware_feature") && val["has_live_aware_feature"].isBoolean())
-      game.has_live_aware_feature = val["has_live_aware_feature"].asBoolean();
-
-    if (val.isMember("has_matchmaking_feature") && val["has_matchmaking_feature"].isBoolean())
-      game.has_matchmaking_feature = val["has_matchmaking_feature"].asBoolean();
-
-    if (val.isMember("has_leaderboards_feature") && val["has_leaderboards_feature"].isBoolean())
-      game.has_leaderboards_feature = val["has_leaderboards_feature"].asBoolean();
-
-    if (val.isMember("has_user_generated_content_feature") && val["has_user_generated_content_feature"].isBoolean())
-      game.has_user_generated_content_feature = val["has_user_generated_content_feature"].asBoolean();
-
-    m_info.m_games.push_back(game);
+      activeUserCount += game.active_users;
+    }
   }
 
-  strURL = StringUtils::Format("%sstats", INSIGNIA_API);
-  if (!MakeRequest(strURL, strResponse))
-    return false;
+  for (std::vector<game_info>::iterator it = games.begin(); it != games.end(); ++it)
+  {
+    game_info& game = *it;
+    strResponse.clear();
+    if (!MakeRequest(INSIGNIA_API + "/" + game.code, strResponse))
+      continue;
 
-  body = CJSONVariantParser::Parse(strResponse);
-  if (!body.isMember("stats") || !body["stats"].isObject())
-    return false;
+    const CVariant details = CJSONVariantParser::Parse(strResponse);
+    if (!details.isObject())
+      continue;
 
-  const CVariant &obj = body["stats"];
-  if (obj.isMember("games_supported") && obj["games_supported"].isString())
-    m_info.games_supported = obj["games_supported"].asString();
+    game.thumbnail = details["icon_url"].asString();
+    game.online_users = details["online_count"].asInteger();
+    game.active_sessions = details["match_sessions_count"].asInteger();
+    const CVariant& features = details["features"];
+    if (!features.isArray())
+      continue;
 
-  if (obj.isMember("registered_users") && obj["registered_users"].isString())
-    m_info.registered_users = obj["registered_users"].asString();
+    for (CVariant::const_iterator_array feature = features.begin_array(); feature != features.end_array(); ++feature)
+    {
+      const std::string name = feature->asString();
+      if (StringUtils::EqualsNoCase(name, "Live Aware"))
+        game.has_live_aware_feature = true;
+      else if (StringUtils::EqualsNoCase(name, "Matchmaking"))
+        game.has_matchmaking_feature = true;
+      else if (StringUtils::EqualsNoCase(name, "Leaderboards") || StringUtils::EqualsNoCase(name, "Stats"))
+        game.has_leaderboards_feature = true;
+      else if (StringUtils::EqualsNoCase(name, "User Generated Content"))
+        game.has_user_generated_content_feature = true;
+    }
+  }
 
-  if (obj.isMember("users_online_now") && obj["users_online_now"].isString())
-    m_info.users_online_now = obj["users_online_now"].asString();
-
-  CDateTime time = CDateTime::GetCurrentDateTime();
-  m_info.lastUpdateTime = time.GetAsLocalizedDateTime(false, false);
+  m_info.m_games.swap(games);
+  m_info.games_supported = StringUtils::Format("%u", titles.size());
+  m_info.registered_users = "N/A";
+  m_info.users_online_now = StringUtils::Format("%u", activeUserCount);
+  m_info.lastUpdateTime = CDateTime::GetCurrentDateTime().GetAsLocalizedDateTime(false, false);
 
   return true;
 }
