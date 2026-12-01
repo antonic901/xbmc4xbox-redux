@@ -14542,7 +14542,9 @@ msgctxt "#38743"
 msgid "Xbox Live key:"
 msgstr ""
 
-#empty string with id 38744
+msgctxt "#38744"
+msgid "Steel Battalion controller"
+msgstr ""
 
 #: system/settings/settings.xml
 msgctxt "#38745"

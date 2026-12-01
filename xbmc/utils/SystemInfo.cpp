@@ -42,6 +42,41 @@
 #include "utils/XTimeUtils.h"
 #ifdef HAS_XBOX_HARDWARE
 extern "C" XPP_DEVICE_TYPE XDEVICE_TYPE_IR_REMOTE_TABLE;
+
+// The XID driver updates this table as Steel Battalion controllers connect and disconnect.
+namespace
+{
+XPP_DEVICE_TYPE steelBattalionDevices = {};
+XPP_DEVICE_TYPE* const XDEVICE_TYPE_BRAINBOX = &steelBattalionDevices;
+
+struct SteelBattalionTypeInformation
+{
+  BYTE type;
+  BYTE remainingHandles;
+  BYTE maxInputReportId;
+  BYTE maxOutputReportId;
+  PXPP_DEVICE_TYPE deviceType;
+  void* inputReportInfo;
+  void* outputReportInfo;
+  PXINPUT_POLLING_PARAMETERS pollingParameters;
+  void (__fastcall *processNewData)(void*);
+  ULONG flags;
+};
+
+SteelBattalionTypeInformation steelBattalionTypeInformation =
+{
+  0x80, 0, 0, 0, XDEVICE_TYPE_BRAINBOX, NULL, NULL, NULL, NULL, 0
+};
+}
+
+// Keep this registration even when the linker discards unreferenced data.
+#pragma data_seg(push, ".XID$BrainBox")
+extern "C"
+{
+  SteelBattalionTypeInformation* XBMCSteelBattalionEntry = &steelBattalionTypeInformation;
+}
+#pragma data_seg(pop)
+#pragma comment(linker, "/include:_XBMCSteelBattalionEntry")
 #endif
 
 #include "platform/xbox/Undocumented.h"
@@ -1336,77 +1371,24 @@ std::string CSysInfo::GetXBVerInfo()
 
 std::string CSysInfo::GetUnits(int iFrontPort)
 {
-  // Get the Connected Units on the Front USB Ports!
-  DWORD dwDeviceGamePad = XGetDevices(XDEVICE_TYPE_GAMEPAD);
-  DWORD dwDeviceKeyboard = XGetDevices(XDEVICE_TYPE_DEBUG_KEYBOARD);
-  DWORD dwDeviceHeadPhone = XGetDevices(XDEVICE_TYPE_VOICE_HEADPHONE);
-  DWORD dwDeviceMicroPhone = XGetDevices(XDEVICE_TYPE_VOICE_MICROPHONE);
-  DWORD dwDeviceMemory = XGetDevices(XDEVICE_TYPE_MEMORY_UNIT);
-  DWORD dwDeviceIRRemote = XGetDevices(XDEVICE_TYPE_IR_REMOTE);
+  DWORD port = 1u << (iFrontPort - 1);
+  DWORD slots = port | (port << 16);
 
-  // Values 1 ->  on Port 1
-  // Values 2 ->  on Port 2
-  // Values 4 ->  on Port 3
-  // Values 8 ->  on Port 4
-  // Values 3 ->  on Port 1&2
-  // Values 5 ->  on Port 1&3
-  // Values 6 ->  on Port 2&3
-  // Values 7 ->  on Port 1&2&3
-  // Values 9  -> on Port 1&4
-  // Values 10 -> on Port 2&4
-  // Values 11 -> on Port 1&2&4
-  // Values 12 -> on Port 3&4
-  // Values 13 -> on Port 1&3&4
-  // Values 14 -> on Port 2&3&4
-  // Values 15 -> on Port 1&2&3&4
+  std::vector<std::string> units;
+  if (XGetDevices(XDEVICE_TYPE_GAMEPAD) & port)
+    units.push_back(g_localizeStrings.Get(38730));
+  if (XGetDevices(XDEVICE_TYPE_DEBUG_KEYBOARD) & port)
+    units.push_back(g_localizeStrings.Get(38731));
+  if ((XGetDevices(XDEVICE_TYPE_VOICE_HEADPHONE) | XGetDevices(XDEVICE_TYPE_VOICE_MICROPHONE)) & slots)
+    units.push_back(g_localizeStrings.Get(38733));
+  if (XGetDevices(XDEVICE_TYPE_MEMORY_UNIT) & slots)
+    units.push_back(g_localizeStrings.Get(38734));
+  if (XGetDevices(XDEVICE_TYPE_IR_REMOTE) & port)
+    units.push_back(g_localizeStrings.Get(38735));
+  if (XGetDevices(XDEVICE_TYPE_BRAINBOX) & port)
+    units.push_back(g_localizeStrings.Get(38744));
 
-  bool bMem = false;
-  if (iFrontPort >= 1 && iFrontPort <= 4)
-  {
-    DWORD portMask = 1u << (iFrontPort - 1);
-    bMem = (dwDeviceMemory & (portMask | (portMask << 16))) != 0;
-  }
-
-  bool bPad=false, bKeyb=false, bHeadSet=false, bMic=false, bIR=false;
-  if (iFrontPort == 1)
-  {
-    bPad = dwDeviceGamePad > 0 && dwDeviceGamePad == 1 || dwDeviceGamePad == 3 || dwDeviceGamePad == 5 || dwDeviceGamePad == 7 || dwDeviceGamePad == 9 || dwDeviceGamePad == 11 || dwDeviceGamePad == 13 || dwDeviceGamePad == 15;
-  }
-  else if (iFrontPort == 2)
-  {
-    bPad = dwDeviceGamePad > 0 && dwDeviceGamePad == 2 || dwDeviceGamePad == 3 || dwDeviceGamePad == 6 || dwDeviceGamePad == 7 || dwDeviceGamePad == 10 || dwDeviceGamePad == 11 || dwDeviceGamePad == 14 || dwDeviceGamePad == 15;
-  }
-  else if (iFrontPort == 3)
-  {
-    bPad = dwDeviceGamePad > 0 && dwDeviceGamePad == 4 || dwDeviceGamePad == 5 || dwDeviceGamePad == 6 || dwDeviceGamePad == 7 || dwDeviceGamePad == 12 || dwDeviceGamePad == 13 || dwDeviceGamePad == 14 || dwDeviceGamePad == 15;
-    iFrontPort = 4;
-  }
-  else if (iFrontPort == 4)
-  {
-    bPad = dwDeviceGamePad > 0 && dwDeviceGamePad == 8 || dwDeviceGamePad == 9 || dwDeviceGamePad == 10 || dwDeviceGamePad == 11 || dwDeviceGamePad == 12 || dwDeviceGamePad == 13 || dwDeviceGamePad == 14 || dwDeviceGamePad == 15;
-    iFrontPort = 8;
-  }
-  bKeyb = dwDeviceKeyboard > 0 && dwDeviceKeyboard == iFrontPort;
-  bHeadSet = dwDeviceHeadPhone > 0 && dwDeviceHeadPhone == iFrontPort;
-  bMic = dwDeviceMicroPhone > 0 && dwDeviceMicroPhone == iFrontPort;
-  bIR = dwDeviceIRRemote > 0 && dwDeviceIRRemote == iFrontPort;
-
-  std::string strReturn;
-  if (iFrontPort==4) iFrontPort = 3;
-  if (iFrontPort==8) iFrontPort = 4;
-  strReturn = StringUtils::Format("%s%s%s%s%s%s%s%s%s",
-    bPad ? g_localizeStrings.Get(38730).c_str() : "",
-    bPad && bKeyb ? ", " : "",
-    bPad && bMem ? ", " : "",
-    bPad && (bHeadSet || bMic) ? ", " : "",
-    bHeadSet || bMic ? g_localizeStrings.Get(38733).c_str() : "",
-    (bHeadSet || bMic) && bMem ? ", " : "",
-    bMem ? g_localizeStrings.Get(38734).c_str() : "",
-    bMem && bIR ? ", " : "",
-    bIR ? g_localizeStrings.Get(38735).c_str() : ""
-    );
-
-  return strReturn;
+  return StringUtils::Join(units, ", ");
 }
 
 std::string CSysInfo::GetXBOXSerial()
