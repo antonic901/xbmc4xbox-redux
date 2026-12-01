@@ -451,6 +451,13 @@
 							<visible>!Skin.HasSetting(HomeMenuNoMusicVideoButton)</visible>
 						</item>
 						<item>
+							<label>$LOCALIZE[350]</label>
+							<property name="menu_id">$NUMBER[9000]</property>
+							<onclick>ActivateWindow(Programs)</onclick>
+							<thumb>icons/sidemenu/programs.png</thumb>
+							<property name="id">programs</property>
+						</item>
+						<item>
 							<label>$LOCALIZE[1]</label>
 							<onclick>ActivateWindow(Pictures)</onclick>
 							<property name="menu_id">$NUMBER[4000]</property>
