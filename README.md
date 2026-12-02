@@ -31,11 +31,12 @@ I'm seeking for Xbox Development Kit (DVT3/4). Consider buying me a coffee so I 
 <a href="https://www.buymeacoffee.com/antonic901" target="_blank"><img src="https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png" alt="Buy Me A Coffee" style="height: 41px !important;width: 174px !important;box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;-webkit-box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;" ></a>
 
 ## Download links
-This software is in alpha and currently we are only providing nightly releases.
-
-**XBMC (Nightly) - Python 2**: [Download Link](https://github.com/antonic901/xbmc4xbox-redux/releases/download/nightly/XBMC4XBOX.zip)
+**Xodi (Stable)**: [Download Link](https://github.com/antonic901/xbmc4xbox-redux/releases/latest)
 <br/>
-**XBMC (Nightly) - Python 3**: [Download Link](https://github.com/antonic901/xbmc4xbox-redux/releases/download/nightly-python3/XBMC4XBOX.zip) - **EXPERIMENTAL! - It's stable but it's slower compared to Python 2 so we are still trying to figure out why. Besides that everything works well.**
+
+**Xodi (Nightly) - Python 2**: Not available at this point.
+<br/>
+**Xodi (Nightly) - Python 3**: Not available at this point. - **EXPERIMENTAL!**
 
 ## Give your media the love it deserves
 XBMC is your all-in-one solution for enjoying almost all popular audio, video, and gaming formats. Whether you're streaming multimedia from anywhere in your home or directly from the internet, XBMC handles it effortlessly, supporting virtually any protocol available.
