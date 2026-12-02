@@ -1,0 +1,112 @@
+name: (Xodi) Build Stable
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Source branch to build
+        required: true
+        type: string
+      major:
+        description: Major version (non-negative integer)
+        required: true
+        type: string
+      minor:
+        description: Minor version (non-negative integer)
+        required: true
+        type: string
+      hotfix:
+        description: Hotfix version (non-negative integer)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stable-release-${{ inputs.major }}.${{ inputs.minor }}.${{ inputs.hotfix }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on:
+      - self-hosted
+
+    steps:
+      - name: Checkout selected branch
+        uses: actions/checkout@v4
+        with:
+          ref: refs/heads/${{ inputs.branch }}
+          submodules: recursive
+
+      - name: Download Xodi updater
+        shell: pwsh
+        run: |
+          $repo = "xbmc4xbox/xbmc-updater"
+          $assetName = "updater.xbe"
+          $release = Invoke-RestMethod "https://api.github.com/repos/$repo/releases/latest"
+          $asset = $release.assets | Where-Object { $_.name -eq $assetName }
+          if (-not $asset) {
+              Write-Error "updater.xbe not found in latest release"
+              exit 1
+          }
+          Invoke-WebRequest $asset.browser_download_url -OutFile $assetName
+
+      - name: Generate svn_rev.h and prepare release metadata
+        id: release
+        shell: powershell
+        env:
+          APP_VERSION_MAJOR: ${{ inputs.major }}
+          APP_VERSION_MINOR: ${{ inputs.minor }}
+          APP_VERSION_PATCH: ${{ inputs.hotfix }}
+        run: |
+          foreach ($component in @('MAJOR', 'MINOR', 'PATCH')) {
+            $value = [Environment]::GetEnvironmentVariable("APP_VERSION_$component")
+            if ($value -cnotmatch '\A(0|[1-9][0-9]*)\z') {
+              throw "$component version must be a non-negative integer without leading zeros."
+            }
+          }
+          $template = Get-Content ".\xbmc\svn_rev.tmpl" -Raw
+          $rev = git rev-parse --short HEAD
+          if ($LASTEXITCODE -ne 0) { throw "Failed to read the build revision." }
+          $date = Get-Date -Format "yyyy-MM-dd HH:mm"
+          $version = "$env:APP_VERSION_MAJOR.$env:APP_VERSION_MINOR.$env:APP_VERSION_PATCH"
+          $existingTag = git ls-remote --refs origin "refs/tags/$version"
+          if ($LASTEXITCODE -ne 0) { throw "Failed to check the release tag." }
+          if ($existingTag) { throw "Release tag $version already exists." }
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          $commit = git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0) { throw "Failed to read the release commit." }
+          "commit=$commit" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          $output = $template.Replace('$APP_CHANNEL$', 'stable').
+            Replace('$APP_VERSION_MAJOR$', $env:APP_VERSION_MAJOR).
+            Replace('$APP_VERSION_MINOR$', $env:APP_VERSION_MINOR).
+            Replace('$APP_VERSION_PATCH$', $env:APP_VERSION_PATCH).
+            Replace('$APP_VERSION_CODE$', $version).
+            Replace('$WCREV$', $rev).
+            Replace('$WCDATE$', $date)
+          $output | Set-Content ".\xbmc\svn_rev.h" -Encoding ASCII
+
+      - name: Generate Xodi Python bindings
+        run: |
+          cd tools\codegenerator\
+          .\GenerateSWIGBindings.bat
+
+      - name: Build Xodi
+        run: .\Build.bat noprompt build1
+
+      - name: Create Stable Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.release.outputs.version }}
+          target_commitish: ${{ steps.release.outputs.commit }}
+          fail_on_unmatched_files: true
+          name: ${{ steps.release.outputs.version }}
+          files: |
+            Xodi.zip
+            Xodi.tar
+          body: Stable release of version ${{ steps.release.outputs.version }}
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
