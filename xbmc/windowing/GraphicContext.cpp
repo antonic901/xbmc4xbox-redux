@@ -329,11 +329,10 @@ void CGraphicContext::SetScissors(const CRect &rect)
     scissorCount++;
   }
 
-  assert(scissorCount);
   if (scissorCount > 0)
     m_pd3dDevice->SetScissors(scissorCount, TRUE, scissors);
   else
-    m_pd3dDevice->SetScissors(0, FALSE, NULL); // shouldn't be possible, but just in case
+    m_pd3dDevice->SetScissors(0, FALSE, NULL);
 }
 
 void CGraphicContext::ResetScissors()
