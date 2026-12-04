@@ -436,7 +436,7 @@ BOOL CIoSupport::IsDebug()
 
 void CIoSupport::GetXbePath(char* szDest)
 {
-  if (strncmp(XeImageFileName->Buffer, "\\Device\\CdRom0\\", 15) == 0)
+  if (strnicmp(XeImageFileName->Buffer, "\\Device\\Cdrom0\\", 15) == 0)
   {
     sprintf(szDest, "D:\\%s", XeImageFileName->Buffer + 15);
   }
