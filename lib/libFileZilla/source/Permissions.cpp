@@ -23,11 +23,9 @@
 #include "stdafx.h"
 #include "misc\md5.h"
 #include "Permissions.h"
-#include "ServiceBroker.h"
 #include "misc\MarkupSTL.h"
 #include "options.h"
-#include "settings/Settings.h"
-#include "settings/SettingsComponent.h"
+#include "FTPSettings.h"
 #include "Util.h"
 #include "utils/StringUtils.h"
 
@@ -511,12 +509,13 @@ int CPermissions::GetDirName(LPCTSTR user, std::string dirname, std::string curr
         }
         //Split the new path into pieces and add it to the piecelist
         StringUtils::TrimLeft(dirname, "/");
+        const bool autoFatX = FTPSettings::AutoFATX();
         while((pos=dirname.find("/"))!=-1 || dirname.size())
         {
       if(pos<0) pos = dirname.size();
       std::string tmp = dirname.substr(0, pos);
 
-      if (CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("services.ftpautofatx"))
+      if (autoFatX)
             {
         if(tmp.length() > 42)
           tmp = tmp.substr(0, 42);

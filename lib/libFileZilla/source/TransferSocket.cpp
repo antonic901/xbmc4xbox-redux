@@ -22,12 +22,10 @@
 #include "stdafx.h"
 #include "TransferSocket.h"
 #include "ControlSocket.h"
-#include "ServiceBroker.h"
 #include "options.h"
 #if defined(_XBOX)
 #include "util.h"
-#include "settings/Settings.h"
-#include "settings/SettingsComponent.h"
+#include "FTPSettings.h"
 #endif
 #include "ServerThread.h"
 #ifndef NOLAYERS
@@ -500,7 +498,7 @@ void CTransferSocket::OnReceive(int nErrorCode)
             assert(m_Filename!="");
 #if defined(_XBOX)
       // this to handle fat-x limitations
-      if (CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("services.ftpautofatx"))
+      if (FTPSettings::AutoFATX())
       {
         /*CUtil::ShortenFileName(m_Filename); // change! addme to new ports
         std::string strFilename = URIUtils::GetFileName(m_Filename);
