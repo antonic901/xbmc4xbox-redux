@@ -1,6 +1,6 @@
 /*
- *  Copyright (C) 2005-2018 Team Kodi
- *  This file is part of Kodi - https://kodi.tv
+ *  Copyright (C) 2023-2026 Team Xodi
+ *  This file is part of Xodi - https://xodi.tv
  *
  *  SPDX-License-Identifier: GPL-2.0-or-later
  *  See LICENSES/README.md for more information.
@@ -17,6 +17,7 @@
 
 #include "platform/xbox/XKHDD.h"
 #include "platform/xbox/XKUtils.h"
+#include "platform/xbox/emergency/Recovery.h"
 #include "platform/xbox/storage/IoSupport.h"
 
 #include <boost/make_shared.hpp>
@@ -75,6 +76,12 @@ void main()
 
   SetupDriveLetters();
 
+  // Launch recovery mode if requested
+  if (CRecovery::IsRequested())
+  {
+    CRecovery::Start();
+  }
+
   const boost::shared_ptr<CSettingsComponent> settingsComponent = boost::make_shared<CSettingsComponent>();
   settingsComponent->Initialize();
   CServiceBroker::RegisterSettingsComponent(settingsComponent);
@@ -100,17 +107,16 @@ void main()
   XInitDevices(0, NULL);
 
   int status = XBMC_Run();
-  if (status == -1)
-  {
-    // TODO: Initialize basic D3D and start FTP server
-    // FatalErrorHandler and InitBasicD3D
-  }
 
   CServiceBroker::GetSettingsComponent()->Deinitialize();
   CServiceBroker::UnregisterSettingsComponent();
 
 #ifndef _DEBUG
-  if (status == EXITCODE_POWERDOWN)
+  if (status == -1)
+  {
+    CRecovery::Launch();
+  }
+  else if (status == EXITCODE_POWERDOWN)
   {
     KODI::TIME::Sleep(200);
     XKHDD::SpindownHarddisk();

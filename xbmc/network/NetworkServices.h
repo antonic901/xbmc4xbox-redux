@@ -94,10 +94,8 @@ public:
   void UpdateTimeServer();
 
   bool StartFtpServer();
-  bool StartFtpEmergencyRecoveryMode();
   bool StopFtpServer();
   bool SetFTPServerUserPass();
-  bool FtpHasActiveConnections();
 
 private:
   CNetworkServices(const CNetworkServices&);
