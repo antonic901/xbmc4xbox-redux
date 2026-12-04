@@ -32,11 +32,9 @@
 #endif
 
 #if defined(_XBOX)
+#include "FTPSettings.h"
 #include "Util.h"
 #include "interfaces/builtins/Builtins.h"
-#include "settings/Settings.h"
-#include "settings/SettingsComponent.h"
-#include "settings/AdvancedSettings.h"
 #include "utils/log.h"
 
 #include "platform/xbox/filesystem/MemoryUnitManager.h"
@@ -1071,6 +1069,7 @@ void CControlSocket::ParseCommand()
                 std::string result;
                 result="";
 
+                const bool showCacheDrives = FTPSettings::ShowCacheDrives();
                 t_directory dir;
                 for (std::vector<t_directory>::const_iterator iter=user.permissions.begin(); iter!=user.permissions.end(); iter++) {
                     if((iter->dir != "/") && (iter->dir != "\\")) {
@@ -1088,7 +1087,7 @@ void CControlSocket::ParseCommand()
                             // don't show x, y, z in the listing as users shouldn't really be
                             // stuffing around with these drives (power users can always go
                             // to these folders by specifying the path directly)
-                            if (drive[0] >= 'x' && !CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_FTPShowCache)
+                            if (drive[0] >= 'x' && !showCacheDrives)
                                 continue;
 
                             if (1 /*g_settings.m_bFTPSingleCharDrives*/)
@@ -1597,7 +1596,7 @@ void CControlSocket::ParseCommand()
                 std::string result;
                 int error = m_pOwner->m_pPermissions->GetFileName(m_status.user.c_str(), args, m_CurrentDir, FOP_CREATENEW, result);
 #if defined(_XBOX)
-                if (CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("services.ftpautofatx"))
+                if (FTPSettings::AutoFATX())
                     CUtil::GetFatXQualifiedPath(result);
 #endif
                 if (error)
@@ -1621,7 +1620,7 @@ void CControlSocket::ParseCommand()
                 std::string result, logical;
                 int error = m_pOwner->m_pPermissions->GetDirName(m_status.user.c_str(), args, m_CurrentDir, DOP_CREATE, result, logical);
 #if defined(_XBOX)
-                if (CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("services.ftpautofatx"))
+                if (FTPSettings::AutoFATX())
                     CUtil::GetFatXQualifiedPath(result);
 #endif
                 if (error)

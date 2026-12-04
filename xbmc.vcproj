@@ -5471,6 +5471,16 @@ bundler xbelogo\saveimage.rdf -o xbelogo\saveimage.xbx
 							RelativePath="$(XDK)\Samples\Xbox\Common\Include\xbutil.h">
 						</File>
 					</Filter>
+					<Filter
+						Name="emergency"
+						Filter="">
+						<File
+							RelativePath=".\xbmc\platform\xbox\emergency\Recovery.cpp">
+						</File>
+						<File
+							RelativePath=".\xbmc\platform\xbox\emergency\Recovery.h">
+						</File>
+					</Filter>
 				</Filter>
 				<Filter
 					Name="win32"
