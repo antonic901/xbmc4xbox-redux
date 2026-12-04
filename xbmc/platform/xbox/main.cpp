@@ -130,12 +130,18 @@ void main()
   }
   else if (status == EXITCODE_RESTARTAPP)
   {
-    char szXbePath[MAX_PATH];
-    CIoSupport::GetXbePath(szXbePath);
-    char szDevicePath[MAX_PATH];
-    CIoSupport::GetPartition(szXbePath[0], szDevicePath);
-    szXbePath[0] = 'D';
-    CUtil::LaunchXbe(szDevicePath, szXbePath, NULL, VIDEO_NULL, COUNTRY_NULL, NULL);
+    char szRoot[MAX_PATH];
+    memcpy(szRoot, XeImageFileName->Buffer + 8, XeImageFileName->Length - 8);
+    szRoot[XeImageFileName->Length - 8] = '\0';
+
+    const char* szFileName = strrchr(szRoot, '\\');
+
+    char szPath[MAX_PATH], szXbe[MAX_PATH];
+    _snprintf(szPath, sizeof(szPath), "%.*s", (int)(szFileName - szRoot), szRoot);
+    _snprintf(szXbe, sizeof(szXbe), "d:\\%s", szFileName + 1);
+
+    CIoSupport::RemapDriveLetter("D", szPath);
+    XLaunchNewImage(szXbe, NULL);
   }
 #endif
 
