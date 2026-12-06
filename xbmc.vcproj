@@ -6732,6 +6732,12 @@ bundler xbelogo\saveimage.rdf -o xbelogo\saveimage.xbx
 						RelativePath=".\xbmc\guilib\guiinfo\PlayerGUIInfo.h">
 					</File>
 					<File
+						RelativePath=".\xbmc\guilib\guiinfo\ProgramGUIInfo.cpp">
+					</File>
+					<File
+						RelativePath=".\xbmc\guilib\guiinfo\ProgramGUIInfo.h">
+					</File>
+					<File
 						RelativePath=".\xbmc\guilib\guiinfo\SkinGUIInfo.cpp">
 					</File>
 					<File

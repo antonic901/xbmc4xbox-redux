@@ -18,6 +18,7 @@
 #include "music/MusicDatabase.h"
 #include "music/MusicLibraryQueue.h"
 #include "profiles/ProfileManager.h"
+#include "programs/ProgramDatabase.h"
 #include "settings/SettingsComponent.h"
 #include "utils/FileUtils.h"
 #include "utils/StringUtils.h"
@@ -43,6 +44,9 @@ void CLibraryGUIInfo::SetLibraryBool(int condition, bool value)
 {
   switch (condition)
   {
+    case LIBRARY_HAS_GAMES:
+      m_libraryHasGames = value ? 1 : 0;
+      break;
     case LIBRARY_HAS_MUSIC:
       m_libraryHasMusic = value ? 1 : 0;
       break;
@@ -74,6 +78,7 @@ void CLibraryGUIInfo::SetLibraryBool(int condition, bool value)
 
 void CLibraryGUIInfo::ResetLibraryBools()
 {
+  m_libraryHasGames = -1;
   m_libraryHasMusic = -1;
   m_libraryHasMovies = -1;
   m_libraryHasTVShows = -1;
@@ -107,6 +112,20 @@ bool CLibraryGUIInfo::GetBool(bool& value, const CGUIListItem *gitem, int contex
     ///////////////////////////////////////////////////////////////////////////////////////////////
     // LIBRARY_*
     ///////////////////////////////////////////////////////////////////////////////////////////////
+    case LIBRARY_HAS_GAMES:
+    {
+      if (m_libraryHasGames < 0)
+      {
+        CProgramDatabase db;
+        if (db.Open())
+        {
+          m_libraryHasGames = db.HasContent("game") ? 1 : 0;
+          db.Close();
+        }
+      }
+      value = m_libraryHasGames > 0;
+      return true;
+    }
     case LIBRARY_HAS_MUSIC:
     {
       if (m_libraryHasMusic < 0)

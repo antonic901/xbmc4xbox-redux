@@ -15,6 +15,7 @@
 #include "guilib/guiinfo/MusicGUIInfo.h"
 #include "guilib/guiinfo/PicturesGUIInfo.h"
 #include "guilib/guiinfo/PlayerGUIInfo.h"
+#include "guilib/guiinfo/ProgramGUIInfo.h"
 #include "guilib/guiinfo/SkinGUIInfo.h"
 #include "guilib/guiinfo/SystemGUIInfo.h"
 #include "guilib/guiinfo/VideoGUIInfo.h"
@@ -136,6 +137,7 @@ private:
   CMusicGUIInfo m_musicGUIInfo;
   CPicturesGUIInfo m_picturesGUIInfo;
   CPlayerGUIInfo m_playerGUIInfo;
+  CProgramGUIInfo m_programGUIInfo;
   CSkinGUIInfo m_skinGUIInfo;
   CSystemGUIInfo m_systemGUIInfo;
   CVideoGUIInfo m_videoGUIInfo;

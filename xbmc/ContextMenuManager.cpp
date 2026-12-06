@@ -23,6 +23,7 @@
 #include "favourites/ContextMenus.h"
 #include "messaging/ApplicationMessenger.h"
 #include "music/ContextMenus.h"
+#include "programs/ContextMenus.h"
 #include "utils/StringUtils.h"
 #include "utils/log.h"
 #include "video/ContextMenus.h"
@@ -102,6 +103,11 @@ void CContextMenuManager::Init()
   m_items.push_back(boost::make_shared<CONTEXTMENU::CRemoveFavourite>());
   m_items.push_back(boost::make_shared<CONTEXTMENU::CAddRemoveFavourite>());
   m_items.push_back(boost::make_shared<CONTEXTMENU::CFavouritesTargetContextMenu>());
+  m_items.push_back(boost::make_shared<CONTEXTMENU::CProgramSettings>());
+  m_items.push_back(boost::make_shared<CONTEXTMENU::CProgramInfoBase>());
+  m_items.push_back(boost::make_shared<CONTEXTMENU::CScraperConfig>());
+  m_items.push_back(boost::make_shared<CONTEXTMENU::CContentScan>());
+  m_items.push_back(boost::make_shared<CONTEXTMENU::CScriptLaunch>());
 
   ReloadAddonItems();
 }

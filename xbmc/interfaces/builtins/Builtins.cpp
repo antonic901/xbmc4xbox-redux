@@ -21,6 +21,7 @@
 #include "SkinBuiltins.h"
 #include "SystemBuiltins.h"
 #include "WeatherBuiltins.h"
+#include "XboxBuiltins.h"
 #include "input/InputManager.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
@@ -43,6 +44,7 @@ CBuiltins::CBuiltins()
   RegisterCommands<CSkinBuiltins>();
   RegisterCommands<CSystemBuiltins>();
   RegisterCommands<CWeatherBuiltins>();
+  RegisterCommands<CXboxBuiltins>();
 }
 
 CBuiltins::~CBuiltins() {}

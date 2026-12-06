@@ -37,6 +37,9 @@ std::string GetPreferredArtType(const MediaType& type)
 
 const std::string ContentUtils::GetPreferredArtImage(const CFileItem& item)
 {
+  if (item.HasProgramInfoTag() && item.HasArt("poster"))
+    return item.GetArt("poster");
+
   if (HasPreferredArtType(item))
   {
     std::string preferredArtType = GetPreferredArtType(item.GetVideoInfoTag()->m_type);
