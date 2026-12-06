@@ -815,9 +815,9 @@ void CProgramDatabase::GetDetailsForItem(boost::movelib::unique_ptr<dbiplus::Dat
   pItem->SetFromProgramInfoTag(details);
 }
 
-bool CProgramDatabase::GetRecentlyPlayedGames(CFileItemList &items)
+bool CProgramDatabase::GetRecentlyPlayedGames(CFileItemList &items, unsigned int limit /* = 25 */)
 {
-  std::string strSQL = PrepareSQL("SELECT * FROM program WHERE c%02d='game' ORDER BY lastPlayed desc LIMIT 25", PROGRAMDB_ID_TYPE);
+  std::string strSQL = PrepareSQL("SELECT * FROM program WHERE c%02d='game' ORDER BY lastPlayed desc LIMIT %u", PROGRAMDB_ID_TYPE, limit);
   try
   {
     if (NULL == m_pDB.get())
