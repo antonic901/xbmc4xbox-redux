@@ -444,7 +444,7 @@ CCurlFile::CCurlFile()
   m_writeOffset = 0;
   m_proxytype = PROXY_HTTP;
   m_proxyport = 3128;
-  m_verifyPeer = true;
+  m_verifyPeer = false; /* see https://github.com/antonic901/xbmc4xbox-redux/issues/258 */
   m_failOnError = true;
   m_dnsCacheList = NULL;
   m_overflowSize = 0;
@@ -689,8 +689,13 @@ void CCurlFile::SetCommonOptions(CReadState* state, bool failOnError /* = true *
     g_curlInterface.m_easy_setopt(h, CURLOPT_HTTP_VERSION, CURL_HTTP_VERSION_2TLS);
 
   // set CA bundle file
+#ifdef _XBOX
+  // https://github.com/antonic901/xbmc4xbox-redux/issues/258
+  std::string caCert("");
+#else
   std::string caCert = CSpecialProtocol::TranslatePath(
       CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_caTrustFile);
+#endif
 #ifdef TARGET_WINDOWS_STORE
   // UWP Curl - Setting CURLOPT_CAINFO with a valid cacert file path is required for UWP
   g_curlInterface.m_easy_setopt(h, CURLOPT_CAINFO, "system\\certs\\cacert.pem");
