@@ -71,72 +71,64 @@
 					<item id="1">
 						<label>$INFO[Window.Property(RecentlyPlayedGame.1.Title)]</label>
 						<label2>-</label2>
-						<icon>$INFO[Window.Property(RecentlyPlayedGame.1.Icon)]</icon>
-						<thumb>-</thumb>
-						<onclick>RunXBE($INFO[Window.Property(RecentlyPlayedGame.1.Path)])</onclick>
+						<icon>$INFO[Window.Property(RecentlyPlayedGame.1.Poster)]</icon>
+						<onclick>RunXBE($ESCINFO[Window(home).Property(RecentlyPlayedGame.1.Path)])</onclick>
 						<visible>!String.IsEmpty(Window.Property(RecentlyPlayedGame.1.Title))</visible>
 						<property name="fanart">$INFO[Window.Property(RecentlyPlayedGame.1.Fanart)]</property>
 					</item>
 					<item id="2">
 						<label>$INFO[Window.Property(RecentlyPlayedGame.2.Title)]</label>
 						<label2>-</label2>
-						<icon>$INFO[Window.Property(RecentlyPlayedGame.2.Icon)]</icon>
-						<thumb>-</thumb>
-						<onclick>RunXBE($INFO[Window.Property(RecentlyPlayedGame.2.Path)])</onclick>
+						<icon>$INFO[Window.Property(RecentlyPlayedGame.2.Poster)]</icon>
+						<onclick>RunXBE($ESCINFO[Window(home).Property(RecentlyPlayedGame.2.Path)])</onclick>
 						<visible>!String.IsEmpty(Window.Property(RecentlyPlayedGame.2.Title))</visible>
 						<property name="fanart">$INFO[Window.Property(RecentlyPlayedGame.2.Fanart)]</property>
 					</item>
 					<item id="3">
 						<label>$INFO[Window.Property(RecentlyPlayedGame.3.Title)]</label>
 						<label2>-</label2>
-						<icon>$INFO[Window.Property(RecentlyPlayedGame.3.Icon)]</icon>
-						<thumb>-</thumb>
-						<onclick>RunXBE($INFO[Window.Property(RecentlyPlayedGame.3.Path)])</onclick>
+						<icon>$INFO[Window.Property(RecentlyPlayedGame.3.Poster)]</icon>
+						<onclick>RunXBE($ESCINFO[Window(home).Property(RecentlyPlayedGame.3.Path)])</onclick>
 						<visible>!String.IsEmpty(Window.Property(RecentlyPlayedGame.3.Title))</visible>
 						<property name="fanart">$INFO[Window.Property(RecentlyPlayedGame.3.Fanart)]</property>
 					</item>
 					<item id="4">
 						<label>$INFO[Window.Property(RecentlyPlayedGame.4.Title)]</label>
 						<label2>-</label2>
-						<icon>$INFO[Window.Property(RecentlyPlayedGame.4.Icon)]</icon>
-						<thumb>-</thumb>
-						<onclick>RunXBE($INFO[Window.Property(RecentlyPlayedGame.4.Path)])</onclick>
+						<icon>$INFO[Window.Property(RecentlyPlayedGame.4.Poster)]</icon>
+						<onclick>RunXBE($ESCINFO[Window(home).Property(RecentlyPlayedGame.4.Path)])</onclick>
 						<visible>!String.IsEmpty(Window.Property(RecentlyPlayedGame.4.Title))</visible>
 						<property name="fanart">$INFO[Window.Property(RecentlyPlayedGame.4.Fanart)]</property>
 					</item>
 					<item id="5">
 						<label>$INFO[Window.Property(RecentlyPlayedGame.5.Title)]</label>
 						<label2>-</label2>
-						<icon>$INFO[Window.Property(RecentlyPlayedGame.5.Icon)]</icon>
-						<thumb>-</thumb>
-						<onclick>RunXBE($INFO[Window.Property(RecentlyPlayedGame.5.Path)])</onclick>
+						<icon>$INFO[Window.Property(RecentlyPlayedGame.5.Poster)]</icon>
+						<onclick>RunXBE($ESCINFO[Window(home).Property(RecentlyPlayedGame.5.Path)])</onclick>
 						<visible>!String.IsEmpty(Window.Property(RecentlyPlayedGame.5.Title))</visible>
 						<property name="fanart">$INFO[Window.Property(RecentlyPlayedGame.5.Fanart)]</property>
 					</item>
 					<item id="6">
 						<label>$INFO[Window.Property(RecentlyPlayedGame.6.Title)]</label>
 						<label2>-</label2>
-						<icon>$INFO[Window.Property(RecentlyPlayedGame.6.Icon)]</icon>
-						<thumb>-</thumb>
-						<onclick>RunXBE($INFO[Window.Property(RecentlyPlayedGame.6.Path)])</onclick>
+						<icon>$INFO[Window.Property(RecentlyPlayedGame.6.Poster)]</icon>
+						<onclick>RunXBE($ESCINFO[Window(home).Property(RecentlyPlayedGame.6.Path)])</onclick>
 						<visible>!String.IsEmpty(Window.Property(RecentlyPlayedGame.6.Title))</visible>
 						<property name="fanart">$INFO[Window.Property(RecentlyPlayedGame.6.Fanart)]</property>
 					</item>
 					<item id="7">
 						<label>$INFO[Window.Property(RecentlyPlayedGame.7.Title)]</label>
 						<label2>-</label2>
-						<icon>$INFO[Window.Property(RecentlyPlayedGame.7.Icon)]</icon>
-						<thumb>-</thumb>
-						<onclick>RunXBE($INFO[Window.Property(RecentlyPlayedGame.7.Path)])</onclick>
+						<icon>$INFO[Window.Property(RecentlyPlayedGame.7.Poster)]</icon>
+						<onclick>RunXBE($ESCINFO[Window(home).Property(RecentlyPlayedGame.7.Path)])</onclick>
 						<visible>!String.IsEmpty(Window.Property(RecentlyPlayedGame.7.Title))</visible>
 						<property name="fanart">$INFO[Window.Property(RecentlyPlayedGame.7.Fanart)]</property>
 					</item>
 					<item id="8">
 						<label>$INFO[Window.Property(RecentlyPlayedGame.8.Title)]</label>
 						<label2>-</label2>
-						<icon>$INFO[Window.Property(RecentlyPlayedGame.8.Icon)]</icon>
-						<thumb>-</thumb>
-						<onclick>RunXBE($INFO[Window.Property(RecentlyPlayedGame.8.Path)])</onclick>
+						<icon>$INFO[Window.Property(RecentlyPlayedGame.8.Poster)]</icon>
+						<onclick>RunXBE($ESCINFO[Window(home).Property(RecentlyPlayedGame.8.Path)])</onclick>
 						<visible>!String.IsEmpty(Window.Property(RecentlyPlayedGame.8.Title))</visible>
 						<property name="fanart">$INFO[Window.Property(RecentlyPlayedGame.8.Fanart)]</property>
 					</item>
@@ -215,7 +207,7 @@
 					<item id="1">
 						<label>$INFO[Window.Property(LatestMovie.1.Title)]</label>
 						<label2>-</label2>
-						<icon>$INFO[Window.Property(LatestMovie.1.Icon)]</icon>
+						<icon>$INFO[Window.Property(LatestMovie.1.Poster)]</icon>
 						<thumb>$INFO[Window.Property(LatestMovie.1.Thumb)]</thumb>
 						<onclick>PlayMedia($INFO[Window.Property(LatestMovie.1.Path)])</onclick>
 						<visible>!String.IsEmpty(Window.Property(LatestMovie.1.Title))</visible>
@@ -224,7 +216,7 @@
 					<item id="2">
 						<label>$INFO[Window.Property(LatestMovie.2.Title)]</label>
 						<label2>-</label2>
-						<icon>$INFO[Window.Property(LatestMovie.2.Icon)]</icon>
+						<icon>$INFO[Window.Property(LatestMovie.2.Poster)]</icon>
 						<thumb>$INFO[Window.Property(LatestMovie.2.Thumb)]</thumb>
 						<onclick>PlayMedia($INFO[Window.Property(LatestMovie.2.Path)])</onclick>
 						<visible>!String.IsEmpty(Window.Property(LatestMovie.2.Title))</visible>
@@ -233,7 +225,7 @@
 					<item id="3">
 						<label>$INFO[Window.Property(LatestMovie.3.Title)]</label>
 						<label2>-</label2>
-						<icon>$INFO[Window.Property(LatestMovie.3.Icon)]</icon>
+						<icon>$INFO[Window.Property(LatestMovie.3.Poster)]</icon>
 						<thumb>$INFO[Window.Property(LatestMovie.3.Thumb)]</thumb>
 						<onclick>PlayMedia($INFO[Window.Property(LatestMovie.3.Path)])</onclick>
 						<visible>!String.IsEmpty(Window.Property(LatestMovie.3.Title))</visible>
@@ -242,7 +234,7 @@
 					<item id="4">
 						<label>$INFO[Window.Property(LatestMovie.4.Title)]</label>
 						<label2>-</label2>
-						<icon>$INFO[Window.Property(LatestMovie.4.Icon)]</icon>
+						<icon>$INFO[Window.Property(LatestMovie.4.Poster)]</icon>
 						<thumb>$INFO[Window.Property(LatestMovie.4.Thumb)]</thumb>
 						<onclick>PlayMedia($INFO[Window.Property(LatestMovie.4.Path)])</onclick>
 						<visible>!String.IsEmpty(Window.Property(LatestMovie.4.Title))</visible>
@@ -251,7 +243,7 @@
 					<item id="5">
 						<label>$INFO[Window.Property(LatestMovie.5.Title)]</label>
 						<label2>-</label2>
-						<icon>$INFO[Window.Property(LatestMovie.5.Icon)]</icon>
+						<icon>$INFO[Window.Property(LatestMovie.5.Poster)]</icon>
 						<thumb>$INFO[Window.Property(LatestMovie.5.Thumb)]</thumb>
 						<onclick>PlayMedia($INFO[Window.Property(LatestMovie.5.Path)])</onclick>
 						<visible>!String.IsEmpty(Window.Property(LatestMovie.5.Title))</visible>
@@ -260,7 +252,7 @@
 					<item id="6">
 						<label>$INFO[Window.Property(LatestMovie.6.Title)]</label>
 						<label2>-</label2>
-						<icon>$INFO[Window.Property(LatestMovie.6.Icon)]</icon>
+						<icon>$INFO[Window.Property(LatestMovie.6.Poster)]</icon>
 						<thumb>$INFO[Window.Property(LatestMovie.6.Thumb)]</thumb>
 						<onclick>PlayMedia($INFO[Window.Property(LatestMovie.6.Path)])</onclick>
 						<visible>!String.IsEmpty(Window.Property(LatestMovie.6.Title))</visible>
@@ -269,7 +261,7 @@
 					<item id="7">
 						<label>$INFO[Window.Property(LatestMovie.7.Title)]</label>
 						<label2>-</label2>
-						<icon>$INFO[Window.Property(LatestMovie.7.Icon)]</icon>
+						<icon>$INFO[Window.Property(LatestMovie.7.Poster)]</icon>
 						<thumb>$INFO[Window.Property(LatestMovie.7.Thumb)]</thumb>
 						<onclick>PlayMedia($INFO[Window.Property(LatestMovie.7.Path)])</onclick>
 						<visible>!String.IsEmpty(Window.Property(LatestMovie.7.Title))</visible>
@@ -278,7 +270,7 @@
 					<item id="8">
 						<label>$INFO[Window.Property(LatestMovie.8.Title)]</label>
 						<label2>-</label2>
-						<icon>$INFO[Window.Property(LatestMovie.8.Icon)]</icon>
+						<icon>$INFO[Window.Property(LatestMovie.8.Poster)]</icon>
 						<thumb>$INFO[Window.Property(LatestMovie.8.Thumb)]</thumb>
 						<onclick>PlayMedia($INFO[Window.Property(LatestMovie.8.Path)])</onclick>
 						<visible>!String.IsEmpty(Window.Property(LatestMovie.8.Title))</visible>

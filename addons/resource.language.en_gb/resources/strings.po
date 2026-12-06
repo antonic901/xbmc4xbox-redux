@@ -14683,10 +14683,15 @@ msgctxt "#38778"
 msgid "Go to game save"
 msgstr ""
 
-#: MyPrograms.xml
+#: xbmc/programs/GUIWindowPrograms.cpp
 #: MyGameSaves.xml
 msgctxt "#38779"
 msgid "Game saves"
+msgstr ""
+
+#: xbmc/programs/GUIWindowPrograms.cpp
+msgctxt "#38780"
+msgid "Manage your game saves stored on Hard Drive of console."
 msgstr ""
 
 #empty strings from id 38780 to 38783

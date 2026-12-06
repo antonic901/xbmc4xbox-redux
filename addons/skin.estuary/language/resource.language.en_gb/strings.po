@@ -802,7 +802,49 @@ msgctxt "#31176"
 msgid "Default select action for movie sets on the home screen"
 msgstr ""
 
-#empty strings from id 31177 to 31599
+#empty strings from id 31177 to 31199
+
+#: /xml/DialogProgramInfo.xml
+msgctxt "#31200"
+msgid "Screenshots not available"
+msgstr ""
+
+#: /xml/DialogProgramInfo.xml
+msgctxt "#31201"
+msgid "Publisher"
+msgstr ""
+
+#: /xml/DialogProgramInfo.xml
+msgctxt "#31202"
+msgid "Developer"
+msgstr ""
+
+#: /xml/DialogProgramInfo.xml
+msgctxt "#31203"
+msgid "Descriptor"
+msgstr ""
+
+#: /xml/DialogProgramInfo.xml
+msgctxt "#31204"
+msgid "Release date"
+msgstr ""
+
+#: /xml/DialogProgramInfo.xml
+msgctxt "#31205"
+msgid "General feature"
+msgstr ""
+
+#: /xml/DialogProgramInfo.xml
+msgctxt "#31206"
+msgid "Online feature"
+msgstr ""
+
+#: /xml/DialogProgramInfo.xml
+msgctxt "#31207"
+msgid "Platform"
+msgstr ""
+
+#empty strings from id 31208 to 31599
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Label to show the video codec name
