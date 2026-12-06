@@ -14,8 +14,8 @@ enum ERecentlyAddedFlag
 {
   Audio = 0x1,
   Video = 0x2,
-  Program = 0x3,
-  Totals = 0x4
+  Totals = 0x4,
+  Program = 0x8
 };
 
 class CRecentlyAddedJob : public CJob
@@ -25,6 +25,7 @@ public:
   static bool UpdateVideo();
   static bool UpdateMusic();
   static bool UpdateTotal();
+  static bool UpdateProgram();
   virtual bool DoWork();
 private:
   int m_flag;

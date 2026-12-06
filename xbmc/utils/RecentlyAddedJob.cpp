@@ -18,6 +18,7 @@
 #include "music/MusicDbUrl.h"
 #include "music/MusicThumbLoader.h"
 #include "music/tags/MusicInfoTag.h"
+#include "programs/ProgramDatabase.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
@@ -379,6 +380,32 @@ bool CRecentlyAddedJob::UpdateTotal()
   return true;
 }
 
+bool CRecentlyAddedJob::UpdateProgram()
+{
+  CGUIWindow* home = CServiceBroker::GetGUI()->GetWindowManager().GetWindow(WINDOW_HOME);
+  if (home == NULL)
+    return false;
+
+  CProgramDatabase database;
+  if (database.Open())
+    return false;
+
+  CLog::Log(LOGDEBUG, "CRecentlyAddedJob::UpdateProgram() - Running RecentlyAdded home screen update");
+
+  CFileItemList items;
+  database.GetRecentlyPlayedGames(items, NUM_ITEMS);
+  for (int i = 0; i < NUM_ITEMS; ++i)
+  {
+    const std::string prefix = "RecentlyPlayedGame." + std::to_string(i + 1) + ".";
+    const CFileItemPtr item = i < items.Size() ? items.Get(i) : CFileItemPtr();
+    home->SetProperty(prefix + "Title", item ? item->GetLabel() : "");
+    home->SetProperty(prefix + "Path", item ? item->GetPath() : "");
+    home->SetProperty(prefix + "Icon", item ? item->GetArt("poster") : "");
+    home->SetProperty(prefix + "Fanart", item ? item->GetArt("fanart") : "");
+  }
+
+  return true;
+}
 
 bool CRecentlyAddedJob::DoWork()
 {
@@ -391,6 +418,9 @@ bool CRecentlyAddedJob::DoWork()
 
   if (m_flag & Totals)
     ret &= UpdateTotal();
+
+  if (m_flag & Program)
+    ret &= UpdateProgram();
 
   return ret;
 }
