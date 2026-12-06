@@ -304,6 +304,7 @@ bool CGUIMediaWindow::OnMessage(CGUIMessage& message)
         if (iAction == ACTION_SELECT_ITEM || iAction == ACTION_MOUSE_LEFT_CLICK)
         {
           OnSelect(iItem);
+          return true;
         }
         else if (iAction == ACTION_CONTEXT_MENU || iAction == ACTION_MOUSE_RIGHT_CLICK)
         {
