@@ -30,6 +30,7 @@
 #include "settings/SettingUtils.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
+#include "settings/lib/Setting.h"
 #include "storage/DetectDVDType.h"
 #include "storage/MediaManager.h"
 #include "utils/AlarmClock.h"
@@ -668,7 +669,11 @@ bool CSystemGUIInfo::GetBool(bool& value, const CGUIListItem *gitem, int context
       }
       else if (StringUtils::EqualsNoCase(info.GetData3(), "hideunwatchedepisodethumbs"))
       {
-        value = !CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("videolibrary.showunwatchedplots");
+        const boost::shared_ptr<CSettingList> setting(boost::dynamic_pointer_cast<CSettingList>(
+            CServiceBroker::GetSettingsComponent()->GetSettings()->GetSetting(
+                CSettings::SETTING_VIDEOLIBRARY_SHOWUNWATCHEDPLOTS)));
+        value = setting && !CSettingUtils::FindIntInList(
+                               setting, CSettings::VIDEOLIBRARY_THUMB_SHOW_UNWATCHED_EPISODE);
         return true;
       }
       break;
