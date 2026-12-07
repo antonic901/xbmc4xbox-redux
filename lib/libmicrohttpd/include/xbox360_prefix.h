@@ -96,26 +96,6 @@ typedef int socklen_t;
 #define MSG_NOSIGNAL 0
 #endif
 
-/* bool type for C compilation (no stdbool.h on Xbox 360 XDK) */
-#ifndef __cplusplus
-#ifndef _STDBOOL_H
-#define _STDBOOL_H
-#ifndef bool
-#define bool  int
-#define true  1
-#define false 0
-#endif
-#endif
-#endif
-
-/* snprintf - older MSVC uses _snprintf */
-#ifndef snprintf
-#define snprintf _snprintf
-#endif
-#ifndef vsnprintf
-#define vsnprintf _vsnprintf
-#endif
-
 ///* off_t for file offset (not defined in Xbox 360 XDK) */
 //#ifndef _OFF_T_DEFINED
 //#define _OFF_T_DEFINED

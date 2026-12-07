@@ -1,0 +1,117 @@
+{
+  "name": "XBFileZilla",
+  "type": "library",
+  "configurations": {
+    "Release": {
+      "configuration": "release",
+      "sources": [
+        "bsdsfv.cpp",
+        "windows.cpp",
+        "XBFileZilla.cpp",
+        "XBFileZillaImp.cpp",
+        "xbnetwork.cpp",
+        "xbserver.cpp",
+        "xbtimer.cpp",
+        "xbwindows.cpp",
+        "source/AsyncSocketEx.cpp",
+        "source/ControlSocket.cpp",
+        "source/misc/MarkupSTL.cpp",
+        "source/Options.cpp",
+        "source/Permissions.cpp",
+        "source/Server.cpp",
+        "source/ServerThread.cpp",
+        "source/Thread.cpp",
+        "source/TransferSocket.cpp",
+        "source/version.cpp",
+        "$(XDK)/Samples/Xbox/Common/Src/xbinput.cpp",
+        "source/Accounts.cpp",
+        "source/AdminInterface.cpp",
+        "source/AdminListenSocket.cpp",
+        "source/AdminSocket.cpp",
+        "source/ExternalIpCheck.cpp",
+        "source/FileLogger.cpp",
+        "source/ListenSocket.cpp",
+        "source/MFC64bitFix.cpp",
+        "source/SpeedLimit.cpp",
+        "source/StdAfx.cpp",
+        "source/misc/md5.cpp"
+      ],
+      "libraries": [
+        "libc",
+        "libcpp",
+        "libkernel"
+      ],
+      "includePaths": [
+        "../..",
+        "../../source",
+        "../../modified",
+        "\u0022$(XDK)/samples/xbox/common/include\u0022",
+        "../../..",
+        "../../../boost",
+        "../../../tinyxml",
+        "../../../../xbmc",
+        "../../../../xbmc/platform/xbox"
+      ],
+      "defines": [
+        "WIN32",
+        "NOLAYERS"
+      ]
+    },
+    "Debug": {
+      "configuration": "debug",
+      "sources": [
+        "bsdsfv.cpp",
+        "windows.cpp",
+        "XBFileZilla.cpp",
+        "XBFileZillaImp.cpp",
+        "xbnetwork.cpp",
+        "xbserver.cpp",
+        "xbtimer.cpp",
+        "xbwindows.cpp",
+        "source/AsyncSocketEx.cpp",
+        "source/ControlSocket.cpp",
+        "source/misc/MarkupSTL.cpp",
+        "source/Options.cpp",
+        "source/Permissions.cpp",
+        "source/Server.cpp",
+        "source/ServerThread.cpp",
+        "source/Thread.cpp",
+        "source/TransferSocket.cpp",
+        "source/version.cpp",
+        "$(XDK)/Samples/Xbox/Common/Src/xbinput.cpp",
+        "source/Accounts.cpp",
+        "source/AdminInterface.cpp",
+        "source/AdminListenSocket.cpp",
+        "source/AdminSocket.cpp",
+        "source/ExternalIpCheck.cpp",
+        "source/FileLogger.cpp",
+        "source/ListenSocket.cpp",
+        "source/MFC64bitFix.cpp",
+        "source/SpeedLimit.cpp",
+        "source/StdAfx.cpp",
+        "source/misc/md5.cpp"
+      ],
+      "libraries": [
+        "libc",
+        "libcpp",
+        "libkernel"
+      ],
+      "includePaths": [
+        "../..",
+        "../../source",
+        "../../modified",
+        "\u0022$(XDK)/samples/xbox/common/include\u0022",
+        "../../..",
+        "../../../boost",
+        "../../../tinyxml",
+        "../../../../xbmc",
+        "../../../../xbmc/platform/xbox"
+      ],
+      "defines": [
+        "WIN32",
+        "NOLAYERS"
+      ]
+    }
+  },
+  "defaultConfiguration": "Debug"
+}

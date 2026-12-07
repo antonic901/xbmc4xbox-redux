@@ -15,3 +15,5 @@ titleimage.h
 titleimage.xbx
 *.ncb
 *.suo
+*.vs
+*.user

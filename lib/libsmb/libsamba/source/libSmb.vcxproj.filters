@@ -1,0 +1,565 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="auth">
+      <UniqueIdentifier>{DD6A7419-53A2-4F16-9DDC-A030B6E23AAD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="client">
+      <UniqueIdentifier>{585390F5-9861-4B6B-A407-A11B33927E9C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="include">
+      <UniqueIdentifier>{CE4C172B-D378-4470-8DED-17CA90B584B4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="intl">
+      <UniqueIdentifier>{6EC7B0FE-6355-46AA-8CD2-55AA73ED9582}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="lib">
+      <UniqueIdentifier>{CB968E99-3C18-46E1-ADDE-4419A83ABE6D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="libads">
+      <UniqueIdentifier>{01EB4419-8DEF-4C24-9249-139CD8EC8161}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="libsmb">
+      <UniqueIdentifier>{B34E24B1-12A3-4E8F-B0FD-13AFF05FC77A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="nsswitch">
+      <UniqueIdentifier>{E98B9795-CB65-48DE-B051-F5F9EE23888C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="param">
+      <UniqueIdentifier>{F5E9461E-CFE9-4A9D-B3A0-180FE6053DBF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="passdb">
+      <UniqueIdentifier>{BA48793D-CEB8-45C6-9BD7-8C705DE3781A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="rpc_client">
+      <UniqueIdentifier>{3E95BBDE-3313-4D61-ABAE-FFBC06CE13D8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="rpc_parse">
+      <UniqueIdentifier>{719A33F6-BE82-4477-93D1-322D6B5D4A8C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="smbd">
+      <UniqueIdentifier>{55012381-21A4-4466-BDB1-4EF4E74300A9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="tdb">
+      <UniqueIdentifier>{435340D2-CC7C-4A44-8FDC-3C53A53337A3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="utils">
+      <UniqueIdentifier>{8EE8B147-02E0-4CE7-937A-DB229A361FFD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="xbox">
+      <UniqueIdentifier>{F6B6500C-717C-4A6B-A234-9B10FDEA11CA}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="libsmb\asn1.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\cliconnect.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\clidfs.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\clidgram.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\clientgen.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\clierror.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\clifile.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\clifsinfo.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\clikrb5.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\clilist.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\climessage.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\clioplock.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\cliprint.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\cliquota.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\clirap.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\clirap2.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\clireadwrite.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\clisecdesc.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\clispnego.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\clistr.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\clitrans.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\conncache.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\credentials.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\dcerpc_err.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\doserr.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\errormap.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\libsmb_cache.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\libsmb_compat.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\libsmbclient.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\namecache.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\namequery.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\namequery_dc.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\nmblib.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\nterr.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\ntlmssp.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\ntlmssp_parse.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\ntlmssp_sign.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\passchange.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\pwd_cache.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\samlogon_cache.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\smb_signing.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\smbdes.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\smbencrypt.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\smberr.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\trustdom_cache.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\trusts_util.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="libsmb\unexpected.c">
+      <Filter>libsmb</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\access.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\account_pol.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\adt_tree.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\afs.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\arc4.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\bitmap.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\charcnv.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\clobber.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\crc32.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\data_blob.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\debug.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\dmallocmsg.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\dprintf.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\dummyroot.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\dummysmbd.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\fsusage.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\gencache.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\genrand.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\getsmbpass.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\hmacmd5.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\iconv.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\interface.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\interfaces.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\ldap_escape.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\md4.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\md5.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\messages.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\module.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\ms_fnmatch.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\pam_errors.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\pidfile.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\popt_common.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\privileges.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\readline.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\replace.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\replace1.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\secace.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\secacl.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\secdesc.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\select.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\sendfile.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\server_mutex.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\sharesec.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\signal.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\smbrun.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\snprintf.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\sock_exec.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\substitute.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\sysacls.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\sysquotas.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\system.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\talloc.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\tallocmsg.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\time.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\timegm.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\ufc.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\username.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\util.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\util_file.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\util_pw.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\util_seaccess.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\util_sec.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\util_sid.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\util_sock.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\util_str.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\util_unistr.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\util_uuid.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\version.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\wins_srv.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="lib\xfile.c">
+      <Filter>lib</Filter>
+    </ClCompile>
+    <ClCompile Include="tdb\spinlock.c">
+      <Filter>tdb</Filter>
+    </ClCompile>
+    <ClCompile Include="tdb\tdb.c">
+      <Filter>tdb</Filter>
+    </ClCompile>
+    <ClCompile Include="tdb\tdbtool.c">
+      <Filter>tdb</Filter>
+    </ClCompile>
+    <ClCompile Include="tdb\tdbutil.c">
+      <Filter>tdb</Filter>
+    </ClCompile>
+    <ClCompile Include="rpc_client\cli_dfs.c">
+      <Filter>rpc_client</Filter>
+    </ClCompile>
+    <ClCompile Include="rpc_client\cli_ds.c">
+      <Filter>rpc_client</Filter>
+    </ClCompile>
+    <ClCompile Include="rpc_client\cli_echo.c">
+      <Filter>rpc_client</Filter>
+    </ClCompile>
+    <ClCompile Include="rpc_client\cli_lsarpc.c">
+      <Filter>rpc_client</Filter>
+    </ClCompile>
+    <ClCompile Include="rpc_client\cli_netlogon.c">
+      <Filter>rpc_client</Filter>
+    </ClCompile>
+    <ClCompile Include="rpc_client\cli_pipe.c">
+      <Filter>rpc_client</Filter>
+    </ClCompile>
+    <ClCompile Include="rpc_client\cli_reg.c">
+      <Filter>rpc_client</Filter>
+    </ClCompile>
+    <ClCompile Include="rpc_client\cli_samr.c">
+      <Filter>rpc_client</Filter>
+    </ClCompile>
+    <ClCompile Include="rpc_client\cli_shutdown.c">
+      <Filter>rpc_client</Filter>
+    </ClCompile>
+    <ClCompile Include="rpc_client\cli_spoolss_notify.c">
+      <Filter>rpc_client</Filter>
+    </ClCompile>
+    <ClCompile Include="rpc_client\cli_srvsvc.c">
+      <Filter>rpc_client</Filter>
+    </ClCompile>
+    <ClCompile Include="rpc_client\cli_wkssvc.c">
+      <Filter>rpc_client</Filter>
+    </ClCompile>
+    <ClCompile Include="param\loadparm.c">
+      <Filter>param</Filter>
+    </ClCompile>
+    <ClCompile Include="param\params.c">
+      <Filter>param</Filter>
+    </ClCompile>
+    <ClCompile Include="rpc_parse\parse_dfs.c">
+      <Filter>rpc_parse</Filter>
+    </ClCompile>
+    <ClCompile Include="rpc_parse\parse_ds.c">
+      <Filter>rpc_parse</Filter>
+    </ClCompile>
+    <ClCompile Include="rpc_parse\parse_echo.c">
+      <Filter>rpc_parse</Filter>
+    </ClCompile>
+    <ClCompile Include="rpc_parse\parse_lsa.c">
+      <Filter>rpc_parse</Filter>
+    </ClCompile>
+    <ClCompile Include="rpc_parse\parse_misc.c">
+      <Filter>rpc_parse</Filter>
+    </ClCompile>
+    <ClCompile Include="rpc_parse\parse_net.c">
+      <Filter>rpc_parse</Filter>
+    </ClCompile>
+    <ClCompile Include="rpc_parse\parse_prs.c">
+      <Filter>rpc_parse</Filter>
+    </ClCompile>
+    <ClCompile Include="rpc_parse\parse_reg.c">
+      <Filter>rpc_parse</Filter>
+    </ClCompile>
+    <ClCompile Include="rpc_parse\parse_rpc.c">
+      <Filter>rpc_parse</Filter>
+    </ClCompile>
+    <ClCompile Include="rpc_parse\parse_sec.c">
+      <Filter>rpc_parse</Filter>
+    </ClCompile>
+    <ClCompile Include="rpc_parse\parse_shutdown.c">
+      <Filter>rpc_parse</Filter>
+    </ClCompile>
+    <ClCompile Include="rpc_parse\parse_srv.c">
+      <Filter>rpc_parse</Filter>
+    </ClCompile>
+    <ClCompile Include="rpc_parse\parse_wks.c">
+      <Filter>rpc_parse</Filter>
+    </ClCompile>
+    <ClCompile Include="intl\lang_tdb.c">
+      <Filter>intl</Filter>
+    </ClCompile>
+    <ClCompile Include="libads\ads_status.c">
+      <Filter>libads</Filter>
+    </ClCompile>
+    <ClCompile Include="passdb\machine_sid.c">
+      <Filter>passdb</Filter>
+    </ClCompile>
+    <ClCompile Include="passdb\secrets.c">
+      <Filter>passdb</Filter>
+    </ClCompile>
+    <ClCompile Include="dynconfig.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="include\config.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\debug.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\includes.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\libsmb_internal.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\libsmbclient.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\local.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\ntdomain.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\nterr.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\privileges.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\proto.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\rpc_secdes.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\smb.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\vfs.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="xbox\xb_defines.h">
+      <Filter>xbox</Filter>
+    </ClInclude>
+    <ClInclude Include="tdb\spinlock.h">
+      <Filter>tdb</Filter>
+    </ClInclude>
+    <ClInclude Include="tdb\tdb.h">
+      <Filter>tdb</Filter>
+    </ClInclude>
+    <ClInclude Include="tdb\tdbutil.h">
+      <Filter>tdb</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

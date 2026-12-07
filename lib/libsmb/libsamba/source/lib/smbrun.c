@@ -57,7 +57,6 @@ outfd (or discard it if outfd is NULL).
 
 int smbrun(const char *cmd, int *outfd)
 {
-	OutputDebugString("smbrun is not supported\n");
 #ifndef _XBOX
 	pid_t pid;
 	uid_t uid = current_user.ut.uid;

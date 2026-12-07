@@ -70,11 +70,7 @@ extern "C" {
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <fcntl.h>
-#ifdef _XBOX
-#include <sys/utime.h>
-#elif
 #include <utime.h>
-#endif
 
 #define SMBC_BASE_FD        10000 /* smallest file descriptor returned */
 

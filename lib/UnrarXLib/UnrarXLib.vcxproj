@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Xbox">
+      <Configuration>Debug</Configuration>
+      <Platform>Xbox</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Xbox">
+      <Configuration>Release</Configuration>
+      <Platform>Xbox</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>16.0</VCProjectVersion>
+    <ProjectGuid>{C14683B5-1C3B-4205-BC12-F0B1BB803EEC}</ProjectGuid>
+    <Keyword>RXDK</Keyword>
+    <MinimumVisualStudioVersion>15.0</MinimumVisualStudioVersion>
+    <ApplicationType>RXDK</ApplicationType>
+    <ApplicationTypeRevision>Current</ApplicationTypeRevision>
+    <RootNamespace>XboxNamespace</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <ProjectName>UnrarXLib</ProjectName>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Xbox'" Label="Configuration">
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>RXDK</PlatformToolset>
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Xbox'" Label="Configuration">
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>RXDK</PlatformToolset>
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings" />
+  <ImportGroup Label="Shared" />
+  <ImportGroup Label="PropertySheets" />
+  <PropertyGroup Label="UserMacros" />
+  <ItemDefinitionGroup>
+    <Link>
+      <LibraryDependencies>libc;libcpp;libkernel</LibraryDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <RxdkAdditionalIncludeDirectories>&quot;$(XDK)\Samples\Xbox\Common\Include&quot;;..\..\..\boost;..\..\..\..\xbmc;..\..\..\..\xbmc\platform\xbox</RxdkAdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_LIB</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="archive.cpp" />
+    <ClCompile Include="arcread.cpp" />
+    <ClCompile Include="cmddata.cpp" />
+    <ClCompile Include="consio.cpp" />
+    <ClCompile Include="crc.cpp" />
+    <ClCompile Include="crypt.cpp" />
+    <ClCompile Include="encname.cpp" />
+    <ClCompile Include="errhnd.cpp" />
+    <ClCompile Include="extinfo.cpp" />
+    <ClCompile Include="extract.cpp" />
+    <ClCompile Include="filcreat.cpp" />
+    <ClCompile Include="file.cpp" />
+    <ClCompile Include="filefn.cpp" />
+    <ClCompile Include="filestr.cpp" />
+    <ClCompile Include="find.cpp" />
+    <ClCompile Include="getbits.cpp" />
+    <ClCompile Include="global.cpp" />
+    <ClCompile Include="int64.cpp" />
+    <ClCompile Include="isnt.cpp" />
+    <ClCompile Include="log.cpp" />
+    <ClCompile Include="match.cpp" />
+    <ClCompile Include="options.cpp" />
+    <ClCompile Include="pathfn.cpp" />
+    <ClCompile Include="rar.cpp" />
+    <ClCompile Include="rarvm.cpp" />
+    <ClCompile Include="rawread.cpp" />
+    <ClCompile Include="rdwrfn.cpp" />
+    <ClCompile Include="recvol.cpp" />
+    <ClCompile Include="resource.cpp" />
+    <ClCompile Include="rijndael.cpp" />
+    <ClCompile Include="rs.cpp" />
+    <ClCompile Include="savepos.cpp" />
+    <ClCompile Include="scantree.cpp" />
+    <ClCompile Include="sha1.cpp" />
+    <ClCompile Include="strfn.cpp" />
+    <ClCompile Include="strlist.cpp" />
+    <ClCompile Include="system.cpp" />
+    <ClCompile Include="timefn.cpp" />
+    <ClCompile Include="ulinks.cpp" />
+    <ClCompile Include="unicode.cpp" />
+    <ClCompile Include="unpack.cpp" />
+    <ClCompile Include="volume.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="archive.hpp" />
+    <ClInclude Include="array.hpp" />
+    <ClInclude Include="cmddata.hpp" />
+    <ClInclude Include="coder.hpp" />
+    <ClInclude Include="compress.hpp" />
+    <ClInclude Include="consio.hpp" />
+    <ClInclude Include="crc.hpp" />
+    <ClInclude Include="crypt.hpp" />
+    <ClInclude Include="encname.hpp" />
+    <ClInclude Include="errhnd.hpp" />
+    <ClInclude Include="extinfo.hpp" />
+    <ClInclude Include="extract.hpp" />
+    <ClInclude Include="filcreat.hpp" />
+    <ClInclude Include="file.hpp" />
+    <ClInclude Include="filefn.hpp" />
+    <ClInclude Include="filestr.hpp" />
+    <ClInclude Include="find.hpp" />
+    <ClInclude Include="getbits.hpp" />
+    <ClInclude Include="global.hpp" />
+    <ClInclude Include="headers.hpp" />
+    <ClInclude Include="int64.hpp" />
+    <ClInclude Include="isnt.hpp" />
+    <ClInclude Include="list.hpp" />
+    <ClInclude Include="loclang.hpp" />
+    <ClInclude Include="match.hpp" />
+    <ClInclude Include="options.hpp" />
+    <ClInclude Include="os.hpp" />
+    <ClInclude Include="pathfn.hpp" />
+    <ClInclude Include="rar.hpp" />
+    <ClInclude Include="rardefs.hpp" />
+    <ClInclude Include="rarfn.hpp" />
+    <ClInclude Include="rarlang.hpp" />
+    <ClInclude Include="raros.hpp" />
+    <ClInclude Include="rartypes.hpp" />
+    <ClInclude Include="rarvm.hpp" />
+    <ClInclude Include="rawread.hpp" />
+    <ClInclude Include="rdwrfn.hpp" />
+    <ClInclude Include="recvol.hpp" />
+    <ClInclude Include="resource.hpp" />
+    <ClInclude Include="rijndael.hpp" />
+    <ClInclude Include="rs.hpp" />
+    <ClInclude Include="savepos.hpp" />
+    <ClInclude Include="scantree.hpp" />
+    <ClInclude Include="sha1.hpp" />
+    <ClInclude Include="SmartStr.h" />
+    <ClInclude Include="strfn.hpp" />
+    <ClInclude Include="strlist.hpp" />
+    <ClInclude Include="system.hpp" />
+    <ClInclude Include="timefn.hpp" />
+    <ClInclude Include="ulinks.hpp" />
+    <ClInclude Include="unicode.hpp" />
+    <ClInclude Include="unpack.hpp" />
+    <ClInclude Include="unrar.h" />
+    <ClInclude Include="UnrarX.hpp" />
+    <ClInclude Include="version.hpp" />
+    <ClInclude Include="volume.hpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="ReadMe.txt" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

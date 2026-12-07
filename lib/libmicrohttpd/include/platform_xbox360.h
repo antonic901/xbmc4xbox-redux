@@ -23,6 +23,11 @@
 #include <errno.h>
 #include <time.h>
 
+#ifdef _XBOX
+#include <unistd.h>
+#endif
+
+
 /* ---------------------------------------------------------------- */
 /*                    POSIX compatibility shims                     */
 /* ---------------------------------------------------------------- */
@@ -39,26 +44,10 @@
 #define MSG_DONTWAIT 0
 #endif
 
-/* Xbox 360 uses SOCKET type, not int */
-typedef SOCKET MHD_socket;
-#define MHD_INVALID_SOCKET INVALID_SOCKET
-#define MHD_SOCKET_DEFINED 1
-
-/* ssize_t for Xbox 360 */
-#ifndef _SSIZE_T_DEFINED
-#define _SSIZE_T_DEFINED
-typedef int ssize_t;
-#endif
-
 /* socklen_t if not defined */
 #ifndef _SOCKLEN_T_DEFINED
 #define _SOCKLEN_T_DEFINED
 typedef int socklen_t;
-#endif
-
-/* snprintf may be _snprintf on older MSVC */
-#ifndef snprintf
-#define snprintf _snprintf
 #endif
 
 /* ---------------------------------------------------------------- */

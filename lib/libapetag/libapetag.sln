@@ -1,21 +1,22 @@
-Microsoft Visual Studio Solution File, Format Version 8.00
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "libapetag", "libapetag.vcproj", "{2246C042-AF11-42A3-8E1E-0CE462F0FA99}"
-	ProjectSection(ProjectDependencies) = postProject
-	EndProjectSection
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.0.0
+MinimumVisualStudioVersion = 10.0.0.0
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "libapetag", "libapetag.vcxproj", "{03B5674E-EA64-4180-9197-3D0F3C12ABA9}"
 EndProject
 Global
-	GlobalSection(SolutionConfiguration) = preSolution
-		Debug = Debug
-		Release = Release
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Xbox = Debug|Xbox
+		Release|Xbox = Release|Xbox
 	EndGlobalSection
-	GlobalSection(ProjectConfiguration) = postSolution
-		{2246C042-AF11-42A3-8E1E-0CE462F0FA99}.Debug.ActiveCfg = Debug|Win32
-		{2246C042-AF11-42A3-8E1E-0CE462F0FA99}.Debug.Build.0 = Debug|Win32
-		{2246C042-AF11-42A3-8E1E-0CE462F0FA99}.Release.ActiveCfg = Release|Win32
-		{2246C042-AF11-42A3-8E1E-0CE462F0FA99}.Release.Build.0 = Release|Win32
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{03B5674E-EA64-4180-9197-3D0F3C12ABA9}.Debug|Xbox.ActiveCfg = Debug|Xbox
+		{03B5674E-EA64-4180-9197-3D0F3C12ABA9}.Debug|Xbox.Build.0 = Debug|Xbox
+		{03B5674E-EA64-4180-9197-3D0F3C12ABA9}.Release|Xbox.ActiveCfg = Release|Xbox
+		{03B5674E-EA64-4180-9197-3D0F3C12ABA9}.Release|Xbox.Build.0 = Release|Xbox
 	EndGlobalSection
-	GlobalSection(ExtensibilityGlobals) = postSolution
-	EndGlobalSection
-	GlobalSection(ExtensibilityAddIns) = postSolution
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
 	EndGlobalSection
 EndGlobal

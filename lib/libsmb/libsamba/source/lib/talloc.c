@@ -47,17 +47,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
-#ifndef _XBOX
 #include <stdint.h>
-#endif
 #include "talloc.h"
-#ifdef _XBOX
-#undef HAVE_VA_COPY
-#define vsnprintf _vsnprintf
-#else
 /* assume a modern system */
 #define HAVE_VA_COPY
-#endif
 #endif
 
 /* use this to force every realloc to change the pointer, to stress test

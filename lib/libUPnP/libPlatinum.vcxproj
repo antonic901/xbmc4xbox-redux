@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Xbox">
+      <Configuration>Debug</Configuration>
+      <Platform>Xbox</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Xbox">
+      <Configuration>Release</Configuration>
+      <Platform>Xbox</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>16.0</VCProjectVersion>
+    <ProjectGuid>{730FCF34-4EF7-41CB-B855-C088F2A207F5}</ProjectGuid>
+    <Keyword>RXDK</Keyword>
+    <MinimumVisualStudioVersion>15.0</MinimumVisualStudioVersion>
+    <ApplicationType>RXDK</ApplicationType>
+    <ApplicationTypeRevision>Current</ApplicationTypeRevision>
+    <RootNamespace>XboxNamespace</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <ProjectName>libPlatinum</ProjectName>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Xbox'" Label="Configuration">
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>RXDK</PlatformToolset>
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Xbox'" Label="Configuration">
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>RXDK</PlatformToolset>
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings" />
+  <ImportGroup Label="Shared" />
+  <ImportGroup Label="PropertySheets" />
+  <PropertyGroup Label="UserMacros" />
+  <ItemDefinitionGroup>
+    <Link>
+      <LibraryDependencies>libc;libcpp;libkernel</LibraryDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <RxdkAdditionalIncludeDirectories>..\Neptune\Source\Core;..\Platinum\Source\Core;..\Platinum\Source\Platinum;..\Platinum\Source\Devices\MediaRenderer;..\Platinum\Source\Devices\MediaConnect;..\Platinum\Source\Devices\MediaServer;..\Neptune\Source\System\Xbox;..\Neptune\Source\System\Win32</RxdkAdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_LIB;NPT_CONFIG_ENABLE_LOGGING;NOMINMAX</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="Neptune\Source\Core\Neptune.cpp" />
+    <ClCompile Include="Neptune\Source\Core\NptAutomaticCleaner.cpp" />
+    <ClCompile Include="Neptune\Source\Core\NptBase64.cpp" />
+    <ClCompile Include="Neptune\Source\Core\NptBufferedStreams.cpp" />
+    <ClCompile Include="Neptune\Source\Core\NptCommon.cpp" />
+    <ClCompile Include="Neptune\Source\Core\NptConsole.cpp" />
+    <ClCompile Include="Neptune\Source\Core\NptCrypto.cpp" />
+    <ClCompile Include="Neptune\Source\Core\NptDataBuffer.cpp" />
+    <ClCompile Include="Neptune\Source\Core\NptDebug.cpp" />
+    <ClCompile Include="Neptune\Source\Core\NptDigest.cpp" />
+    <ClCompile Include="Neptune\Source\Core\NptDynamicLibraries.cpp" />
+    <ClCompile Include="Neptune\Source\Core\NptFile.cpp" />
+    <ClCompile Include="Neptune\Source\Core\NptHash.cpp" />
+    <ClCompile Include="Neptune\Source\Core\NptHttp.cpp" />
+    <ClCompile Include="Neptune\Source\Core\NptJson.cpp" />
+    <ClCompile Include="Neptune\Source\Core\NptList.cpp" />
+    <ClCompile Include="Neptune\Source\Core\NptLogging.cpp" />
+    <ClCompile Include="Neptune\Source\Core\NptMessaging.cpp" />
+    <ClCompile Include="Neptune\Source\Core\NptNetwork.cpp" />
+    <ClCompile Include="Neptune\Source\Core\NptQueue.cpp" />
+    <ClCompile Include="Neptune\Source\Core\NptResults.cpp" />
+    <ClCompile Include="Neptune\Source\Core\NptRingBuffer.cpp" />
+    <ClCompile Include="Neptune\Source\Core\NptSimpleMessageQueue.cpp" />
+    <ClCompile Include="Neptune\Source\Core\NptSockets.cpp" />
+    <ClCompile Include="Neptune\Source\Core\NptStreams.cpp" />
+    <ClCompile Include="Neptune\Source\Core\NptStrings.cpp" />
+    <ClCompile Include="Neptune\Source\Core\NptSystem.cpp" />
+    <ClCompile Include="Neptune\Source\Core\NptThreads.cpp" />
+    <ClCompile Include="Neptune\Source\Core\NptTime.cpp" />
+    <ClCompile Include="Neptune\Source\Core\NptTls.cpp" />
+    <ClCompile Include="Neptune\Source\Core\NptUri.cpp" />
+    <ClCompile Include="Neptune\Source\Core\NptUtils.cpp" />
+    <ClCompile Include="Neptune\Source\Core\NptXml.cpp" />
+    <ClCompile Include="Platinum\Source\Core\PltAction.cpp" />
+    <ClCompile Include="Platinum\Source\Core\PltArgument.cpp" />
+    <ClCompile Include="Platinum\Source\Core\PltConstants.cpp" />
+    <ClCompile Include="Platinum\Source\Core\PltCtrlPoint.cpp" />
+    <ClCompile Include="Platinum\Source\Core\PltCtrlPointTask.cpp" />
+    <ClCompile Include="Platinum\Source\Core\PltDatagramStream.cpp" />
+    <ClCompile Include="Platinum\Source\Core\PltDeviceData.cpp" />
+    <ClCompile Include="Platinum\Source\Core\PltDeviceHost.cpp" />
+    <ClCompile Include="Platinum\Source\Core\PltEvent.cpp" />
+    <ClCompile Include="Platinum\Source\Core\PltHttp.cpp" />
+    <ClCompile Include="Platinum\Source\Core\PltHttpClientTask.cpp" />
+    <ClCompile Include="Platinum\Source\Core\PltHttpServer.cpp" />
+    <ClCompile Include="Platinum\Source\Core\PltHttpServerTask.cpp" />
+    <ClCompile Include="Platinum\Source\Core\PltIconsData.cpp" />
+    <ClCompile Include="Platinum\Source\Core\PltMimeType.cpp" />
+    <ClCompile Include="Platinum\Source\Core\PltProtocolInfo.cpp" />
+    <ClCompile Include="Platinum\Source\Core\PltService.cpp" />
+    <ClCompile Include="Platinum\Source\Core\PltSsdp.cpp" />
+    <ClCompile Include="Platinum\Source\Core\PltStateVariable.cpp" />
+    <ClCompile Include="Platinum\Source\Core\PltTaskManager.cpp" />
+    <ClCompile Include="Platinum\Source\Core\PltThreadTask.cpp" />
+    <ClCompile Include="Platinum\Source\Core\PltUPnP.cpp" />
+    <ClCompile Include="Platinum\Source\Devices\MediaServer\ConnectionManagerSCPD.cpp" />
+    <ClCompile Include="Platinum\Source\Devices\MediaServer\ContentDirectorySCPD.cpp" />
+    <ClCompile Include="Platinum\Source\Devices\MediaServer\ContentDirectorywSearchSCPD.cpp" />
+    <ClCompile Include="Platinum\Source\Devices\MediaServer\PltDidl.cpp" />
+    <ClCompile Include="Platinum\Source\Devices\MediaServer\PltFileMediaServer.cpp" />
+    <ClCompile Include="Platinum\Source\Devices\MediaServer\PltMediaBrowser.cpp" />
+    <ClCompile Include="Platinum\Source\Devices\MediaServer\PltMediaCache.cpp" />
+    <ClCompile Include="Platinum\Source\Devices\MediaServer\PltMediaItem.cpp" />
+    <ClCompile Include="Platinum\Source\Devices\MediaServer\PltMediaServer.cpp" />
+    <ClCompile Include="Platinum\Source\Devices\MediaServer\PltSyncMediaBrowser.cpp" />
+    <ClCompile Include="Platinum\Source\Devices\MediaRenderer\AVTransportSCPD.cpp" />
+    <ClCompile Include="Platinum\Source\Devices\MediaRenderer\PltMediaController.cpp" />
+    <ClCompile Include="Platinum\Source\Devices\MediaRenderer\PltMediaRenderer.cpp" />
+    <ClCompile Include="Platinum\Source\Devices\MediaRenderer\RdrConnectionManagerSCPD.cpp" />
+    <ClCompile Include="Platinum\Source\Devices\MediaRenderer\RenderingControlSCPD.cpp" />
+    <ClCompile Include="Platinum\Source\Devices\MediaConnect\PltMediaConnect.cpp" />
+    <ClCompile Include="Platinum\Source\Devices\MediaConnect\PltXbox360.cpp" />
+    <ClCompile Include="Platinum\Source\Devices\MediaConnect\X_MS_MediaReceiverRegistrarSCPD.cpp" />
+    <ClCompile Include="Neptune\Source\System\Bsd\NptBsdSockets.cpp" />
+    <ClCompile Include="Neptune\Source\System\Null\NptNullAutoreleasePool.cpp" />
+    <ClCompile Include="Neptune\Source\System\Null\NptNullDynamicLibraries.cpp" />
+    <ClCompile Include="Neptune\Source\System\Posix\NptPosixFile.cpp" />
+    <ClCompile Include="Neptune\Source\System\StdC\NptStdcEnvironment.cpp" />
+    <ClCompile Include="Neptune\Source\System\Win32\NptWin32Debug.cpp" />
+    <ClCompile Include="Neptune\Source\System\Win32\NptWin32File.cpp" />
+    <ClCompile Include="Neptune\Source\System\Win32\NptWin32Queue.cpp" />
+    <ClCompile Include="Neptune\Source\System\Win32\NptWin32System.cpp" />
+    <ClCompile Include="Neptune\Source\System\Win32\NptWin32Threads.cpp" />
+    <ClCompile Include="Neptune\Source\System\Win32\NptWin32Time.cpp" />
+    <ClCompile Include="Neptune\Source\System\Xbox\NptXboxNetwork.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Neptune\Source\Core\Neptune.h" />
+    <ClInclude Include="Neptune\Source\Core\NptArray.h" />
+    <ClInclude Include="Neptune\Source\Core\NptAutomaticCleaner.h" />
+    <ClInclude Include="Neptune\Source\Core\NptAutoreleasePool.h" />
+    <ClInclude Include="Neptune\Source\Core\NptBase64.h" />
+    <ClInclude Include="Neptune\Source\Core\NptBufferedStreams.h" />
+    <ClInclude Include="Neptune\Source\Core\NptCommon.h" />
+    <ClInclude Include="Neptune\Source\Core\NptConfig.h" />
+    <ClInclude Include="Neptune\Source\Core\NptConsole.h" />
+    <ClInclude Include="Neptune\Source\Core\NptConstants.h" />
+    <ClInclude Include="Neptune\Source\Core\NptCrypto.h" />
+    <ClInclude Include="Neptune\Source\Core\NptDataBuffer.h" />
+    <ClInclude Include="Neptune\Source\Core\NptDebug.h" />
+    <ClInclude Include="Neptune\Source\Core\NptDefs.h" />
+    <ClInclude Include="Neptune\Source\Core\NptDigest.h" />
+    <ClInclude Include="Neptune\Source\Core\NptDynamicCast.h" />
+    <ClInclude Include="Neptune\Source\Core\NptDynamicLibraries.h" />
+    <ClInclude Include="Neptune\Source\Core\NptFile.h" />
+    <ClInclude Include="Neptune\Source\Core\NptHash.h" />
+    <ClInclude Include="Neptune\Source\Core\NptHttp.h" />
+    <ClInclude Include="Neptune\Source\Core\NptInterfaces.h" />
+    <ClInclude Include="Neptune\Source\Core\NptJson.h" />
+    <ClInclude Include="Neptune\Source\Core\NptList.h" />
+    <ClInclude Include="Neptune\Source\Core\NptLogging.h" />
+    <ClInclude Include="Neptune\Source\Core\NptMap.h" />
+    <ClInclude Include="Neptune\Source\Core\NptMessaging.h" />
+    <ClInclude Include="Neptune\Source\Core\NptNetwork.h" />
+    <ClInclude Include="Neptune\Source\Core\NptQueue.h" />
+    <ClInclude Include="Neptune\Source\Core\NptReferences.h" />
+    <ClInclude Include="Neptune\Source\Core\NptResults.h" />
+    <ClInclude Include="Neptune\Source\Core\NptRingBuffer.h" />
+    <ClInclude Include="Neptune\Source\Core\NptSelectableMessageQueue.h" />
+    <ClInclude Include="Neptune\Source\Core\NptSerialPort.h" />
+    <ClInclude Include="Neptune\Source\Core\NptSimpleMessageQueue.h" />
+    <ClInclude Include="Neptune\Source\Core\NptSockets.h" />
+    <ClInclude Include="Neptune\Source\Core\NptStack.h" />
+    <ClInclude Include="Neptune\Source\Core\NptStreams.h" />
+    <ClInclude Include="Neptune\Source\Core\NptStrings.h" />
+    <ClInclude Include="Neptune\Source\Core\NptSystem.h" />
+    <ClInclude Include="Neptune\Source\Core\NptThreads.h" />
+    <ClInclude Include="Neptune\Source\Core\NptTime.h" />
+    <ClInclude Include="Neptune\Source\Core\NptTls.h" />
+    <ClInclude Include="Neptune\Source\Core\NptTlsDefaultTrustAnchorsBase.h" />
+    <ClInclude Include="Neptune\Source\Core\NptTlsDefaultTrustAnchorsExtended.h" />
+    <ClInclude Include="Neptune\Source\Core\NptTypes.h" />
+    <ClInclude Include="Neptune\Source\Core\NptUri.h" />
+    <ClInclude Include="Neptune\Source\Core\NptUtils.h" />
+    <ClInclude Include="Neptune\Source\Core\NptVersion.h" />
+    <ClInclude Include="Neptune\Source\Core\NptXml.h" />
+    <ClInclude Include="Neptune\Source\Core\NptZip.h" />
+    <ClInclude Include="Platinum\Source\Core\PltAction.h" />
+    <ClInclude Include="Platinum\Source\Core\PltArgument.h" />
+    <ClInclude Include="Platinum\Source\Core\PltConstants.h" />
+    <ClInclude Include="Platinum\Source\Core\PltCtrlPoint.h" />
+    <ClInclude Include="Platinum\Source\Core\PltCtrlPointTask.h" />
+    <ClInclude Include="Platinum\Source\Core\PltDatagramStream.h" />
+    <ClInclude Include="Platinum\Source\Core\PltDeviceData.h" />
+    <ClInclude Include="Platinum\Source\Core\PltDeviceHost.h" />
+    <ClInclude Include="Platinum\Source\Core\PltEvent.h" />
+    <ClInclude Include="Platinum\Source\Core\PltHttp.h" />
+    <ClInclude Include="Platinum\Source\Core\PltHttpClientTask.h" />
+    <ClInclude Include="Platinum\Source\Core\PltHttpServer.h" />
+    <ClInclude Include="Platinum\Source\Core\PltHttpServerTask.h" />
+    <ClInclude Include="Platinum\Source\Core\PltMimeType.h" />
+    <ClInclude Include="Platinum\Source\Core\PltProtocolInfo.h" />
+    <ClInclude Include="Platinum\Source\Core\PltService.h" />
+    <ClInclude Include="Platinum\Source\Core\PltSsdp.h" />
+    <ClInclude Include="Platinum\Source\Core\PltStateVariable.h" />
+    <ClInclude Include="Platinum\Source\Core\PltTaskManager.h" />
+    <ClInclude Include="Platinum\Source\Core\PltThreadTask.h" />
+    <ClInclude Include="Platinum\Source\Core\PltUPnP.h" />
+    <ClInclude Include="Platinum\Source\Core\PltUtilities.h" />
+    <ClInclude Include="Platinum\Source\Devices\MediaServer\PltDidl.h" />
+    <ClInclude Include="Platinum\Source\Devices\MediaServer\PltFileMediaServer.h" />
+    <ClInclude Include="Platinum\Source\Devices\MediaServer\PltMediaBrowser.h" />
+    <ClInclude Include="Platinum\Source\Devices\MediaServer\PltMediaCache.h" />
+    <ClInclude Include="Platinum\Source\Devices\MediaServer\PltMediaItem.h" />
+    <ClInclude Include="Platinum\Source\Devices\MediaServer\PltMediaServer.h" />
+    <ClInclude Include="Platinum\Source\Devices\MediaServer\PltSyncMediaBrowser.h" />
+    <ClInclude Include="Platinum\Source\Devices\MediaRenderer\PltMediaController.h" />
+    <ClInclude Include="Platinum\Source\Devices\MediaRenderer\PltMediaRenderer.h" />
+    <ClInclude Include="Platinum\Source\Devices\MediaConnect\PltMediaConnect.h" />
+    <ClInclude Include="Platinum\Source\Devices\MediaConnect\PltXbox360.h" />
+    <ClInclude Include="Platinum\Source\Platinum\Platinum.h" />
+    <ClInclude Include="Platinum\Source\Platinum\PltVersion.h" />
+    <ClInclude Include="Neptune\Source\System\Win32\NptWin32Threads.h" />
+    <ClInclude Include="Neptune\Source\System\Xbox\NptXboxNetwork.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

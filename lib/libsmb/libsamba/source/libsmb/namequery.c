@@ -1028,7 +1028,7 @@ static BOOL resolve_hosts(const char *name, int name_type,
 static BOOL resolve_ads(const char *name, int name_type,
                          struct ip_service **return_iplist, int *return_count)
 {
-#ifdef _XBOX
+#ifdef _XBOX // André`s todo: see the clang has proper dns routines on RXDK
   OutputDebugString("WARING: ads lookup method is not supported due to lack of proper dns routines");
   return False;
 #else

@@ -27,10 +27,6 @@
 #ifndef _SMB_H
 #define _SMB_H
 
-#ifdef _XBOX
-#pragma warning(disable : 4005)
-#endif
-
 /* logged when starting the various Samba daemons */
 #define COPYRIGHT_STARTUP_MESSAGE	"Copyright Andrew Tridgell and the Samba Team 1992-2006"
 

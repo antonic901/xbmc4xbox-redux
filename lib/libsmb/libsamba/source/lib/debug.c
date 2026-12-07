@@ -591,11 +591,7 @@ void setup_logging(const char *pname, BOOL interactive)
 		openlog( pname, LOG_PID, SYSLOG_FACILITY );
 #else
 		/* for old systems that have no facility codes. */
-#ifdef _XBOX
-		OutputDebugString("Todo: setup_logging, openlog()\n");
-#elif
 		openlog( pname, LOG_PID );
-#endif
 #endif
 	}
 #endif

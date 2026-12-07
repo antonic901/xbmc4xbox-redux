@@ -1,145 +1,59 @@
-Microsoft Visual Studio Solution File, Format Version 8.00
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "xbmc", "xbmc.vcproj", "{31103E92-4EE8-4F94-B67A-092C7CEFDB3D}"
-	ProjectSection(ProjectDependencies) = postProject
-		{2246C042-AF11-42A3-8E1E-0CE462F0FA99} = {2246C042-AF11-42A3-8E1E-0CE462F0FA99}
-		{76D8449E-156C-4AC0-95C5-99C50C0F80E9} = {76D8449E-156C-4AC0-95C5-99C50C0F80E9}
-		{FE0A91C0-E30A-47CD-8A92-A508C9292452} = {FE0A91C0-E30A-47CD-8A92-A508C9292452}
-		{D33D36E6-6E4B-4C1B-A820-A12C94CB1411} = {D33D36E6-6E4B-4C1B-A820-A12C94CB1411}
-	EndProjectSection
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.12.12412.261
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "xbmc", "xbmc.vcxproj", "{6568CAAA-82D7-46D4-84F6-5D2BDB81ACCC}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "XBFileZilla", "lib\libFileZilla\XBFileZilla.vcproj", "{D33D36E6-6E4B-4C1B-A820-A12C94CB1411}"
-	ProjectSection(ProjectDependencies) = postProject
-	EndProjectSection
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "libapetag", "lib\libapetag\libapetag.vcxproj", "{03B5674E-EA64-4180-9197-3D0F3C12ABA9}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "UnrarXLib", "lib\UnrarXLib\UnrarXLib.vcproj", "{FE0A91C0-E30A-47CD-8A92-A508C9292452}"
-	ProjectSection(ProjectDependencies) = postProject
-	EndProjectSection
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "libPlatinum", "lib\libUPnP\libPlatinum.vcxproj", "{730FCF34-4EF7-41CB-B855-C088F2A207F5}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "libapetag", "lib\libapetag\libapetag.vcproj", "{2246C042-AF11-42A3-8E1E-0CE462F0FA99}"
-	ProjectSection(ProjectDependencies) = postProject
-	EndProjectSection
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "UnrarXLib", "lib\UnrarXLib\UnrarXLib.vcxproj", "{C14683B5-1C3B-4205-BC12-F0B1BB803EEC}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "libPlatinum", "lib\libUPnP\libPlatinum.vcproj", "{76D8449E-156C-4AC0-95C5-99C50C0F80E9}"
-	ProjectSection(ProjectDependencies) = postProject
-	EndProjectSection
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "XBFileZilla", "lib\libFileZilla\XBFileZilla.vcxproj", "{753F0027-4879-4005-B982-CD6A919CEBEE}"
 EndProject
 Global
-	GlobalSection(SolutionConfiguration) = preSolution
-		Debug = Debug
-		Debug (Win32) Win32 = Debug (Win32) Win32
-		Debug (Win32) Xbox = Debug (Win32) Xbox
-		Debug No Memory Tracking Xbox = Debug No Memory Tracking Xbox
-		Profile = Profile
-		Profile_FastCap = Profile_FastCap
-		Release = Release
-		Release (Win32) Win32 = Release (Win32) Win32
-		Release (Win32) Xbox = Release (Win32) Xbox
-		Release_LTCG = Release_LTCG
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug Xbox No Memory Tracking|Xbox = Debug Xbox No Memory Tracking|Xbox
+		Debug|Xbox = Debug|Xbox
+		Release|Xbox = Release|Xbox
 	EndGlobalSection
-	GlobalSection(ProjectConfiguration) = postSolution
-		{31103E92-4EE8-4F94-B67A-092C7CEFDB3D}.Debug.ActiveCfg = Debug|Xbox
-		{31103E92-4EE8-4F94-B67A-092C7CEFDB3D}.Debug.Build.0 = Debug|Xbox
-		{31103E92-4EE8-4F94-B67A-092C7CEFDB3D}.Debug (Win32) Win32.ActiveCfg = Debug Xbox No Memory Tracking|Xbox
-		{31103E92-4EE8-4F94-B67A-092C7CEFDB3D}.Debug (Win32) Win32.Build.0 = Debug Xbox No Memory Tracking|Xbox
-		{31103E92-4EE8-4F94-B67A-092C7CEFDB3D}.Debug (Win32) Xbox.ActiveCfg = Debug Xbox No Memory Tracking|Xbox
-		{31103E92-4EE8-4F94-B67A-092C7CEFDB3D}.Debug (Win32) Xbox.Build.0 = Debug Xbox No Memory Tracking|Xbox
-		{31103E92-4EE8-4F94-B67A-092C7CEFDB3D}.Debug No Memory Tracking Xbox.ActiveCfg = Debug Xbox No Memory Tracking|Xbox
-		{31103E92-4EE8-4F94-B67A-092C7CEFDB3D}.Debug No Memory Tracking Xbox.Build.0 = Debug Xbox No Memory Tracking|Xbox
-		{31103E92-4EE8-4F94-B67A-092C7CEFDB3D}.Profile.ActiveCfg = Profile|Xbox
-		{31103E92-4EE8-4F94-B67A-092C7CEFDB3D}.Profile.Build.0 = Profile|Xbox
-		{31103E92-4EE8-4F94-B67A-092C7CEFDB3D}.Profile_FastCap.ActiveCfg = Profile_FastCap|Xbox
-		{31103E92-4EE8-4F94-B67A-092C7CEFDB3D}.Profile_FastCap.Build.0 = Profile_FastCap|Xbox
-		{31103E92-4EE8-4F94-B67A-092C7CEFDB3D}.Release.ActiveCfg = Release|Xbox
-		{31103E92-4EE8-4F94-B67A-092C7CEFDB3D}.Release.Build.0 = Release|Xbox
-		{31103E92-4EE8-4F94-B67A-092C7CEFDB3D}.Release (Win32) Win32.ActiveCfg = Release|Xbox
-		{31103E92-4EE8-4F94-B67A-092C7CEFDB3D}.Release (Win32) Win32.Build.0 = Release|Xbox
-		{31103E92-4EE8-4F94-B67A-092C7CEFDB3D}.Release (Win32) Xbox.ActiveCfg = Release|Xbox
-		{31103E92-4EE8-4F94-B67A-092C7CEFDB3D}.Release (Win32) Xbox.Build.0 = Release|Xbox
-		{31103E92-4EE8-4F94-B67A-092C7CEFDB3D}.Release_LTCG.ActiveCfg = Release_LTCG|Xbox
-		{31103E92-4EE8-4F94-B67A-092C7CEFDB3D}.Release_LTCG.Build.0 = Release_LTCG|Xbox
-		{D33D36E6-6E4B-4C1B-A820-A12C94CB1411}.Debug.ActiveCfg = Debug|Xbox
-		{D33D36E6-6E4B-4C1B-A820-A12C94CB1411}.Debug.Build.0 = Debug|Xbox
-		{D33D36E6-6E4B-4C1B-A820-A12C94CB1411}.Debug (Win32) Win32.ActiveCfg = Debug|Xbox
-		{D33D36E6-6E4B-4C1B-A820-A12C94CB1411}.Debug (Win32) Win32.Build.0 = Debug|Xbox
-		{D33D36E6-6E4B-4C1B-A820-A12C94CB1411}.Debug (Win32) Xbox.ActiveCfg = Debug|Xbox
-		{D33D36E6-6E4B-4C1B-A820-A12C94CB1411}.Debug (Win32) Xbox.Build.0 = Debug|Xbox
-		{D33D36E6-6E4B-4C1B-A820-A12C94CB1411}.Debug No Memory Tracking Xbox.ActiveCfg = Debug|Xbox
-		{D33D36E6-6E4B-4C1B-A820-A12C94CB1411}.Debug No Memory Tracking Xbox.Build.0 = Debug|Xbox
-		{D33D36E6-6E4B-4C1B-A820-A12C94CB1411}.Profile.ActiveCfg = Profile|Xbox
-		{D33D36E6-6E4B-4C1B-A820-A12C94CB1411}.Profile.Build.0 = Profile|Xbox
-		{D33D36E6-6E4B-4C1B-A820-A12C94CB1411}.Profile_FastCap.ActiveCfg = Profile_FastCap|Xbox
-		{D33D36E6-6E4B-4C1B-A820-A12C94CB1411}.Profile_FastCap.Build.0 = Profile_FastCap|Xbox
-		{D33D36E6-6E4B-4C1B-A820-A12C94CB1411}.Release.ActiveCfg = Release|Xbox
-		{D33D36E6-6E4B-4C1B-A820-A12C94CB1411}.Release.Build.0 = Release|Xbox
-		{D33D36E6-6E4B-4C1B-A820-A12C94CB1411}.Release (Win32) Win32.ActiveCfg = Release|Xbox
-		{D33D36E6-6E4B-4C1B-A820-A12C94CB1411}.Release (Win32) Win32.Build.0 = Release|Xbox
-		{D33D36E6-6E4B-4C1B-A820-A12C94CB1411}.Release (Win32) Xbox.ActiveCfg = Release|Xbox
-		{D33D36E6-6E4B-4C1B-A820-A12C94CB1411}.Release (Win32) Xbox.Build.0 = Release|Xbox
-		{D33D36E6-6E4B-4C1B-A820-A12C94CB1411}.Release_LTCG.ActiveCfg = Release_LTCG|Xbox
-		{D33D36E6-6E4B-4C1B-A820-A12C94CB1411}.Release_LTCG.Build.0 = Release_LTCG|Xbox
-		{FE0A91C0-E30A-47CD-8A92-A508C9292452}.Debug.ActiveCfg = Debug|Xbox
-		{FE0A91C0-E30A-47CD-8A92-A508C9292452}.Debug.Build.0 = Debug|Xbox
-		{FE0A91C0-E30A-47CD-8A92-A508C9292452}.Debug (Win32) Win32.ActiveCfg = Debug (Win32)|Win32
-		{FE0A91C0-E30A-47CD-8A92-A508C9292452}.Debug (Win32) Win32.Build.0 = Debug (Win32)|Win32
-		{FE0A91C0-E30A-47CD-8A92-A508C9292452}.Debug (Win32) Xbox.ActiveCfg = Debug|Xbox
-		{FE0A91C0-E30A-47CD-8A92-A508C9292452}.Debug (Win32) Xbox.Build.0 = Debug|Xbox
-		{FE0A91C0-E30A-47CD-8A92-A508C9292452}.Debug No Memory Tracking Xbox.ActiveCfg = Debug|Xbox
-		{FE0A91C0-E30A-47CD-8A92-A508C9292452}.Debug No Memory Tracking Xbox.Build.0 = Debug|Xbox
-		{FE0A91C0-E30A-47CD-8A92-A508C9292452}.Profile.ActiveCfg = Profile|Xbox
-		{FE0A91C0-E30A-47CD-8A92-A508C9292452}.Profile.Build.0 = Profile|Xbox
-		{FE0A91C0-E30A-47CD-8A92-A508C9292452}.Profile_FastCap.ActiveCfg = Profile_FastCap|Xbox
-		{FE0A91C0-E30A-47CD-8A92-A508C9292452}.Profile_FastCap.Build.0 = Profile_FastCap|Xbox
-		{FE0A91C0-E30A-47CD-8A92-A508C9292452}.Release.ActiveCfg = Release|Xbox
-		{FE0A91C0-E30A-47CD-8A92-A508C9292452}.Release.Build.0 = Release|Xbox
-		{FE0A91C0-E30A-47CD-8A92-A508C9292452}.Release (Win32) Win32.ActiveCfg = Release (Win32)|Win32
-		{FE0A91C0-E30A-47CD-8A92-A508C9292452}.Release (Win32) Win32.Build.0 = Release (Win32)|Win32
-		{FE0A91C0-E30A-47CD-8A92-A508C9292452}.Release (Win32) Xbox.ActiveCfg = Release|Xbox
-		{FE0A91C0-E30A-47CD-8A92-A508C9292452}.Release (Win32) Xbox.Build.0 = Release|Xbox
-		{FE0A91C0-E30A-47CD-8A92-A508C9292452}.Release_LTCG.ActiveCfg = Release_LTCG|Xbox
-		{FE0A91C0-E30A-47CD-8A92-A508C9292452}.Release_LTCG.Build.0 = Release_LTCG|Xbox
-		{2246C042-AF11-42A3-8E1E-0CE462F0FA99}.Debug.ActiveCfg = Debug|Xbox
-		{2246C042-AF11-42A3-8E1E-0CE462F0FA99}.Debug.Build.0 = Debug|Xbox
-		{2246C042-AF11-42A3-8E1E-0CE462F0FA99}.Debug (Win32) Win32.ActiveCfg = Debug|Xbox
-		{2246C042-AF11-42A3-8E1E-0CE462F0FA99}.Debug (Win32) Win32.Build.0 = Debug|Xbox
-		{2246C042-AF11-42A3-8E1E-0CE462F0FA99}.Debug (Win32) Xbox.ActiveCfg = Debug|Xbox
-		{2246C042-AF11-42A3-8E1E-0CE462F0FA99}.Debug (Win32) Xbox.Build.0 = Debug|Xbox
-		{2246C042-AF11-42A3-8E1E-0CE462F0FA99}.Debug No Memory Tracking Xbox.ActiveCfg = Debug|Xbox
-		{2246C042-AF11-42A3-8E1E-0CE462F0FA99}.Debug No Memory Tracking Xbox.Build.0 = Debug|Xbox
-		{2246C042-AF11-42A3-8E1E-0CE462F0FA99}.Profile.ActiveCfg = Release|Xbox
-		{2246C042-AF11-42A3-8E1E-0CE462F0FA99}.Profile.Build.0 = Release|Xbox
-		{2246C042-AF11-42A3-8E1E-0CE462F0FA99}.Profile_FastCap.ActiveCfg = Release|Xbox
-		{2246C042-AF11-42A3-8E1E-0CE462F0FA99}.Profile_FastCap.Build.0 = Release|Xbox
-		{2246C042-AF11-42A3-8E1E-0CE462F0FA99}.Release.ActiveCfg = Release|Xbox
-		{2246C042-AF11-42A3-8E1E-0CE462F0FA99}.Release.Build.0 = Release|Xbox
-		{2246C042-AF11-42A3-8E1E-0CE462F0FA99}.Release (Win32) Win32.ActiveCfg = Release|Xbox
-		{2246C042-AF11-42A3-8E1E-0CE462F0FA99}.Release (Win32) Win32.Build.0 = Release|Xbox
-		{2246C042-AF11-42A3-8E1E-0CE462F0FA99}.Release (Win32) Xbox.ActiveCfg = Release|Xbox
-		{2246C042-AF11-42A3-8E1E-0CE462F0FA99}.Release (Win32) Xbox.Build.0 = Release|Xbox
-		{2246C042-AF11-42A3-8E1E-0CE462F0FA99}.Release_LTCG.ActiveCfg = Release|Xbox
-		{2246C042-AF11-42A3-8E1E-0CE462F0FA99}.Release_LTCG.Build.0 = Release|Xbox
-		{76D8449E-156C-4AC0-95C5-99C50C0F80E9}.Debug.ActiveCfg = Debug|Xbox
-		{76D8449E-156C-4AC0-95C5-99C50C0F80E9}.Debug.Build.0 = Debug|Xbox
-		{76D8449E-156C-4AC0-95C5-99C50C0F80E9}.Debug (Win32) Win32.ActiveCfg = Debug|Xbox
-		{76D8449E-156C-4AC0-95C5-99C50C0F80E9}.Debug (Win32) Win32.Build.0 = Debug|Xbox
-		{76D8449E-156C-4AC0-95C5-99C50C0F80E9}.Debug (Win32) Xbox.ActiveCfg = Debug|Xbox
-		{76D8449E-156C-4AC0-95C5-99C50C0F80E9}.Debug (Win32) Xbox.Build.0 = Debug|Xbox
-		{76D8449E-156C-4AC0-95C5-99C50C0F80E9}.Debug No Memory Tracking Xbox.ActiveCfg = Debug|Xbox
-		{76D8449E-156C-4AC0-95C5-99C50C0F80E9}.Debug No Memory Tracking Xbox.Build.0 = Debug|Xbox
-		{76D8449E-156C-4AC0-95C5-99C50C0F80E9}.Profile.ActiveCfg = Profile|Xbox
-		{76D8449E-156C-4AC0-95C5-99C50C0F80E9}.Profile.Build.0 = Profile|Xbox
-		{76D8449E-156C-4AC0-95C5-99C50C0F80E9}.Profile_FastCap.ActiveCfg = Profile_FastCap|Xbox
-		{76D8449E-156C-4AC0-95C5-99C50C0F80E9}.Profile_FastCap.Build.0 = Profile_FastCap|Xbox
-		{76D8449E-156C-4AC0-95C5-99C50C0F80E9}.Release.ActiveCfg = Release|Xbox
-		{76D8449E-156C-4AC0-95C5-99C50C0F80E9}.Release.Build.0 = Release|Xbox
-		{76D8449E-156C-4AC0-95C5-99C50C0F80E9}.Release (Win32) Win32.ActiveCfg = Release|Xbox
-		{76D8449E-156C-4AC0-95C5-99C50C0F80E9}.Release (Win32) Win32.Build.0 = Release|Xbox
-		{76D8449E-156C-4AC0-95C5-99C50C0F80E9}.Release (Win32) Xbox.ActiveCfg = Release|Xbox
-		{76D8449E-156C-4AC0-95C5-99C50C0F80E9}.Release (Win32) Xbox.Build.0 = Release|Xbox
-		{76D8449E-156C-4AC0-95C5-99C50C0F80E9}.Release_LTCG.ActiveCfg = Release_LTCG|Xbox
-		{76D8449E-156C-4AC0-95C5-99C50C0F80E9}.Release_LTCG.Build.0 = Release_LTCG|Xbox
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6568CAAA-82D7-46D4-84F6-5D2BDB81ACCC}.Debug Xbox No Memory Tracking|Xbox.ActiveCfg = Debug Xbox No Memory Tracking|Xbox
+		{6568CAAA-82D7-46D4-84F6-5D2BDB81ACCC}.Debug Xbox No Memory Tracking|Xbox.Build.0 = Debug Xbox No Memory Tracking|Xbox
+		{6568CAAA-82D7-46D4-84F6-5D2BDB81ACCC}.Debug|Xbox.ActiveCfg = Debug|Xbox
+		{6568CAAA-82D7-46D4-84F6-5D2BDB81ACCC}.Debug|Xbox.Build.0 = Debug|Xbox
+		{6568CAAA-82D7-46D4-84F6-5D2BDB81ACCC}.Release|Xbox.ActiveCfg = Release|Xbox
+		{6568CAAA-82D7-46D4-84F6-5D2BDB81ACCC}.Release|Xbox.Build.0 = Release|Xbox
+		{03B5674E-EA64-4180-9197-3D0F3C12ABA9}.Debug Xbox No Memory Tracking|Xbox.ActiveCfg = Debug|Xbox
+		{03B5674E-EA64-4180-9197-3D0F3C12ABA9}.Debug Xbox No Memory Tracking|Xbox.Build.0 = Debug|Xbox
+		{03B5674E-EA64-4180-9197-3D0F3C12ABA9}.Debug|Xbox.ActiveCfg = Debug|Xbox
+		{03B5674E-EA64-4180-9197-3D0F3C12ABA9}.Debug|Xbox.Build.0 = Debug|Xbox
+		{03B5674E-EA64-4180-9197-3D0F3C12ABA9}.Release|Xbox.ActiveCfg = Release|Xbox
+		{03B5674E-EA64-4180-9197-3D0F3C12ABA9}.Release|Xbox.Build.0 = Release|Xbox
+		{730FCF34-4EF7-41CB-B855-C088F2A207F5}.Debug Xbox No Memory Tracking|Xbox.ActiveCfg = Debug|Xbox
+		{730FCF34-4EF7-41CB-B855-C088F2A207F5}.Debug Xbox No Memory Tracking|Xbox.Build.0 = Debug|Xbox
+		{730FCF34-4EF7-41CB-B855-C088F2A207F5}.Debug|Xbox.ActiveCfg = Debug|Xbox
+		{730FCF34-4EF7-41CB-B855-C088F2A207F5}.Debug|Xbox.Build.0 = Debug|Xbox
+		{730FCF34-4EF7-41CB-B855-C088F2A207F5}.Release|Xbox.ActiveCfg = Release|Xbox
+		{730FCF34-4EF7-41CB-B855-C088F2A207F5}.Release|Xbox.Build.0 = Release|Xbox
+		{C14683B5-1C3B-4205-BC12-F0B1BB803EEC}.Debug Xbox No Memory Tracking|Xbox.ActiveCfg = Debug|Xbox
+		{C14683B5-1C3B-4205-BC12-F0B1BB803EEC}.Debug Xbox No Memory Tracking|Xbox.Build.0 = Debug|Xbox
+		{C14683B5-1C3B-4205-BC12-F0B1BB803EEC}.Debug|Xbox.ActiveCfg = Debug|Xbox
+		{C14683B5-1C3B-4205-BC12-F0B1BB803EEC}.Debug|Xbox.Build.0 = Debug|Xbox
+		{C14683B5-1C3B-4205-BC12-F0B1BB803EEC}.Release|Xbox.ActiveCfg = Release|Xbox
+		{C14683B5-1C3B-4205-BC12-F0B1BB803EEC}.Release|Xbox.Build.0 = Release|Xbox
+		{753F0027-4879-4005-B982-CD6A919CEBEE}.Debug Xbox No Memory Tracking|Xbox.ActiveCfg = Debug|Xbox
+		{753F0027-4879-4005-B982-CD6A919CEBEE}.Debug Xbox No Memory Tracking|Xbox.Build.0 = Debug|Xbox
+		{753F0027-4879-4005-B982-CD6A919CEBEE}.Debug|Xbox.ActiveCfg = Debug|Xbox
+		{753F0027-4879-4005-B982-CD6A919CEBEE}.Debug|Xbox.Build.0 = Debug|Xbox
+		{753F0027-4879-4005-B982-CD6A919CEBEE}.Release|Xbox.ActiveCfg = Release|Xbox
+		{753F0027-4879-4005-B982-CD6A919CEBEE}.Release|Xbox.Build.0 = Release|Xbox
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
-	EndGlobalSection
-	GlobalSection(ExtensibilityAddIns) = postSolution
+		SolutionGuid = {3232FF5C-3CF9-475B-976A-058AC14A6AE1}
 	EndGlobalSection
 EndGlobal

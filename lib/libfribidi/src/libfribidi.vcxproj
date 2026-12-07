@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Xbox">
+      <Configuration>Debug</Configuration>
+      <Platform>Xbox</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Xbox">
+      <Configuration>Release</Configuration>
+      <Platform>Xbox</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>16.0</VCProjectVersion>
+    <ProjectGuid>{3E7C1183-46F3-4FB4-AFDA-4564F330053A}</ProjectGuid>
+    <Keyword>RXDK</Keyword>
+    <MinimumVisualStudioVersion>15.0</MinimumVisualStudioVersion>
+    <ApplicationType>RXDK</ApplicationType>
+    <ApplicationTypeRevision>Current</ApplicationTypeRevision>
+    <RootNamespace>XboxNamespace</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <ProjectName>libfribidi</ProjectName>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Xbox'" Label="Configuration">
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>RXDK</PlatformToolset>
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Xbox'" Label="Configuration">
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>RXDK</PlatformToolset>
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings" />
+  <ImportGroup Label="Shared" />
+  <ImportGroup Label="PropertySheets" />
+  <PropertyGroup Label="UserMacros" />
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <RxdkAdditionalIncludeDirectories>./</RxdkAdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_LIB;HAVE_CONFIG_H;_XBOX</PreprocessorDefinitions>
+    </ClCompile>
+    <Lib>
+      <OutputFile Condition="'$(Configuration)|$(Platform)'=='Debug|Xbox'">$(OutDir)$(TargetName)d$(TargetExt)</OutputFile>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="fribidi-arabic.c" />
+    <ClCompile Include="fribidi-bidi-types.c" />
+    <ClCompile Include="fribidi-bidi.c" />
+    <ClCompile Include="fribidi-brackets.c" />
+    <ClCompile Include="fribidi-deprecated.c" />
+    <ClCompile Include="fribidi-joining-types.c" />
+    <ClCompile Include="fribidi-joining.c" />
+    <ClCompile Include="fribidi-mirroring.c" />
+    <ClCompile Include="fribidi-run.c" />
+    <ClCompile Include="fribidi-shape.c" />
+    <ClCompile Include="fribidi.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="fribidi-arabic.h" />
+    <ClInclude Include="fribidi-bidi-types.h" />
+    <ClInclude Include="fribidi-bidi.h" />
+    <ClInclude Include="fribidi-brackets.h" />
+    <ClInclude Include="fribidi-deprecated.h" />
+    <ClInclude Include="fribidi-joining-types.h" />
+    <ClInclude Include="fribidi-joining.h" />
+    <ClInclude Include="fribidi-mirroring.h" />
+    <ClInclude Include="fribidi-shape.h" />
+    <ClInclude Include="fribidi.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

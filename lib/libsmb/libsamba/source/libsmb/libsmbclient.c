@@ -6241,11 +6241,7 @@ smbc_init_context(SMBCCTX *context)
                  * Block SIGPIPE (from lib/util_sock.c: write())  
                  * It is not needed and should not stop execution 
                  */
-#ifdef _XBOX
-                // OutputDebugString("Todo: smbc_init_context\n");
-#elif //_XBOX
                 BlockSignals(True, SIGPIPE);
-#endif //_XBOX
                 
                 /* Done with one-time initialisation */
                 smbc_initialized = 1; 

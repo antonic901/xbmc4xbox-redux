@@ -47,14 +47,6 @@
 
 #include "includes.h"
 
-#ifdef _XBOX
-int kill(unsigned pid, unsigned signal)
-{
-  OutputDebugString("ERROR: kill not supported");
-  return 0;
-}
-#endif
-
 /* the locking database handle */
 static TDB_CONTEXT *tdb;
 static int received_signal;

@@ -225,6 +225,7 @@ void cli_dos_error(struct cli_state *cli, uint8 *eclass, uint32 *ecode)
 	*ecode  = SVAL(cli->inbuf,smb_err);
 }
 
+#ifndef _XBOX
 /* Return a UNIX errno from a NT status code */
 static struct {
 	NTSTATUS status;
@@ -337,6 +338,7 @@ static struct {
 
 	{NT_STATUS(0), 0}
 };
+#endif
 
 /****************************************************************************
  The following mappings need tidying up and moving into libsmb/errormap.c...
@@ -353,10 +355,14 @@ static int cli_errno_from_nt(NTSTATUS status)
                 return 0;
 	}
 
+#ifndef _XBOX
 	for (i=0;nt_errno_map[i].error;i++) {
 		if (NT_STATUS_V(nt_errno_map[i].status) ==
 		    NT_STATUS_V(status)) return nt_errno_map[i].error;
 	}
+#else
+		OutputDebugStringA("Not supported error handling");
+#endif
 
         /* for all other cases - a default code */
         return EINVAL;

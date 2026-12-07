@@ -1,24 +1,22 @@
-Microsoft Visual Studio Solution File, Format Version 8.00
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "libfribidi", "libfribidi.vcproj", "{F8A41FDE-2082-4D31-9CE1-96531D31E56F}"
-	ProjectSection(ProjectDependencies) = postProject
-	EndProjectSection
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.0.0
+MinimumVisualStudioVersion = 10.0.0.0
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "libfribidi", "libfribidi.vcxproj", "{3E7C1183-46F3-4FB4-AFDA-4564F330053A}"
 EndProject
 Global
-	GlobalSection(SolutionConfiguration) = preSolution
-		Debug = Debug
-		Release = Release
-		Release_LTCG = Release_LTCG
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Xbox = Debug|Xbox
+		Release|Xbox = Release|Xbox
 	EndGlobalSection
-	GlobalSection(ProjectConfiguration) = postSolution
-		{F8A41FDE-2082-4D31-9CE1-96531D31E56F}.Debug.ActiveCfg = Debug|Xbox
-		{F8A41FDE-2082-4D31-9CE1-96531D31E56F}.Debug.Build.0 = Debug|Xbox
-		{F8A41FDE-2082-4D31-9CE1-96531D31E56F}.Release.ActiveCfg = Release|Xbox
-		{F8A41FDE-2082-4D31-9CE1-96531D31E56F}.Release.Build.0 = Release|Xbox
-		{F8A41FDE-2082-4D31-9CE1-96531D31E56F}.Release_LTCG.ActiveCfg = Release_LTCG|Xbox
-		{F8A41FDE-2082-4D31-9CE1-96531D31E56F}.Release_LTCG.Build.0 = Release_LTCG|Xbox
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{3E7C1183-46F3-4FB4-AFDA-4564F330053A}.Debug|Xbox.ActiveCfg = Debug|Xbox
+		{3E7C1183-46F3-4FB4-AFDA-4564F330053A}.Debug|Xbox.Build.0 = Debug|Xbox
+		{3E7C1183-46F3-4FB4-AFDA-4564F330053A}.Release|Xbox.ActiveCfg = Release|Xbox
+		{3E7C1183-46F3-4FB4-AFDA-4564F330053A}.Release|Xbox.Build.0 = Release|Xbox
 	EndGlobalSection
-	GlobalSection(ExtensibilityGlobals) = postSolution
-	EndGlobalSection
-	GlobalSection(ExtensibilityAddIns) = postSolution
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
 	EndGlobalSection
 EndGlobal

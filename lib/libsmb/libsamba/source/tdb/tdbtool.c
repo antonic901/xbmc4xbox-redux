@@ -21,15 +21,6 @@
    Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 */
 
-#ifdef _XBOX
-	#include <xtl.h>
-	#include <wchar.h>
-	#include "config.h"
-	#include <signal.h>
-	#include <stdio.h>
-	#include <fcntl.h>
-  #include <time.h>
-#elif
 #include <errno.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -43,7 +34,6 @@
 #include <sys/time.h>
 #include <ctype.h>
 #include <signal.h>
-#endif //_XBOX
 #include "tdb.h"
 #include "pstring.h"
 

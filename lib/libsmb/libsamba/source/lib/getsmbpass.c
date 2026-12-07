@@ -52,7 +52,7 @@ static int tcsetattr(int fd, int flags, struct termio *t)
 	return ioctl(fd, TCSETS, t);
 }
 
-#elif !defined(TCSAFLUSH) && !defined(_XBOX)
+#elif !defined(TCSAFLUSH)
 
 /* BSD TERMIO HANDLING */
 
@@ -75,7 +75,7 @@ static int tcsetattr(int fd, int flags, struct sgttyb *t)
 	return ioctl(fd, TIOCSETP, (char *)t);
 }
 
-#elif !defined(_XBOX)/* POSIX TERMIO HANDLING */
+#else /* POSIX TERMIO HANDLING */
 #define ECHO_IS_ON(t) ((t).c_lflag & ECHO)
 #define TURN_ECHO_OFF(t) ((t).c_lflag &= ~ECHO)
 #define TURN_ECHO_ON(t) ((t).c_lflag |= ECHO)
@@ -100,10 +100,6 @@ static void gotintr_sig(void)
 
 char *getsmbpass(const char *prompt)
 {
-#ifdef _XBOX
-        OutputDebugString("getsmbpass not supported\n");
-        return "";
-#else
 	FILE *in, *out;
 	int echo_off;
 	static char buf[256];
@@ -179,7 +175,6 @@ char *getsmbpass(const char *prompt)
 		exit(1);
 	}
 	return buf;
-#endif
 }
 
 #else

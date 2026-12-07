@@ -94,9 +94,8 @@
 /* #undef _MHD_ITC_PIPE */
 #define HAVE_LISTEN_SHUTDOWN 1
 
-/* No poll/epoll on Xbox 360 - select() only */
-/* #undef HAVE_POLL */
-/* #undef HAVE_POLL_H */
+#define HAVE_POLL 1
+#define HAVE_POLL_H 1
 /* #undef EPOLL_SUPPORT */
 /* #undef HAVE_EPOLL_CREATE1 */
 
@@ -160,22 +159,22 @@
 #define HAVE_WINSOCK2_H   1
 
 /* NOT available on Xbox 360 */
-/* #undef HAVE_STDBOOL_H */
-/* #undef HAVE_INTTYPES_H */
-/* #undef HAVE_UNISTD_H */
-/* #undef HAVE_FCNTL_H */
-/* #undef HAVE_SIGNAL_H */
+#define HAVE_STDBOOL_H 1
+#define HAVE_INTTYPES_H 1
+#define HAVE_UNISTD_H 1
+#define HAVE_FCNTL_H 1
+#define HAVE_SIGNAL_H 1
 /* #undef HAVE_ARPA_INET_H */
 /* #undef HAVE_NETDB_H */
 /* #undef HAVE_NETINET_IN_H */
 /* #undef HAVE_NETINET_TCP_H */
 /* #undef HAVE_SYS_SOCKET_H */
-/* #undef HAVE_SYS_SELECT_H */
-/* #undef HAVE_SYS_TIME_H */
-/* #undef HAVE_SYS_STAT_H */
-/* #undef HAVE_SYS_TYPES_H */
-/* #undef HAVE_SYS_MMAN_H */
-/* #undef HAVE_SYS_MSG_H */
+#define HAVE_SYS_SELECT_H 1
+#define HAVE_SYS_TIME_H 1
+#define HAVE_SYS_STAT_H 1
+#define HAVE_SYS_TYPES_H 1
+#define HAVE_SYS_MMAN_H 1
+#define HAVE_SYS_MSG_H 1
 /* #undef HAVE_NET_IF_H */
 /* #undef HAVE_SOCKLIB_H */
 /* #undef HAVE_INETLIB_H */

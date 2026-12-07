@@ -98,7 +98,7 @@
 /* #undef HAVE_AIO_FSYNC64 */
 
 /* Define to 1 if you have the <aio.h> header file. */
-/* #undef HAVE_AIO_H */
+#define HAVE_AIO_H 1
 
 /* Have aio_read */
 /* #undef HAVE_AIO_READ */
@@ -343,7 +343,7 @@
 #define HAVE_EXECL 1
 
 /* Whether large file support can be enabled */
-#define HAVE_EXPLICIT_LARGEFILE_SUPPORT
+/* #undef HAVE_EXPLICIT_LARGEFILE_SUPPORT */
 
 /* Define to 1 if you have the `extattr_delete_fd' function. */
 /* #undef HAVE_EXTATTR_DELETE_FD */
@@ -433,7 +433,7 @@
 /* #undef HAVE_FLISTXATTR */
 
 /* Define to 1 if you have the <float.h> header file. */
-/* #undef HAVE_FLOAT_H */
+#define HAVE_FLOAT_H 1
 
 /* Define to 1 if you have the `fopen64' function. */
 /* #undef HAVE_FOPEN64 */
@@ -556,13 +556,13 @@
 /* #undef HAVE_GLOB */
 
 /* Define to 1 if you have the <glob.h> header file. */
-/* #undef HAVE_GLOB_H */
+#define HAVE_GLOB_H 1
 
 /* Define to 1 if you have the `grantpt' function. */
 /* #undef HAVE_GRANTPT */
 
 /* Define to 1 if you have the <grp.h> header file. */
-/* #undef HAVE_GRP_H */
+#define HAVE_GRP_H 1
 
 /* Whether GSSAPI is available */
 /* #undef HAVE_GSSAPI */
@@ -601,7 +601,7 @@
 /* #undef HAVE_IMMEDIATE_STRUCTURES */
 
 /* Define to 1 if you have the `initgroups' function. */
-/* #undef HAVE_INITGROUPS */
+#define HAVE_INITGROUPS 1
 
 /* Define to 1 if you have the `innetgr' function. */
 /* #undef HAVE_INNETGR */
@@ -616,7 +616,7 @@
 /* #undef HAVE_INT32_FROM_RPC_RPC_H */
 
 /* Define to 1 if you have the <inttypes.h> header file. */
-/* #undef HAVE_INTTYPES_H */
+#define HAVE_INTTYPES_H 1
 
 /* Whether we have iPrint */
 /* #undef HAVE_IPRINT */
@@ -794,7 +794,7 @@
 /* #undef HAVE_KV5M_KEYTAB */
 
 /* Define to 1 if you have the <langinfo.h> header file. */
-/* #undef HAVE_LANGINFO_H */
+#define HAVE_LANGINFO_H 1
 
 /* Define to 1 if you have the <lastlog.h> header file. */
 /* #undef HAVE_LASTLOG_H */
@@ -1082,7 +1082,7 @@
 /* #undef HAVE_POLL */
 
 /* Define to 1 if you have the <poll.h> header file. */
-/* #undef HAVE_POLL_H */
+#define HAVE_POLL_H 1
 
 /* Whether POSIX ACLs are available */
 /* #undef HAVE_POSIX_ACLS */
@@ -1238,7 +1238,7 @@
 /* #undef HAVE_SETGROUPS */
 
 /* Define to 1 if you have the `setlinebuf' function. */
-/* #undef HAVE_SETLINEBUF */
+#define HAVE_SETLINEBUF 1
 
 /* Define to 1 if you have the `setlocale' function. */
 #define HAVE_SETLOCALE 1
@@ -1367,7 +1367,7 @@
 #define HAVE_STDARG_H 1
 
 /* Define to 1 if you have the <stdint.h> header file. */
-/* #undef HAVE_STDINT_H */
+#define HAVE_STDINT_H 1
 
 /* Define to 1 if you have the <stdlib.h> header file. */
 #define HAVE_STDLIB_H 1
@@ -1510,7 +1510,7 @@
 /* #undef HAVE_SYS_ID_H */
 
 /* Define to 1 if you have the <sys/ioctl.h> header file. */
-/* #undef HAVE_SYS_IOCTL_H */
+#define HAVE_SYS_IOCTL_H 1
 
 /* Define to 1 if you have the <sys/ipc.h> header file. */
 /* #undef HAVE_SYS_IPC_H */
@@ -1519,7 +1519,7 @@
 /* #undef HAVE_SYS_JFSDMAPI_H */
 
 /* Define to 1 if you have the <sys/mman.h> header file. */
-/* #undef HAVE_SYS_MMAN_H */
+#define HAVE_SYS_MMAN_H 1
 
 /* Define to 1 if you have the <sys/mode.h> header file. */
 /* #undef HAVE_SYS_MODE_H */
@@ -1532,7 +1532,7 @@
 /* #undef HAVE_SYS_NDIR_H */
 
 /* Define to 1 if you have the <sys/param.h> header file. */
-/* #undef HAVE_SYS_PARAM_H */
+#define HAVE_SYS_PARAM_H 1
 
 /* Define to 1 if you have the <sys/prctl.h> header file. */
 /* #undef HAVE_SYS_PRCTL_H */
@@ -1553,19 +1553,19 @@
 /* #undef HAVE_SYS_QUOTA_H */
 
 /* Define to 1 if you have the <sys/resource.h> header file. */
-/* #undef HAVE_SYS_RESOURCE_H */
+#define HAVE_SYS_RESOURCE_H 1
 
 /* Define to 1 if you have the <sys/security.h> header file. */
 /* #undef HAVE_SYS_SECURITY_H */
 
 /* Define to 1 if you have the <sys/select.h> header file. */
-/* #undef HAVE_SYS_SELECT_H */
+#define HAVE_SYS_SELECT_H 1
 
 /* Define to 1 if you have the <sys/shm.h> header file. */
 /* #undef HAVE_SYS_SHM_H */
 
 /* Define to 1 if you have the <sys/socket.h> header file. */
-/* #undef HAVE_SYS_SOCKET_H */
+/* #undef HAVE_SYS_SOCKET_H 1*/
 
 /* Define to 1 if you have the <sys/sockio.h> header file. */
 /* #undef HAVE_SYS_SOCKIO_H */
@@ -1574,7 +1574,7 @@
 /* #undef HAVE_SYS_STATFS_H */
 
 /* Define to 1 if you have the <sys/statvfs.h> header file. */
-/* #undef HAVE_SYS_STATVFS_H */
+#define HAVE_SYS_STATVFS_H 1
 
 /* Define to 1 if you have the <sys/stat.h> header file. */
 #define HAVE_SYS_STAT_H 1
@@ -1592,7 +1592,7 @@
 /* #undef HAVE_SYS_TERMIO_H */
 
 /* Define to 1 if you have the <sys/time.h> header file. */
-/* #undef HAVE_SYS_TIME_H */
+#define HAVE_SYS_TIME_H 1
 
 /* Define to 1 if you have the <sys/types.h> header file. */
 #define HAVE_SYS_TYPES_H 1
@@ -1601,7 +1601,7 @@
 /* #undef HAVE_SYS_UIO_H */
 
 /* Define to 1 if you have the <sys/unistd.h> header file. */
-/* #undef HAVE_SYS_UNISTD_H */
+#define HAVE_SYS_UNISTD_H 1
 
 /* Define to 1 if you have the <sys/un.h> header file. */
 /* #undef HAVE_SYS_UN_H */
@@ -1610,7 +1610,7 @@
 /* #undef HAVE_SYS_VFS_H */
 
 /* Define to 1 if you have the <sys/wait.h> header file. */
-/* #undef HAVE_SYS_WAIT_H */
+#define HAVE_SYS_WAIT_H 1
 
 /* Define to 1 if you have the <sys/xattr.h> header file. */
 /* #undef HAVE_SYS_XATTR_H */
@@ -1619,7 +1619,7 @@
 /* #undef HAVE_TELLDIR64 */
 
 /* Define to 1 if you have the <termios.h> header file. */
-/* #undef HAVE_TERMIOS_H */
+#define HAVE_TERMIOS_H 1
 
 /* Define to 1 if you have the <termio.h> header file. */
 /* #undef HAVE_TERMIO_H */
@@ -1643,7 +1643,7 @@
 /* #undef HAVE_UINT32_FROM_RPC_RPC_H */
 
 /* Define to 1 if you have the <unistd.h> header file. */
-/* #undef HAVE_UNISTD_H */
+#define HAVE_UNISTD_H 1
 
 /* If we need to build with unixscoket support */
 /* #undef HAVE_UNIXSOCKET */
@@ -1661,7 +1661,7 @@
 /* #undef HAVE_UPDWTMPX */
 
 /* Define to 1 if you have the `usleep' function. */
-/* #undef HAVE_USLEEP */
+#define HAVE_USLEEP 1
 
 /* Whether struct utimbuf is available */
 #define HAVE_UTIMBUF 1
@@ -1673,7 +1673,7 @@
 /* #undef HAVE_UTIMES */
 
 /* Define to 1 if you have the <utime.h> header file. */
-/* #undef HAVE_UTIME_H */
+#define HAVE_UTIME_H 1
 
 /* Define to 1 if you have the <utmpx.h> header file. */
 /* #undef HAVE_UTMPX_H */
@@ -2157,7 +2157,7 @@
 /* #undef SYSV */
 
 /* Define to 1 if you can safely include both <sys/time.h> and <time.h>. */
-/* #undef TIME_WITH_SYS_TIME */
+#define TIME_WITH_SYS_TIME 1
 
 /* Whether the host os is unixware */
 /* #undef UNIXWARE */
@@ -2310,7 +2310,7 @@
 /* #undef const */
 
 /* Define to `int' if <sys/types.h> doesn't define. */
-#define gid_t int
+/* #undef gid_t int */
 
 /* Whether to build idmap_ad as shared module */
 /* #undef idmap_ad_init */
@@ -2337,16 +2337,16 @@
 /* #undef intptr_t */
 
 /* Define to `off_t' if <sys/types.h> does not define. */
-#define loff_t UINT64
+/* #undef loff_t UINT64 */
 
 /* Define to `int' if <sys/types.h> does not define. */
-#define mode_t int
+/* #undef mode_t int */
 
 /* Define to `long' if <sys/types.h> does not define. */
 /* #undef off_t */
 
 /* Define to `loff_t' if <sys/types.h> does not define. */
-#define offset_t UINT64
+/* #undef offset_t */
 
 /* Whether to build pdb_ldap as shared module */
 /* #undef pdb_ldap_init */
@@ -2358,7 +2358,7 @@
 /* #undef pdb_tdbsam_init */
 
 /* Define to `int' if <sys/types.h> does not define. */
-#define pid_t int
+/* #undef pid_t */
 
 /* Whether to build rpc_echo as shared module */
 /* #undef rpc_echo_init */
@@ -2400,11 +2400,11 @@
 /* #undef rpc_wks_init */
 
 /* Define to `unsigned' if <sys/types.h> does not define. */
-#define size_t unsigned
+/* #undef size_t unsigned */
 #define _SIZE_T_DEFINED
 
 /* Define to `int' if <sys/types.h> does not define. */
-#define ssize_t int
+/* #undef ssize_t */
 
 /* Decl of Static init functions */
 #define static_decl_auth extern NTSTATUS auth_sam_init(void); extern NTSTATUS auth_unix_init(void); extern NTSTATUS auth_winbind_init(void); extern NTSTATUS auth_server_init(void); extern NTSTATUS auth_domain_init(void); extern NTSTATUS auth_builtin_init(void); extern NTSTATUS auth_script_init(void);
@@ -2443,7 +2443,7 @@
 #define static_init_vfs {  vfs_recycle_init();  vfs_audit_init();  vfs_extd_audit_init();  vfs_full_audit_init();  vfs_netatalk_init();  vfs_fake_perms_init();  vfs_default_quota_init();  vfs_readonly_init();  vfs_cap_init();  vfs_expand_msdfs_init();  vfs_shadow_copy_init();}
 
 /* Define to `int' if <sys/types.h> doesn't define. */
-#define uid_t int
+/* #undef uid_t */
 
 /* Whether to build vfs_afsacl as shared module */
 /* #undef vfs_afsacl_init */

@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|Xbox">
+      <Configuration>Release</Configuration>
+      <Platform>Xbox</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|Xbox">
+      <Configuration>Debug</Configuration>
+      <Platform>Xbox</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>16.0</VCProjectVersion>
+    <ProjectGuid>{753F0027-4879-4005-B982-CD6A919CEBEE}</ProjectGuid>
+    <Keyword>RXDK</Keyword>
+    <MinimumVisualStudioVersion>15.0</MinimumVisualStudioVersion>
+    <ApplicationType>RXDK</ApplicationType>
+    <ApplicationTypeRevision>Current</ApplicationTypeRevision>
+    <RootNamespace>XboxNamespace</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <ProjectName>XBFileZilla</ProjectName>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Xbox'" Label="Configuration">
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>RXDK</PlatformToolset>
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Xbox'" Label="Configuration">
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>RXDK</PlatformToolset>
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings" />
+  <ImportGroup Label="Shared" />
+  <ImportGroup Label="PropertySheets" />
+  <PropertyGroup Label="UserMacros" />
+  <ItemDefinitionGroup>
+    <Link>
+      <LibraryDependencies>libc;libcpp;libkernel</LibraryDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <RxdkAdditionalIncludeDirectories>..\..;..\..\source;..\..\modified;&quot;$(RXDK)\samples\RxdkSamples\Common\Include&quot;;..\..\..;..\..\..\boost;..\..\..\tinyxml;..\..\..\..\xbmc;..\..\..\..\xbmc\platform\xbox</RxdkAdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;NOLAYERS</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="bsdsfv.cpp" />
+    <ClCompile Include="windows.cpp" />
+    <ClCompile Include="XBFileZilla.cpp" />
+    <ClCompile Include="XBFileZillaImp.cpp" />
+    <ClCompile Include="xbnetwork.cpp" />
+    <ClCompile Include="xbserver.cpp" />
+    <ClCompile Include="xbtimer.cpp" />
+    <ClCompile Include="xbwindows.cpp" />
+    <ClCompile Include="source\AsyncSocketEx.cpp" />
+    <ClCompile Include="source\ControlSocket.cpp" />
+    <ClCompile Include="source\misc\MarkupSTL.cpp" />
+    <ClCompile Include="source\Options.cpp" />
+    <ClCompile Include="source\Permissions.cpp" />
+    <ClCompile Include="source\Server.cpp" />
+    <ClCompile Include="source\ServerThread.cpp" />
+    <ClCompile Include="source\Thread.cpp" />
+    <ClCompile Include="source\TransferSocket.cpp" />
+    <ClCompile Include="source\version.cpp" />
+    <ClCompile Include="$(RXDK)\samples\RxdkSamples\Common\Src\xbinput.cpp" />
+    <ClCompile Include="source\Accounts.cpp" />
+    <ClCompile Include="source\AdminInterface.cpp" />
+    <ClCompile Include="source\AdminListenSocket.cpp" />
+    <ClCompile Include="source\AdminSocket.cpp" />
+    <ClCompile Include="source\ExternalIpCheck.cpp" />
+    <ClCompile Include="source\FileLogger.cpp" />
+    <ClCompile Include="source\ListenSocket.cpp" />
+    <ClCompile Include="source\MFC64bitFix.cpp" />
+    <ClCompile Include="source\SpeedLimit.cpp" />
+    <ClCompile Include="source\StdAfx.cpp" />
+    <ClCompile Include="source\misc\md5.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="atlconv.h" />
+    <ClInclude Include="bsdsfv.h" />
+    <ClInclude Include="comdef.h" />
+    <ClInclude Include="oleauto.h" />
+    <ClInclude Include="shlobj.h" />
+    <ClInclude Include="windows.h" />
+    <ClInclude Include="winsock.h" />
+    <ClInclude Include="wtypes.h" />
+    <ClInclude Include="xbdefines.h" />
+    <ClInclude Include="XBFileZilla.h" />
+    <ClInclude Include="XBFileZillaImp.h" />
+    <ClInclude Include="xbnetwork.h" />
+    <ClInclude Include="xbserver.h" />
+    <ClInclude Include="xbtimer.h" />
+    <ClInclude Include="xbwindows.h" />
+    <ClInclude Include="source\ControlSocket.h" />
+    <ClInclude Include="source\Server.h" />
+    <ClInclude Include="source\StdAfx.h" />
+    <ClInclude Include="source\Thread.h" />
+    <ClInclude Include="source\TransferSocket.h" />
+    <ClInclude Include="$(RXDK)\samples\RxdkSamples\Common\Include\xbinput.h" />
+    <ClInclude Include="source\Accounts.h" />
+    <ClInclude Include="source\AdminInterface.h" />
+    <ClInclude Include="source\AdminListenSocket.h" />
+    <ClInclude Include="source\AdminSocket.h" />
+    <ClInclude Include="source\AsyncSocketEx.h" />
+    <ClInclude Include="source\ExternalIpCheck.h" />
+    <ClInclude Include="source\FileLogger.h" />
+    <ClInclude Include="source\ListenSocket.h" />
+    <ClInclude Include="source\MFC64bitFix.h" />
+    <ClInclude Include="source\Options.h" />
+    <ClInclude Include="source\OptionTypes.h" />
+    <ClInclude Include="source\Permissions.h" />
+    <ClInclude Include="source\resource.h" />
+    <ClInclude Include="source\ServerThread.h" />
+    <ClInclude Include="source\SpeedLimit.h" />
+    <ClInclude Include="source\version.h" />
+    <ClInclude Include="source\misc\MarkupSTL.h" />
+    <ClInclude Include="source\misc\md5.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

@@ -1,0 +1,85 @@
+{
+  "name": "microhttpd",
+  "type": "library",
+  "configurations": {
+    "Debug": {
+      "configuration": "debug",
+      "sources": [
+        "source/basicauth.c",
+        "source/connection.c",
+        "source/daemon.c",
+        "source/gen_auth.c",
+        "compat/GetTickCount64.c",
+        "source/internal.c",
+        "source/memorypool.c",
+        "source/mhd_compat.c",
+        "source/mhd_itc.c",
+        "source/mhd_mono_clock.c",
+        "source/mhd_panic.c",
+        "source/mhd_send.c",
+        "source/mhd_sockets.c",
+        "source/mhd_str.c",
+        "source/mhd_threads.c",
+        "source/postprocessor.c",
+        "source/reason_phrase.c",
+        "source/response.c",
+        "source/sysfdsetsize.c",
+        "source/tsearch.c"
+      ],
+      "libraries": [
+        "libc",
+        "libcpp",
+        "libkernel"
+      ],
+      "includePaths": [
+        "../../compat",
+        "../../include"
+      ],
+      "defines": [
+        "_LIB",
+        "MHD_W32LIB",
+        "BUILDING_MHD_LIB"
+      ]
+    },
+    "Release": {
+      "configuration": "release",
+      "sources": [
+        "source/basicauth.c",
+        "source/connection.c",
+        "source/daemon.c",
+        "source/gen_auth.c",
+        "compat/GetTickCount64.c",
+        "source/internal.c",
+        "source/memorypool.c",
+        "source/mhd_compat.c",
+        "source/mhd_itc.c",
+        "source/mhd_mono_clock.c",
+        "source/mhd_panic.c",
+        "source/mhd_send.c",
+        "source/mhd_sockets.c",
+        "source/mhd_str.c",
+        "source/mhd_threads.c",
+        "source/postprocessor.c",
+        "source/reason_phrase.c",
+        "source/response.c",
+        "source/sysfdsetsize.c",
+        "source/tsearch.c"
+      ],
+      "libraries": [
+        "libc",
+        "libcpp",
+        "libkernel"
+      ],
+      "includePaths": [
+        "../../compat",
+        "../../include"
+      ],
+      "defines": [
+        "_LIB",
+        "MHD_W32LIB",
+        "BUILDING_MHD_LIB"
+      ]
+    }
+  },
+  "defaultConfiguration": "Debug"
+}

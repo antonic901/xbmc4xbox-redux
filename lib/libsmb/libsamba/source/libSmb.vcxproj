@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Xbox">
+      <Configuration>Debug</Configuration>
+      <Platform>Xbox</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Xbox">
+      <Configuration>Release</Configuration>
+      <Platform>Xbox</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>16.0</VCProjectVersion>
+    <ProjectGuid>{586A7A10-8E4E-481B-B002-E88D42A0FE99}</ProjectGuid>
+    <Keyword>RXDK</Keyword>
+    <MinimumVisualStudioVersion>15.0</MinimumVisualStudioVersion>
+    <ApplicationType>RXDK</ApplicationType>
+    <ApplicationTypeRevision>Current</ApplicationTypeRevision>
+    <RootNamespace>XboxNamespace</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <ProjectName>libSmb</ProjectName>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Xbox'" Label="Configuration">
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>RXDK</PlatformToolset>
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Xbox'" Label="Configuration">
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>RXDK</PlatformToolset>
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings" />
+  <ImportGroup Label="Shared" />
+  <ImportGroup Label="PropertySheets" />
+  <PropertyGroup Label="UserMacros" />
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <RxdkAdditionalIncludeDirectories>xbox;include;ubiqx;smbwrapper;popt;nsswitch;.\</RxdkAdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_SAMBA_BUILD_;_XBOX;_LIB</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="libsmb\asn1.c" />
+    <ClCompile Include="libsmb\cliconnect.c" />
+    <ClCompile Include="libsmb\clidfs.c" />
+    <ClCompile Include="libsmb\clidgram.c" />
+    <ClCompile Include="libsmb\clientgen.c" />
+    <ClCompile Include="libsmb\clierror.c" />
+    <ClCompile Include="libsmb\clifile.c" />
+    <ClCompile Include="libsmb\clifsinfo.c" />
+    <ClCompile Include="libsmb\clikrb5.c" />
+    <ClCompile Include="libsmb\clilist.c" />
+    <ClCompile Include="libsmb\climessage.c" />
+    <ClCompile Include="libsmb\clioplock.c" />
+    <ClCompile Include="libsmb\cliprint.c" />
+    <ClCompile Include="libsmb\cliquota.c" />
+    <ClCompile Include="libsmb\clirap.c" />
+    <ClCompile Include="libsmb\clirap2.c" />
+    <ClCompile Include="libsmb\clireadwrite.c" />
+    <ClCompile Include="libsmb\clisecdesc.c" />
+    <ClCompile Include="libsmb\clispnego.c" />
+    <ClCompile Include="libsmb\clistr.c" />
+    <ClCompile Include="libsmb\clitrans.c" />
+    <ClCompile Include="libsmb\conncache.c" />
+    <ClCompile Include="libsmb\credentials.c" />
+    <ClCompile Include="libsmb\dcerpc_err.c" />
+    <ClCompile Include="libsmb\doserr.c" />
+    <ClCompile Include="libsmb\errormap.c" />
+    <ClCompile Include="libsmb\libsmb_cache.c" />
+    <ClCompile Include="libsmb\libsmb_compat.c" />
+    <ClCompile Include="libsmb\libsmbclient.c" />
+    <ClCompile Include="libsmb\namecache.c" />
+    <ClCompile Include="libsmb\namequery.c" />
+    <ClCompile Include="libsmb\namequery_dc.c" />
+    <ClCompile Include="libsmb\nmblib.c" />
+    <ClCompile Include="libsmb\nterr.c" />
+    <ClCompile Include="libsmb\ntlmssp.c" />
+    <ClCompile Include="libsmb\ntlmssp_parse.c" />
+    <ClCompile Include="libsmb\ntlmssp_sign.c" />
+    <ClCompile Include="libsmb\passchange.c" />
+    <ClCompile Include="libsmb\pwd_cache.c" />
+    <ClCompile Include="libsmb\samlogon_cache.c" />
+    <ClCompile Include="libsmb\smb_signing.c" />
+    <ClCompile Include="libsmb\smbdes.c" />
+    <ClCompile Include="libsmb\smbencrypt.c" />
+    <ClCompile Include="libsmb\smberr.c" />
+    <ClCompile Include="libsmb\trustdom_cache.c" />
+    <ClCompile Include="libsmb\trusts_util.c" />
+    <ClCompile Include="libsmb\unexpected.c" />
+    <ClCompile Include="lib\access.c" />
+    <ClCompile Include="lib\account_pol.c" />
+    <ClCompile Include="lib\adt_tree.c" />
+    <ClCompile Include="lib\afs.c" />
+    <ClCompile Include="lib\arc4.c" />
+    <ClCompile Include="lib\bitmap.c" />
+    <ClCompile Include="lib\charcnv.c" />
+    <ClCompile Include="lib\clobber.c" />
+    <ClCompile Include="lib\crc32.c" />
+    <ClCompile Include="lib\data_blob.c" />
+    <ClCompile Include="lib\debug.c" />
+    <ClCompile Include="lib\dmallocmsg.c" />
+    <ClCompile Include="lib\dprintf.c" />
+    <ClCompile Include="lib\dummyroot.c" />
+    <ClCompile Include="lib\dummysmbd.c" />
+    <ClCompile Include="lib\fsusage.c" />
+    <ClCompile Include="lib\gencache.c" />
+    <ClCompile Include="lib\genrand.c" />
+    <ClCompile Include="lib\getsmbpass.c" />
+    <ClCompile Include="lib\hmacmd5.c" />
+    <ClCompile Include="lib\iconv.c" />
+    <ClCompile Include="lib\interface.c" />
+    <ClCompile Include="lib\interfaces.c" />
+    <ClCompile Include="lib\ldap_escape.c" />
+    <ClCompile Include="lib\md4.c" />
+    <ClCompile Include="lib\md5.c" />
+    <ClCompile Include="lib\messages.c" />
+    <ClCompile Include="lib\module.c" />
+    <ClCompile Include="lib\ms_fnmatch.c" />
+    <ClCompile Include="lib\pam_errors.c" />
+    <ClCompile Include="lib\pidfile.c" />
+    <ClCompile Include="lib\popt_common.c" />
+    <ClCompile Include="lib\privileges.c" />
+    <ClCompile Include="lib\readline.c" />
+    <ClCompile Include="lib\replace.c" />
+    <ClCompile Include="lib\replace1.c" />
+    <ClCompile Include="lib\secace.c" />
+    <ClCompile Include="lib\secacl.c" />
+    <ClCompile Include="lib\secdesc.c" />
+    <ClCompile Include="lib\select.c" />
+    <ClCompile Include="lib\sendfile.c" />
+    <ClCompile Include="lib\server_mutex.c" />
+    <ClCompile Include="lib\sharesec.c" />
+    <ClCompile Include="lib\signal.c" />
+    <ClCompile Include="lib\smbrun.c" />
+    <ClCompile Include="lib\snprintf.c" />
+    <ClCompile Include="lib\sock_exec.c" />
+    <ClCompile Include="lib\substitute.c" />
+    <ClCompile Include="lib\sysacls.c" />
+    <ClCompile Include="lib\sysquotas.c" />
+    <ClCompile Include="lib\system.c" />
+    <ClCompile Include="lib\talloc.c" />
+    <ClCompile Include="lib\tallocmsg.c" />
+    <ClCompile Include="lib\time.c" />
+    <ClCompile Include="lib\timegm.c" />
+    <ClCompile Include="lib\ufc.c" />
+    <ClCompile Include="lib\username.c" />
+    <ClCompile Include="lib\util.c" />
+    <ClCompile Include="lib\util_file.c" />
+    <ClCompile Include="lib\util_pw.c" />
+    <ClCompile Include="lib\util_seaccess.c" />
+    <ClCompile Include="lib\util_sec.c" />
+    <ClCompile Include="lib\util_sid.c" />
+    <ClCompile Include="lib\util_sock.c" />
+    <ClCompile Include="lib\util_str.c" />
+    <ClCompile Include="lib\util_unistr.c" />
+    <ClCompile Include="lib\util_uuid.c" />
+    <ClCompile Include="lib\version.c" />
+    <ClCompile Include="lib\wins_srv.c" />
+    <ClCompile Include="lib\xfile.c" />
+    <ClCompile Include="tdb\spinlock.c" />
+    <ClCompile Include="tdb\tdb.c" />
+    <ClCompile Include="tdb\tdbtool.c" />
+    <ClCompile Include="tdb\tdbutil.c" />
+    <ClCompile Include="rpc_client\cli_dfs.c" />
+    <ClCompile Include="rpc_client\cli_ds.c" />
+    <ClCompile Include="rpc_client\cli_echo.c" />
+    <ClCompile Include="rpc_client\cli_lsarpc.c" />
+    <ClCompile Include="rpc_client\cli_netlogon.c" />
+    <ClCompile Include="rpc_client\cli_pipe.c" />
+    <ClCompile Include="rpc_client\cli_reg.c" />
+    <ClCompile Include="rpc_client\cli_samr.c" />
+    <ClCompile Include="rpc_client\cli_shutdown.c" />
+    <ClCompile Include="rpc_client\cli_spoolss_notify.c" />
+    <ClCompile Include="rpc_client\cli_srvsvc.c" />
+    <ClCompile Include="rpc_client\cli_wkssvc.c" />
+    <ClCompile Include="param\loadparm.c" />
+    <ClCompile Include="param\params.c" />
+    <ClCompile Include="rpc_parse\parse_dfs.c" />
+    <ClCompile Include="rpc_parse\parse_ds.c" />
+    <ClCompile Include="rpc_parse\parse_echo.c" />
+    <ClCompile Include="rpc_parse\parse_lsa.c" />
+    <ClCompile Include="rpc_parse\parse_misc.c" />
+    <ClCompile Include="rpc_parse\parse_net.c" />
+    <ClCompile Include="rpc_parse\parse_prs.c" />
+    <ClCompile Include="rpc_parse\parse_reg.c" />
+    <ClCompile Include="rpc_parse\parse_rpc.c" />
+    <ClCompile Include="rpc_parse\parse_sec.c" />
+    <ClCompile Include="rpc_parse\parse_shutdown.c" />
+    <ClCompile Include="rpc_parse\parse_srv.c" />
+    <ClCompile Include="rpc_parse\parse_wks.c" />
+    <ClCompile Include="intl\lang_tdb.c" />
+    <ClCompile Include="libads\ads_status.c" />
+    <ClCompile Include="passdb\machine_sid.c" />
+    <ClCompile Include="passdb\secrets.c" />
+    <ClCompile Include="dynconfig.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="include\config.h" />
+    <ClInclude Include="include\debug.h" />
+    <ClInclude Include="include\includes.h" />
+    <ClInclude Include="include\libsmb_internal.h" />
+    <ClInclude Include="include\libsmbclient.h" />
+    <ClInclude Include="include\local.h" />
+    <ClInclude Include="include\ntdomain.h" />
+    <ClInclude Include="include\nterr.h" />
+    <ClInclude Include="include\privileges.h" />
+    <ClInclude Include="include\proto.h" />
+    <ClInclude Include="include\rpc_secdes.h" />
+    <ClInclude Include="include\smb.h" />
+    <ClInclude Include="include\vfs.h" />
+    <ClInclude Include="xbox\xb_defines.h" />
+    <ClInclude Include="tdb\spinlock.h" />
+    <ClInclude Include="tdb\tdb.h" />
+    <ClInclude Include="tdb\tdbutil.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

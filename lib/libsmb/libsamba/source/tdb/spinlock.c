@@ -48,7 +48,6 @@
 
 #ifdef _XBOX
 #include <xtl.h>
-#define inline __inline
 #define asm __asm
 #endif
 

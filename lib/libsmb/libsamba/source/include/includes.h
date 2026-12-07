@@ -31,23 +31,15 @@
 #endif
 
 #ifdef _XBOX
-#define GENERIC_MAPPING GENERIC_MAPPING_MS
 #define PRIVILEGE_SET PRIVILEGE_SET_MS
-#define SYSTEMTIME SYSTEMTIME_MS
 #define LUID LUID_MS
 #include <xtl.h>
-#undef LUID
-#undef SYSTEMTIME 
-#undef PRIVILEGE_SET
-#undef GENERIC_MAPPING
+#include <winsockx.h>
 
-#include <io.h>
+#include <unistd.h>
 #include <fcntl.h>
 
 #include "xb_defines.h"
-#include "xb_socketutil.h"
-#include "xb_util.h"
-#include "dirent.h"
 
 #undef ERROR_INVALID_PARAMETER
 #undef ERROR_INSUFFICIENT_BUFFER
@@ -250,10 +242,7 @@
 #include <glob.h>
 #endif
 
-#ifdef _XBOX
-#elif
 #include <pwd.h>
-#endif
 
 #ifdef HAVE_STDARG_H
 #include <stdarg.h>
@@ -261,9 +250,7 @@
 #include <varargs.h>
 #endif
 
-#ifdef _XBOX
-
-#elif
+#ifndef _XBOX
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #include <netdb.h>
@@ -277,10 +264,7 @@
 #endif
 #endif
 
-#ifdef _XBOX
-#elif
 #include <sys/file.h>
-#endif
 
 #ifdef HAVE_NETINET_TCP_H
 #include <netinet/tcp.h>
@@ -1307,17 +1291,6 @@ int vasprintf(char **ptr, const char *format, va_list ap);
 
 
 /* Some POSIX definitions for those without */
- 
-#ifdef _XBOX
-
-#define S_IFIFO			0010000
-#define S_ISUID			0004000
-#define S_ISGID			0002000
-#define S_ISREG(mode)		((mode & S_IFMT) == S_IFREG)
-#define S_ISLNK(mode) 0
-
-
-#endif
 
 #ifndef S_IFDIR
 #define S_IFDIR         0x4000

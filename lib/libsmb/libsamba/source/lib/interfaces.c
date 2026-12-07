@@ -29,18 +29,18 @@
    This is standalone code.
 
 */
-#ifdef _XBOX
-#include <xtl.h>
-#else
 #include <unistd.h>
 #include <stdio.h>
 #include <sys/types.h>
+#ifndef _XBOX
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #include <netdb.h>
+#endif
 #include <sys/ioctl.h>
 #include <sys/time.h>
+#ifndef _XBOX
 #include <net/if.h>
 #endif
 
@@ -75,6 +75,11 @@ struct iface_struct {
 
 #ifdef HAVE_STRINGS_H
 #include <strings.h>
+#endif
+
+#ifdef _XBOX
+#include <xtl.h>
+#include <winsockx.h>
 #endif
 
 #ifdef __COMPAR_FN_T

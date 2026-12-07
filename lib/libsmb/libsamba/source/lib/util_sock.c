@@ -881,10 +881,11 @@ int open_socket_out(int type, struct in_addr *addr, int port ,int timeout)
   connect_again:
 
 	ret = connect(res,(struct sockaddr *)&sock_out,sizeof(sock_out));
-
+/*
 #ifdef _XBOX
 	if (ret < 0) errno = socketerrno(1);
 #endif
+*/
 
 	/* Some systems return EAGAIN when they mean EINPROGRESS */
 	if (ret < 0 && (errno == EINPROGRESS || errno == EALREADY ||
@@ -981,9 +982,11 @@ BOOL open_any_socket_out(struct sockaddr_in *addrs, int num_addrs,
 			goto done;
 		}
 
+/*
 #ifdef _XBOX
 		errno = socketerrno(1);
 #endif
+*/
 
 		if (errno == EINPROGRESS || errno == EALREADY ||
 		    errno == EAGAIN) {

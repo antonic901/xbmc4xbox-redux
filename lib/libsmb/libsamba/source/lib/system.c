@@ -204,16 +204,12 @@ A fcntl wrapper that will deal with EINTR.
 
 int sys_fcntl_ptr(int fd, int cmd, void *arg)
 {
-	OutputDebugString("Todo: sys_fcntl_ptr\n");
-#ifndef _XBOX
 	int ret;
 
 	do {
 		ret = fcntl(fd, cmd, arg);
 	} while (ret == -1 && errno == EINTR);
 	return ret;
-#endif //_XBOX
-	return -1;
 }
 
 /*******************************************************************
@@ -222,16 +218,12 @@ A fcntl wrapper that will deal with EINTR.
 
 int sys_fcntl_long(int fd, int cmd, long arg)
 {
-	OutputDebugString("Todo: sys_fcntl_ptr\n");
-#ifndef _XBOX
 	int ret;
 
 	do {
 		ret = fcntl(fd, cmd, arg);
 	} while (ret == -1 && errno == EINTR);
 	return ret;
-#endif //_XBOX
-	return -1;
 }
 
 /*******************************************************************
@@ -277,9 +269,6 @@ int sys_lstat(const char *fname,SMB_STRUCT_STAT *sbuf)
 	int ret;
 #if defined(HAVE_EXPLICIT_LARGEFILE_SUPPORT) && defined(HAVE_OFF64_T) && defined(HAVE_LSTAT64)
 	ret = lstat64(fname, sbuf);
-#elif _XBOX
-	// xbox doesn't have symbolic links, just use stat
-	ret = _stat64(fname, sbuf);
 #else
 	ret = lstat(fname, sbuf);
 #endif
@@ -419,14 +408,10 @@ SMB_STRUCT_DIRENT *sys_readdir(SMB_STRUCT_DIR *dirp)
 
 void sys_seekdir(SMB_STRUCT_DIR *dirp, long offset)
 {
-#ifdef _XBOX
-  OutputDebugString("TODO:_sys_seekdir");
-#else
 #if defined(HAVE_EXPLICIT_LARGEFILE_SUPPORT) && defined(HAVE_SEEKDIR64)
 	seekdir64(dirp, offset);
 #else
 	seekdir(dirp, offset);
-#endif
 #endif
 }
 
@@ -436,15 +421,10 @@ void sys_seekdir(SMB_STRUCT_DIR *dirp, long offset)
 
 long sys_telldir(SMB_STRUCT_DIR *dirp)
 {
-#ifdef _XBOX
-  OutputDebugString("TODO:_sys_seekdir");
-  return 0;
-#else
 #if defined(HAVE_EXPLICIT_LARGEFILE_SUPPORT) && defined(HAVE_TELLDIR64)
 	return (long)telldir64(dirp);
 #else
 	return (long)telldir(dirp);
-#endif
 #endif
 }
 
@@ -1237,8 +1217,6 @@ static popen_list *popen_chain;
 
 int sys_popen(const char *command)
 {
-	OutputDebugString("sys_popen not supported\n");
-#ifndef _XBOX
 	int parent_end, child_end;
 	int pipe_fds[2];
 	popen_list *entry = NULL;
@@ -1321,8 +1299,6 @@ err_exit:
 	SAFE_FREE(argl);
 	close(pipe_fds[0]);
 	close(pipe_fds[1]);
-	return -1;
-#endif //_XBOX
 	return -1;
 }
 

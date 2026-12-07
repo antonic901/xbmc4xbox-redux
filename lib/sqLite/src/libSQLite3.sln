@@ -1,39 +1,25 @@
-Microsoft Visual Studio Solution File, Format Version 8.00
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "libSQLite3", "libSQLite3.vcproj", "{0FC07770-CBCC-4C8D-BEF1-93D668848C0C}"
-	ProjectSection(ProjectDependencies) = postProject
-	EndProjectSection
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.0.0
+MinimumVisualStudioVersion = 10.0.0.0
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "libSQLite3", "libSQLite3.vcxproj", "{63450BFA-8118-41D4-B1E2-B457C4980F46}"
 EndProject
 Global
-	GlobalSection(SolutionConfiguration) = preSolution
-		Debug = Debug
-		Debug (Win32) = Debug (Win32)
-		Profile = Profile
-		Profile_FastCap = Profile_FastCap
-		Release = Release
-		Release (Win32) = Release (Win32)
-		Release with Debug = Release with Debug
-		Release_LTCG = Release_LTCG
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Xbox = Debug|Xbox
+		Release|Xbox = Release|Xbox
+		Release with Debug|Xbox = Release with Debug|Xbox
 	EndGlobalSection
-	GlobalSection(ProjectConfiguration) = postSolution
-		{0FC07770-CBCC-4C8D-BEF1-93D668848C0C}.Debug.ActiveCfg = Debug|Xbox
-		{0FC07770-CBCC-4C8D-BEF1-93D668848C0C}.Debug.Build.0 = Debug|Xbox
-		{0FC07770-CBCC-4C8D-BEF1-93D668848C0C}.Debug (Win32).ActiveCfg = Debug|Win32
-		{0FC07770-CBCC-4C8D-BEF1-93D668848C0C}.Debug (Win32).Build.0 = Debug|Win32
-		{0FC07770-CBCC-4C8D-BEF1-93D668848C0C}.Profile.ActiveCfg = Profile|Xbox
-		{0FC07770-CBCC-4C8D-BEF1-93D668848C0C}.Profile.Build.0 = Profile|Xbox
-		{0FC07770-CBCC-4C8D-BEF1-93D668848C0C}.Profile_FastCap.ActiveCfg = Profile_FastCap|Xbox
-		{0FC07770-CBCC-4C8D-BEF1-93D668848C0C}.Profile_FastCap.Build.0 = Profile_FastCap|Xbox
-		{0FC07770-CBCC-4C8D-BEF1-93D668848C0C}.Release.ActiveCfg = Release|Xbox
-		{0FC07770-CBCC-4C8D-BEF1-93D668848C0C}.Release.Build.0 = Release|Xbox
-		{0FC07770-CBCC-4C8D-BEF1-93D668848C0C}.Release (Win32).ActiveCfg = Release|Win32
-		{0FC07770-CBCC-4C8D-BEF1-93D668848C0C}.Release (Win32).Build.0 = Release|Win32
-		{0FC07770-CBCC-4C8D-BEF1-93D668848C0C}.Release with Debug.ActiveCfg = Release with Debug|Xbox
-		{0FC07770-CBCC-4C8D-BEF1-93D668848C0C}.Release with Debug.Build.0 = Release with Debug|Xbox
-		{0FC07770-CBCC-4C8D-BEF1-93D668848C0C}.Release_LTCG.ActiveCfg = Release_LTCG|Xbox
-		{0FC07770-CBCC-4C8D-BEF1-93D668848C0C}.Release_LTCG.Build.0 = Release_LTCG|Xbox
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{63450BFA-8118-41D4-B1E2-B457C4980F46}.Debug|Xbox.ActiveCfg = Debug|Xbox
+		{63450BFA-8118-41D4-B1E2-B457C4980F46}.Debug|Xbox.Build.0 = Debug|Xbox
+		{63450BFA-8118-41D4-B1E2-B457C4980F46}.Release|Xbox.ActiveCfg = Release|Xbox
+		{63450BFA-8118-41D4-B1E2-B457C4980F46}.Release|Xbox.Build.0 = Release|Xbox
+		{63450BFA-8118-41D4-B1E2-B457C4980F46}.Release with Debug|Xbox.ActiveCfg = Release with Debug|Xbox
+		{63450BFA-8118-41D4-B1E2-B457C4980F46}.Release with Debug|Xbox.Build.0 = Release with Debug|Xbox
 	EndGlobalSection
-	GlobalSection(ExtensibilityGlobals) = postSolution
-	EndGlobalSection
-	GlobalSection(ExtensibilityAddIns) = postSolution
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
 	EndGlobalSection
 EndGlobal

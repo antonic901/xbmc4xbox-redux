@@ -100,8 +100,6 @@ attached to the original stderr
  ******************************************************************/
 int sock_exec(const char *prog)
 {
-	OutputDebugString("sock_exec is not supported\n");
-#ifndef _XBOX
 	int fd[2];
 	if (socketpair_tcp(fd) != 0) {
 		DEBUG(0,("socketpair_tcp failed (%s)\n", strerror(errno)));
@@ -117,6 +115,4 @@ int sock_exec(const char *prog)
 	}
 	close(fd[1]);
 	return fd[0];
-#endif // _XBOX
-	return -1;
 }

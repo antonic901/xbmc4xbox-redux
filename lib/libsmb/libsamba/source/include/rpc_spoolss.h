@@ -1168,6 +1168,7 @@ typedef struct spool_r_addjob
 }
 SPOOL_R_ADDJOB;
 
+#ifndef _XBOX
 /*
  * I'm really wondering how many different time formats
  * I will have to cope with
@@ -1186,6 +1187,7 @@ typedef struct systemtime
 	uint16 milliseconds;
 }
 SYSTEMTIME;
+#endif
 
 typedef struct s_job_info_1
 {

@@ -34,6 +34,7 @@
    from using BOOL for internal functions 
 */
 
+#ifndef _XBOX
 #if defined(HAVE_IMMEDIATE_STRUCTURES)
 typedef struct {uint32 v;} NTSTATUS;
 #define NT_STATUS(x) ((NTSTATUS) { x })
@@ -42,6 +43,7 @@ typedef struct {uint32 v;} NTSTATUS;
 typedef uint32 NTSTATUS;
 #define NT_STATUS(x) (x)
 #define NT_STATUS_V(x) (x)
+#endif
 #endif
 
 #if defined(HAVE_IMMEDIATE_STRUCTURES)

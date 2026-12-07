@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Xbox">
+      <Configuration>Debug</Configuration>
+      <Platform>Xbox</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Xbox">
+      <Configuration>Release</Configuration>
+      <Platform>Xbox</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>16.0</VCProjectVersion>
+    <ProjectGuid>{1C7CEA3C-DC2A-4086-AF28-B1CAEF7BE182}</ProjectGuid>
+    <Keyword>RXDK</Keyword>
+    <MinimumVisualStudioVersion>15.0</MinimumVisualStudioVersion>
+    <ApplicationType>RXDK</ApplicationType>
+    <ApplicationTypeRevision>Current</ApplicationTypeRevision>
+    <RootNamespace>XboxNamespace</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <ProjectName>microhttpd</ProjectName>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Xbox'" Label="Configuration">
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>RXDK</PlatformToolset>
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Xbox'" Label="Configuration">
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>RXDK</PlatformToolset>
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings" />
+  <ImportGroup Label="Shared" />
+  <ImportGroup Label="PropertySheets" />
+  <PropertyGroup Label="UserMacros" />
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <RxdkAdditionalIncludeDirectories>./compat;./include</RxdkAdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_LIB;_XBOX;MHD_W32LIB;BUILDING_MHD_LIB</PreprocessorDefinitions>
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Xbox'">include/xbox360_prefix.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Debug|Xbox'">include/xbox360_prefix.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="source\basicauth.c" />
+    <ClCompile Include="source\connection.c" />
+    <ClCompile Include="source\daemon.c" />
+    <ClCompile Include="source\gen_auth.c" />
+    <ClCompile Include="compat\GetTickCount64.c" />
+    <ClCompile Include="source\internal.c" />
+    <ClCompile Include="source\memorypool.c" />
+    <ClCompile Include="source\mhd_compat.c" />
+    <ClCompile Include="source\mhd_itc.c" />
+    <ClCompile Include="source\mhd_mono_clock.c" />
+    <ClCompile Include="source\mhd_panic.c" />
+    <ClCompile Include="source\mhd_send.c" />
+    <ClCompile Include="source\mhd_sockets.c" />
+    <ClCompile Include="source\mhd_str.c" />
+    <ClCompile Include="source\mhd_threads.c" />
+    <ClCompile Include="source\postprocessor.c" />
+    <ClCompile Include="source\reason_phrase.c" />
+    <ClCompile Include="source\response.c" />
+    <ClCompile Include="source\sysfdsetsize.c" />
+    <ClCompile Include="source\tsearch.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="include\autoinit_funcs.h" />
+    <ClInclude Include="include\basicauth.h" />
+    <ClInclude Include="include\connection.h" />
+    <ClInclude Include="compat\fcntl.h" />
+    <ClInclude Include="include\gen_auth.h" />
+    <ClInclude Include="include\internal.h" />
+    <ClInclude Include="include\memorypool.h" />
+    <ClInclude Include="include\mhd_align.h" />
+    <ClInclude Include="include\mhd_assert.h" />
+    <ClInclude Include="include\mhd_bithelpers.h" />
+    <ClInclude Include="include\mhd_byteorder.h" />
+    <ClInclude Include="include\mhd_compat.h" />
+    <ClInclude Include="include\MHD_config.h" />
+    <ClInclude Include="include\MHD_config_xbox360.h" />
+    <ClInclude Include="include\mhd_itc.h" />
+    <ClInclude Include="include\mhd_itc_types.h" />
+    <ClInclude Include="include\mhd_limits.h" />
+    <ClInclude Include="include\mhd_locks.h" />
+    <ClInclude Include="include\mhd_mono_clock.h" />
+    <ClInclude Include="include\mhd_options.h" />
+    <ClInclude Include="include\mhd_panic.h" />
+    <ClInclude Include="include\mhd_send.h" />
+    <ClInclude Include="include\mhd_sockets.h" />
+    <ClInclude Include="include\mhd_str.h" />
+    <ClInclude Include="include\mhd_str_types.h" />
+    <ClInclude Include="include\mhd_threads.h" />
+    <ClInclude Include="include\microhttpd.h" />
+    <ClInclude Include="include\platform.h" />
+    <ClInclude Include="include\platform_xbox360.h" />
+    <ClInclude Include="include\postprocessor.h" />
+    <ClInclude Include="include\response.h" />
+    <ClInclude Include="compat\search.h" />
+    <ClInclude Include="compat\signal.h" />
+    <ClInclude Include="compat\stdint.h" />
+    <ClInclude Include="include\sysfdsetsize.h" />
+    <ClInclude Include="include\tsearch.h" />
+    <ClInclude Include="compat\windows.h" />
+    <ClInclude Include="compat\winsock2.h" />
+    <ClInclude Include="compat\ws2tcpip.h" />
+    <ClInclude Include="include\xbox360_prefix.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

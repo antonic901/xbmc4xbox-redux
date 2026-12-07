@@ -20,11 +20,7 @@
 */
 
 #include "includes.h"
-#ifdef _XBOX
-#define fnmatch(a,b,c) gen_fnmatch(a,b)
-#else
 #include <fnmatch.h>
-#endif //_XBOX
 
 /* these are little tdb utility functions that are meant to make
    dealing with a tdb database a little less cumbersome in Samba */

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{2E9C969A-4578-4A21-A2BD-71E2AB1E0681}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{C1231318-7DB8-4320-AB91-9BD4F9612046}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="fribidi-arabic.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="fribidi-bidi-types.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="fribidi-bidi.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="fribidi-brackets.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="fribidi-deprecated.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="fribidi-joining-types.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="fribidi-joining.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="fribidi-mirroring.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="fribidi-run.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="fribidi-shape.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="fribidi.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="fribidi-arabic.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="fribidi-bidi-types.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="fribidi-bidi.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="fribidi-brackets.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="fribidi-deprecated.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="fribidi-joining-types.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="fribidi-joining.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="fribidi-mirroring.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="fribidi-shape.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="fribidi.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

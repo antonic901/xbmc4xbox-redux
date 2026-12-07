@@ -395,8 +395,6 @@ const char *get_numlist(const char *p, uint32 **num, int *count)
 
 BOOL file_exist(const char *fname,SMB_STRUCT_STAT *sbuf)
 {
-	OutputDebugString("file_exist not supported\n");
-#ifndef _XBOX
 	SMB_STRUCT_STAT st;
 	if (!sbuf)
 		sbuf = &st;
@@ -405,8 +403,6 @@ BOOL file_exist(const char *fname,SMB_STRUCT_STAT *sbuf)
 		return(False);
 
 	return((S_ISREG(sbuf->st_mode)) || (S_ISFIFO(sbuf->st_mode)));
-#endif //_XBOX
-	return False;
 }
 
 /*******************************************************************
@@ -725,19 +721,6 @@ ssize_t write_data_at_offset(int fd, const char *buffer, size_t N, SMB_OFF_T pos
 
 int set_blocking(int fd, BOOL set)
 {
-#ifdef _XBOX
-  unsigned long arg;
-
-  if(set)
-    arg = 0;
-  else
-    arg = 1;
-
-  ioctlsocket(fd, FIONBIO, &arg);
-
-  return 0;
-
-#elif
 	int val;
 #ifdef O_NONBLOCK
 #define FLAG_TO_SET O_NONBLOCK
@@ -757,7 +740,6 @@ int set_blocking(int fd, BOOL set)
 		val |= FLAG_TO_SET;
 	return sys_fcntl_long( fd, F_SETFL, val);
 #undef FLAG_TO_SET
-#endif //_XBOX
 }
 
 /****************************************************************************
@@ -838,8 +820,6 @@ void smb_msleep(unsigned int t)
 		errno = 0;
 		ret = nanosleep(&tval, &tval);
 	} while (ret < 0 && errno == EINTR && (tval.tv_sec > 0 || tval.tv_nsec > 0));
-#elif _XBOX
-  Sleep(t);
 #else
 	unsigned int tdiff=0;
 	struct timeval tval,t1,t2;  
@@ -1499,11 +1479,6 @@ BOOL same_net(struct in_addr ip1,struct in_addr ip2,struct in_addr mask)
 
 BOOL process_exists(const struct process_id pid)
 {
-#ifdef _XBOX
-	if (getpid() == pid.pid) return True;
-	else return False;
-#elif
-
 	if (!procid_is_local(&pid)) {
 		/* This *SEVERELY* needs fixing. */
 		return True;
@@ -1513,7 +1488,6 @@ BOOL process_exists(const struct process_id pid)
 	 * sent to places we don't want. */
 	SMB_ASSERT(pid.pid > 0);
 	return(kill(pid.pid,0) == 0 || errno != ESRCH);
-#endif
 }
 
 BOOL process_exists_by_pid(pid_t pid)
@@ -1547,8 +1521,6 @@ const char *uidtoname(uid_t uid)
 
 char *gidtoname(gid_t gid)
 {
-	OutputDebugString("gidtoname not supported\n");
-#ifndef _XBOX
 	static fstring name;
 	struct group *grp;
 
@@ -1557,8 +1529,6 @@ char *gidtoname(gid_t gid)
 		return(grp->gr_name);
 	slprintf(name,sizeof(name) - 1, "%d",(int)gid);
 	return(name);
-#endif //_XBOX
-	return "";
 }
 
 /*******************************************************************
@@ -1591,8 +1561,6 @@ uid_t nametouid(const char *name)
 
 gid_t nametogid(const char *name)
 {
-	OutputDebugString("nametogid not supported\n");
-#ifndef _XBOX
 	struct group *grp;
 	char *p;
 	gid_t g;
@@ -1605,8 +1573,6 @@ gid_t nametogid(const char *name)
 	if (grp)
 		return(grp->gr_gid);
 	return (gid_t)-1;
-#endif //_XBOX
-	return -1;
 }
 
 
@@ -1616,8 +1582,6 @@ gid_t nametogid(const char *name)
 
 void smb_panic(const char *const why)
 {
-	OutputDebugString("Todo: smb_panic\n");
-#ifndef _XBOX
 	char *cmd;
 	int result;
 
@@ -1792,7 +1756,6 @@ libunwind_failed:
 #else
 	DEBUG(0, ("unable to produce a stack trace on this platform\n"));
 #endif
-#endif //_XBOX
 }
 
 /*******************************************************************
@@ -1990,8 +1953,6 @@ void free_namearray(name_compare_entry *name_array)
 
 BOOL fcntl_lock(int fd, int op, SMB_OFF_T offset, SMB_OFF_T count, int type)
 {
-	OutputDebugString("fcntl_lock not supported\n");
-#ifndef _XBOX
 	SMB_STRUCT_FLOCK lock;
 	int ret;
 
@@ -2015,8 +1976,6 @@ BOOL fcntl_lock(int fd, int op, SMB_OFF_T offset, SMB_OFF_T count, int type)
 	}
 
 	/* everything went OK */
-	DEBUG(8,("fcntl_lock: Lock call successful\n"));
-#endif //_XBOX
 	return True;
 }
 
@@ -2029,9 +1988,6 @@ BOOL fcntl_lock(int fd, int op, SMB_OFF_T offset, SMB_OFF_T count, int type)
 
 BOOL fcntl_getlock(int fd, SMB_OFF_T *poffset, SMB_OFF_T *pcount, int *ptype, pid_t *ppid)
 {
-	OutputDebugString("fcntl_getlock not supported\n");
-#ifndef _XBOX
-
 	SMB_STRUCT_FLOCK lock;
 	int ret;
 
@@ -2062,7 +2018,6 @@ BOOL fcntl_getlock(int fd, SMB_OFF_T *poffset, SMB_OFF_T *pcount, int *ptype, pi
 	DEBUG(3,("fcntl_getlock: fd %d is returned info %d pid %u\n",
 			fd, (int)lock.l_type, (unsigned int)lock.l_pid));
 
-#endif //XBOX
 	return True;
 }
 
@@ -2575,14 +2530,14 @@ char *lock_path(const char *name)
 	trim_char(fname,'\0','/');
 	
 	if (!directory_exist(fname,NULL))
-#ifdef _XBOX
-		CreateDirectory(fname, NULL);
-	pstrcat(fname,"\\");
-#elif
 		mkdir(fname,0755);
+
+#ifdef _XBOX
+	pstrcat(fname, "//");
+#else
 	pstrcat(fname,"/");
-#endif //_XBOX
-	
+#endif
+
 	pstrcat(fname,"/");
 	pstrcat(fname,name);
 
@@ -2601,11 +2556,7 @@ char *pid_path(const char *name)
 	trim_char(fname,'\0','/');
 
 	if (!directory_exist(fname,NULL))
-#ifdef _XBOX
-		CreateDirectory(fname, NULL);
-#elif
 		mkdir(fname,0755);
-#endif //_XBOX
 
 	pstrcat(fname,"/");
 	pstrcat(fname,name);

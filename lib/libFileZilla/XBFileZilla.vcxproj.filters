@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="FileZilla files">
+      <UniqueIdentifier>{C89087F6-6448-416B-9471-6C102FEC8D67}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="FileZilla files\Misc">
+      <UniqueIdentifier>{605A8E47-459B-4E32-B777-977EAAC6855A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="XBox">
+      <UniqueIdentifier>{A986F27A-5710-4295-A9BA-5585E336E593}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="XBox\Common">
+      <UniqueIdentifier>{84AF9ACE-6D6C-4D93-9335-7E79D9821EE4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="XBox\Modified FileZilla files">
+      <UniqueIdentifier>{F4AD7BBA-32E6-4362-878D-D87630BA8EBD}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="bsdsfv.cpp">
+      <Filter>XBox</Filter>
+    </ClCompile>
+    <ClCompile Include="windows.cpp">
+      <Filter>XBox</Filter>
+    </ClCompile>
+    <ClCompile Include="XBFileZilla.cpp">
+      <Filter>XBox</Filter>
+    </ClCompile>
+    <ClCompile Include="XBFileZillaImp.cpp">
+      <Filter>XBox</Filter>
+    </ClCompile>
+    <ClCompile Include="xbnetwork.cpp">
+      <Filter>XBox</Filter>
+    </ClCompile>
+    <ClCompile Include="xbserver.cpp">
+      <Filter>XBox</Filter>
+    </ClCompile>
+    <ClCompile Include="xbtimer.cpp">
+      <Filter>XBox</Filter>
+    </ClCompile>
+    <ClCompile Include="xbwindows.cpp">
+      <Filter>XBox</Filter>
+    </ClCompile>
+    <ClCompile Include="source\AsyncSocketEx.cpp">
+      <Filter>XBox\Modified FileZilla files</Filter>
+    </ClCompile>
+    <ClCompile Include="source\ControlSocket.cpp">
+      <Filter>XBox\Modified FileZilla files</Filter>
+    </ClCompile>
+    <ClCompile Include="source\misc\MarkupSTL.cpp">
+      <Filter>XBox\Modified FileZilla files</Filter>
+    </ClCompile>
+    <ClCompile Include="source\Options.cpp">
+      <Filter>XBox\Modified FileZilla files</Filter>
+    </ClCompile>
+    <ClCompile Include="source\Permissions.cpp">
+      <Filter>XBox\Modified FileZilla files</Filter>
+    </ClCompile>
+    <ClCompile Include="source\Server.cpp">
+      <Filter>XBox\Modified FileZilla files</Filter>
+    </ClCompile>
+    <ClCompile Include="source\ServerThread.cpp">
+      <Filter>XBox\Modified FileZilla files</Filter>
+    </ClCompile>
+    <ClCompile Include="source\Thread.cpp">
+      <Filter>XBox\Modified FileZilla files</Filter>
+    </ClCompile>
+    <ClCompile Include="source\TransferSocket.cpp">
+      <Filter>XBox\Modified FileZilla files</Filter>
+    </ClCompile>
+    <ClCompile Include="source\version.cpp">
+      <Filter>XBox\Modified FileZilla files</Filter>
+    </ClCompile>
+    <ClCompile Include="$(XDK)\Samples\Xbox\Common\Src\xbinput.cpp">
+      <Filter>XBox\Common</Filter>
+    </ClCompile>
+    <ClCompile Include="source\Accounts.cpp">
+      <Filter>FileZilla files</Filter>
+    </ClCompile>
+    <ClCompile Include="source\AdminInterface.cpp">
+      <Filter>FileZilla files</Filter>
+    </ClCompile>
+    <ClCompile Include="source\AdminListenSocket.cpp">
+      <Filter>FileZilla files</Filter>
+    </ClCompile>
+    <ClCompile Include="source\AdminSocket.cpp">
+      <Filter>FileZilla files</Filter>
+    </ClCompile>
+    <ClCompile Include="source\ExternalIpCheck.cpp">
+      <Filter>FileZilla files</Filter>
+    </ClCompile>
+    <ClCompile Include="source\FileLogger.cpp">
+      <Filter>FileZilla files</Filter>
+    </ClCompile>
+    <ClCompile Include="source\ListenSocket.cpp">
+      <Filter>FileZilla files</Filter>
+    </ClCompile>
+    <ClCompile Include="source\MFC64bitFix.cpp">
+      <Filter>FileZilla files</Filter>
+    </ClCompile>
+    <ClCompile Include="source\SpeedLimit.cpp">
+      <Filter>FileZilla files</Filter>
+    </ClCompile>
+    <ClCompile Include="source\StdAfx.cpp">
+      <Filter>FileZilla files</Filter>
+    </ClCompile>
+    <ClCompile Include="source\misc\md5.cpp">
+      <Filter>FileZilla files\Misc</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="atlconv.h">
+      <Filter>XBox</Filter>
+    </ClInclude>
+    <ClInclude Include="bsdsfv.h">
+      <Filter>XBox</Filter>
+    </ClInclude>
+    <ClInclude Include="comdef.h">
+      <Filter>XBox</Filter>
+    </ClInclude>
+    <ClInclude Include="oleauto.h">
+      <Filter>XBox</Filter>
+    </ClInclude>
+    <ClInclude Include="shlobj.h">
+      <Filter>XBox</Filter>
+    </ClInclude>
+    <ClInclude Include="windows.h">
+      <Filter>XBox</Filter>
+    </ClInclude>
+    <ClInclude Include="winsock.h">
+      <Filter>XBox</Filter>
+    </ClInclude>
+    <ClInclude Include="wtypes.h">
+      <Filter>XBox</Filter>
+    </ClInclude>
+    <ClInclude Include="xbdefines.h">
+      <Filter>XBox</Filter>
+    </ClInclude>
+    <ClInclude Include="XBFileZilla.h">
+      <Filter>XBox</Filter>
+    </ClInclude>
+    <ClInclude Include="XBFileZillaImp.h">
+      <Filter>XBox</Filter>
+    </ClInclude>
+    <ClInclude Include="xbnetwork.h">
+      <Filter>XBox</Filter>
+    </ClInclude>
+    <ClInclude Include="xbserver.h">
+      <Filter>XBox</Filter>
+    </ClInclude>
+    <ClInclude Include="xbtimer.h">
+      <Filter>XBox</Filter>
+    </ClInclude>
+    <ClInclude Include="xbwindows.h">
+      <Filter>XBox</Filter>
+    </ClInclude>
+    <ClInclude Include="source\ControlSocket.h">
+      <Filter>XBox\Modified FileZilla files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\Server.h">
+      <Filter>XBox\Modified FileZilla files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\StdAfx.h">
+      <Filter>XBox\Modified FileZilla files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\Thread.h">
+      <Filter>XBox\Modified FileZilla files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\TransferSocket.h">
+      <Filter>XBox\Modified FileZilla files</Filter>
+    </ClInclude>
+    <ClInclude Include="$(XDK)\Samples\Xbox\Common\Include\xbinput.h">
+      <Filter>XBox\Common</Filter>
+    </ClInclude>
+    <ClInclude Include="source\Accounts.h">
+      <Filter>FileZilla files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\AdminInterface.h">
+      <Filter>FileZilla files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\AdminListenSocket.h">
+      <Filter>FileZilla files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\AdminSocket.h">
+      <Filter>FileZilla files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\AsyncSocketEx.h">
+      <Filter>FileZilla files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\ExternalIpCheck.h">
+      <Filter>FileZilla files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\FileLogger.h">
+      <Filter>FileZilla files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\ListenSocket.h">
+      <Filter>FileZilla files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\MFC64bitFix.h">
+      <Filter>FileZilla files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\Options.h">
+      <Filter>FileZilla files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\OptionTypes.h">
+      <Filter>FileZilla files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\Permissions.h">
+      <Filter>FileZilla files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\resource.h">
+      <Filter>FileZilla files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\ServerThread.h">
+      <Filter>FileZilla files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\SpeedLimit.h">
+      <Filter>FileZilla files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\version.h">
+      <Filter>FileZilla files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\misc\MarkupSTL.h">
+      <Filter>FileZilla files\Misc</Filter>
+    </ClInclude>
+    <ClInclude Include="source\misc\md5.h">
+      <Filter>FileZilla files\Misc</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>
