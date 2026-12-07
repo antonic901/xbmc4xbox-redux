@@ -1,8 +1,6 @@
 #ifndef USER_SETTINGS_H
 #define USER_SETTINGS_H
 
-#define vsnprintf _vsnprintf
-
 #undef _WIN32_WINNT
 #define _WIN32_WINNT 0x0501
 

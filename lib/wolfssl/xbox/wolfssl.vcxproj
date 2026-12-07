@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
+    <ProjectGuid>{2BEC8E6B-06FE-4ED1-BD84-32EDF7B1D92F}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>NotSet</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>NotSet</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <_ProjectFileVersion>18.0.12403.143</_ProjectFileVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <OutDir>Debug\</OutDir>
+    <IntDir>Debug\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <OutDir>Release\</OutDir>
+    <IntDir>Release\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <AdditionalIncludeDirectories>../;./;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;WOLFSSL_LIB;WOLFSSL_USER_SETTINGS;CYASSL_USER_SETTINGS;WOLFSSL_NOT_WINDOWS_API;USE_WOLF_STRTOK;_XBOX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>true</MinimalRebuild>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+      <PrecompiledHeader />
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+    </ClCompile>
+    <Lib>
+      <OutputFile>$(OutDir)wolfssl.lib</OutputFile>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
+      <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
+      <AdditionalIncludeDirectories>../;./;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;NDEBUG;WOLFSSL_LIB;WOLFSSL_USER_SETTINGS;CYASSL_USER_SETTINGS;WOLFSSL_NOT_WINDOWS_API;USE_WOLF_STRTOK;_XBOX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <EnableEnhancedInstructionSet>StreamingSIMDExtensions</EnableEnhancedInstructionSet>
+      <PrecompiledHeader />
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat />
+    </ClCompile>
+    <Lib>
+      <OutputFile>$(OutDir)wolfssl.lib</OutputFile>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="..\src\crl.c" />
+    <ClCompile Include="..\src\internal.c" />
+    <ClCompile Include="..\src\keys.c" />
+    <ClCompile Include="..\src\ocsp.c" />
+    <ClCompile Include="..\src\ssl.c" />
+    <ClCompile Include="..\src\tls.c" />
+    <ClCompile Include="..\src\tls13.c" />
+    <ClCompile Include="..\src\wolfio.c" />
+    <ClCompile Include="..\wolfcrypt\src\aes.c" />
+    <ClCompile Include="..\wolfcrypt\src\arc4.c" />
+    <ClCompile Include="..\wolfcrypt\src\asn.c" />
+    <ClCompile Include="..\wolfcrypt\src\blake2b.c" />
+    <ClCompile Include="..\wolfcrypt\src\blake2s.c" />
+    <ClCompile Include="..\wolfcrypt\src\camellia.c" />
+    <ClCompile Include="..\wolfcrypt\src\chacha.c" />
+    <ClCompile Include="..\wolfcrypt\src\chacha20_poly1305.c" />
+    <ClCompile Include="..\wolfcrypt\src\coding.c" />
+    <ClCompile Include="..\wolfcrypt\src\des3.c" />
+    <ClCompile Include="..\wolfcrypt\src\dh.c" />
+    <ClCompile Include="..\wolfcrypt\src\dsa.c" />
+    <ClCompile Include="..\wolfcrypt\src\ecc.c" />
+    <ClCompile Include="..\wolfcrypt\src\error.c" />
+    <ClCompile Include="..\wolfcrypt\src\fe_low_mem.c" />
+    <ClCompile Include="..\wolfcrypt\src\fe_operations.c" />
+    <ClCompile Include="..\wolfcrypt\src\ge_low_mem.c" />
+    <ClCompile Include="..\wolfcrypt\src\ge_operations.c" />
+    <ClCompile Include="..\wolfcrypt\src\hash.c" />
+    <ClCompile Include="..\wolfcrypt\src\hc128.c" />
+    <ClCompile Include="..\wolfcrypt\src\hmac.c" />
+    <ClCompile Include="..\wolfcrypt\src\integer.c" />
+    <ClCompile Include="..\wolfcrypt\src\logging.c" />
+    <ClCompile Include="..\wolfcrypt\src\md2.c" />
+    <ClCompile Include="..\wolfcrypt\src\md4.c" />
+    <ClCompile Include="..\wolfcrypt\src\md5.c" />
+    <ClCompile Include="..\wolfcrypt\src\memory.c" />
+    <ClCompile Include="..\wolfcrypt\src\pkcs12.c" />
+    <ClCompile Include="..\wolfcrypt\src\pkcs7.c" />
+    <ClCompile Include="..\wolfcrypt\src\poly1305.c" />
+    <ClCompile Include="..\wolfcrypt\src\pwdbased.c" />
+    <ClCompile Include="..\wolfcrypt\src\rabbit.c" />
+    <ClCompile Include="..\wolfcrypt\src\random.c" />
+    <ClCompile Include="..\wolfcrypt\src\rc2.c" />
+    <ClCompile Include="..\wolfcrypt\src\ripemd.c" />
+    <ClCompile Include="..\wolfcrypt\src\rsa.c" />
+    <ClCompile Include="..\wolfcrypt\src\sha.c" />
+    <ClCompile Include="..\wolfcrypt\src\sha256.c" />
+    <ClCompile Include="..\wolfcrypt\src\sha512.c" />
+    <ClCompile Include="..\wolfcrypt\src\signature.c" />
+    <ClCompile Include="..\wolfcrypt\src\sp_c32.c" />
+    <ClCompile Include="..\wolfcrypt\src\sp_c64.c" />
+    <ClCompile Include="..\wolfcrypt\src\sp_int.c" />
+    <ClCompile Include="..\wolfcrypt\src\sp_x86_64.c" />
+    <ClCompile Include="..\wolfcrypt\src\tfm.c" />
+    <ClCompile Include="..\wolfcrypt\src\wc_encrypt.c" />
+    <ClCompile Include="..\wolfcrypt\src\wc_pkcs11.c" />
+    <ClCompile Include="..\wolfcrypt\src\wc_port.c" />
+    <ClCompile Include="..\wolfcrypt\src\wolfevent.c" />
+    <ClCompile Include="..\wolfcrypt\src\wolfmath.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\wolfcrypt\src\aes_asm.asm" />
+    <None Include="..\wolfcrypt\src\sp_x86_64_asm.asm" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

@@ -43,7 +43,11 @@
       <PreprocessorDefinitions>_LIB;_XBOX;MHD_W32LIB;BUILDING_MHD_LIB</PreprocessorDefinitions>
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Xbox'">include/xbox360_prefix.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Debug|Xbox'">include/xbox360_prefix.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
+      <Verbose Condition="'$(Configuration)|$(Platform)'=='Release|Xbox'">true</Verbose>
     </ClCompile>
+    <Bscmake>
+      <SuppressStartupBanner Condition="'$(Configuration)|$(Platform)'=='Release|Xbox'">false</SuppressStartupBanner>
+    </Bscmake>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="source\basicauth.c" />
