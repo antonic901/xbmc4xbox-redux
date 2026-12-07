@@ -21,6 +21,9 @@ public:
   virtual ~CGUIDialogProgramInfo(void);
   bool OnMessage(CGUIMessage& message);
 
+  virtual boost::shared_ptr<CFileItem> GetCurrentListItem(int offset = 0) { return m_programItem; }
+  virtual bool HasListItems() const { return true; }
+
   static void ShowFor(const boost::shared_ptr<CFileItem>& item);
 
 protected:

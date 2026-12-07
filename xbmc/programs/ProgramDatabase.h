@@ -33,9 +33,9 @@ class CTrainer;
 #define PROGRAMDB_TYPE_DATE 7
 #define PROGRAMDB_TYPE_DATETIME 8
 
-#define PROGRAMDB_DETAILS_PROGRAM_PLAYCOUNT         PROGRAMDB_MAX_COLUMNS + 1
-#define PROGRAMDB_DETAILS_PROGRAM_LASTPLAYED        PROGRAMDB_MAX_COLUMNS + 2
-#define PROGRAMDB_DETAILS_PROGRAM_DATEADDED         PROGRAMDB_MAX_COLUMNS + 3
+#define PROGRAMDB_DETAILS_PROGRAM_PLAYCOUNT         (PROGRAMDB_MAX_COLUMNS + 2)
+#define PROGRAMDB_DETAILS_PROGRAM_LASTPLAYED        (PROGRAMDB_MAX_COLUMNS + 3)
+#define PROGRAMDB_DETAILS_PROGRAM_DATEADDED         (PROGRAMDB_MAX_COLUMNS + 4)
 
 typedef enum
 {
@@ -110,6 +110,8 @@ public:
   int GetPathId(const std::string& strPath);
   int GetProgramId(const std::string& strFilenameAndPath);
 
+  bool LoadProgramInfo(CFileItem& item);
+
   bool HasContent(const std::string& strContent);
 
   int AddPath(const std::string& strPath);
@@ -158,5 +160,5 @@ private:
 
   // TODO: clean this up - copy/paste from CVideoDatabase
   std::string GetValueString(const CProgramInfoTag &details, int min, int max, const SDbTableOffsets *offsets) const;
-  void GetDetailsFromDB(const dbiplus::sql_record* const record, int min, int max, const SDbTableOffsets *offsets, CProgramInfoTag &details, int idxOffset = 2);
+  void GetDetailsFromDB(const dbiplus::sql_record* record, CProgramInfoTag& details);
 };

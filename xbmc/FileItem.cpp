@@ -31,6 +31,7 @@
 #include "playlists/PlayList.h"
 #include "playlists/PlayListFactory.h"
 #include "profiles/ProfileManager.h" // for Save Games
+#include "programs/ProgramDatabase.h"
 #include "programs/ProgramInfoTag.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/SettingUtils.h"
@@ -3527,6 +3528,25 @@ bool CFileItem::LoadDetails()
     if (HasProgramInfoTag())
       return true;
 
+    return false;
+  }
+
+  if (IsXBE())
+  {
+    if (HasProgramInfoTag())
+      return true;
+
+    CProgramDatabase db;
+    if (!db.Open())
+    {
+      CLog::Log(LOGERROR, "Error opening program database");
+      return false;
+    }
+
+    if (db.LoadProgramInfo(*this))
+      return true;
+
+    CLog::Log(LOGERROR, "Error filling item details (path=%s)", GetPath().c_str());
     return false;
   }
 

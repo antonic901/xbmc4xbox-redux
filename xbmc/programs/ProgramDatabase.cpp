@@ -131,37 +131,43 @@ std::string CProgramDatabase::GetValueString(const CProgramInfoTag &details, int
   return StringUtils::Join(conditions, ",");
 }
 
-void CProgramDatabase::GetDetailsFromDB(const dbiplus::sql_record* const record, int min, int max, const SDbTableOffsets *offsets, CProgramInfoTag &details, int idxOffset)
+void CProgramDatabase::GetDetailsFromDB(const dbiplus::sql_record* record, CProgramInfoTag& details)
 {
-  for (int i = min + 1; i < max; i++)
+  details.m_iDbId = record->at(0).get_asInt();
+  details.m_playCount = record->at(PROGRAMDB_DETAILS_PROGRAM_PLAYCOUNT).get_asInt();
+  details.m_lastPlayed.SetFromDBDateTime(record->at(PROGRAMDB_DETAILS_PROGRAM_LASTPLAYED).get_asString());
+  details.m_dateAdded.SetFromDBDateTime(record->at(PROGRAMDB_DETAILS_PROGRAM_DATEADDED).get_asString());
+
+  const int idxOffset = 2;
+  for (int i = 0; i < PROGRAMDB_ID_MAX; i++)
   {
-    switch (offsets[i].type)
+    switch (DbProgramOffsets[i].type)
     {
     case PROGRAMDB_TYPE_STRING:
-      *(std::string*)(((char*)&details)+offsets[i].offset) = record->at(i+idxOffset).get_asString();
+      *(std::string*)(((char*)&details)+DbProgramOffsets[i].offset) = record->at(i+idxOffset).get_asString();
       break;
     case PROGRAMDB_TYPE_INT:
     case PROGRAMDB_TYPE_COUNT:
-      *(int*)(((char*)&details)+offsets[i].offset) = record->at(i+idxOffset).get_asInt();
+      *(int*)(((char*)&details)+DbProgramOffsets[i].offset) = record->at(i+idxOffset).get_asInt();
       break;
     case PROGRAMDB_TYPE_BOOL:
-      *(bool*)(((char*)&details)+offsets[i].offset) = record->at(i+idxOffset).get_asBool();
+      *(bool*)(((char*)&details)+DbProgramOffsets[i].offset) = record->at(i+idxOffset).get_asBool();
       break;
     case PROGRAMDB_TYPE_FLOAT:
-      *(float*)(((char*)&details)+offsets[i].offset) = record->at(i+idxOffset).get_asFloat();
+      *(float*)(((char*)&details)+DbProgramOffsets[i].offset) = record->at(i+idxOffset).get_asFloat();
       break;
     case PROGRAMDB_TYPE_STRINGARRAY:
     {
       std::string value = record->at(i+idxOffset).get_asString();
       if (!value.empty())
-        *(std::vector<std::string>*)(((char*)&details)+offsets[i].offset) = StringUtils::Split(value, CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_programItemSeparator);
+        *(std::vector<std::string>*)(((char*)&details)+DbProgramOffsets[i].offset) = StringUtils::Split(value, CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_programItemSeparator);
       break;
     }
     case PROGRAMDB_TYPE_DATE:
-      ((CDateTime*)(((char*)&details)+offsets[i].offset))->SetFromDBDate(record->at(i+idxOffset).get_asString());
+      ((CDateTime*)(((char*)&details)+DbProgramOffsets[i].offset))->SetFromDBDate(record->at(i+idxOffset).get_asString());
       break;
     case PROGRAMDB_TYPE_DATETIME:
-      ((CDateTime*)(((char*)&details)+offsets[i].offset))->SetFromDBDateTime(record->at(i+idxOffset).get_asString());
+      ((CDateTime*)(((char*)&details)+DbProgramOffsets[i].offset))->SetFromDBDateTime(record->at(i+idxOffset).get_asString());
       break;
     case PROGRAMDB_TYPE_UNUSED: // Skip the unused field to avoid populating unused data
       continue;
@@ -443,6 +449,29 @@ int CProgramDatabase::GetProgramId(const std::string& strFilenameAndPath)
     CLog::Log(LOGERROR, "%s unable to getprogramid (%s)", __FUNCTION__, strSQL.c_str());
   }
   return -1;
+}
+
+bool CProgramDatabase::LoadProgramInfo(CFileItem& item)
+{
+  try
+  {
+    if (NULL == m_pDB.get())
+      return false;
+    if (NULL == m_pDS.get())
+      return false;
+
+    const std::string sql = PrepareSQL("SELECT * FROM program WHERE c%02d='%s'", PROGRAMDB_ID_PATH, item.GetDynPath().c_str());
+    if (RunQuery(sql) <= 0)
+      return false;
+
+    GetDetailsForItem(m_pDS, &item);
+    return !item.GetProgramInfoTag()->IsEmpty();
+  }
+  catch (...)
+  {
+    CLog::Log(LOGERROR, "%s (%s) failed", __FUNCTION__, item.GetDynPath().c_str());
+    return false;
+  }
 }
 
 int CProgramDatabase::AddProgram(const std::string& strFilenameAndPath, const int idPath)
@@ -807,11 +836,7 @@ void CProgramDatabase::GetDetailsForItem(boost::movelib::unique_ptr<dbiplus::Dat
     pItem->SetArt("fanart", value);
 
   CProgramInfoTag details;
-  details.m_iDbId = record->at(0).get_asInt();
-  details.m_playCount = record->at(PROGRAMDB_DETAILS_PROGRAM_PLAYCOUNT).get_asInt();
-  details.m_lastPlayed.SetFromDBDateTime(record->at(PROGRAMDB_DETAILS_PROGRAM_LASTPLAYED).get_asString());
-  details.m_dateAdded.SetFromDBDateTime(record->at(PROGRAMDB_DETAILS_PROGRAM_DATEADDED).get_asString());
-  GetDetailsFromDB(record, PROGRAMDB_ID_MIN, PROGRAMDB_ID_MAX, DbProgramOffsets, details);
+  GetDetailsFromDB(record, details);
   pItem->SetFromProgramInfoTag(details);
 }
 
