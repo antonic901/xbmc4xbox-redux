@@ -10,6 +10,8 @@
 
 #include "FileItem.h"
 #include "ServiceBroker.h"
+#include "TextureCache.h"
+#include "URL.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIWindow.h"
 #include "guilib/GUIWindowManager.h"
@@ -18,6 +20,7 @@
 #include "music/MusicDbUrl.h"
 #include "music/MusicThumbLoader.h"
 #include "music/tags/MusicInfoTag.h"
+#include "programs/ProgramDatabase.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
@@ -32,6 +35,25 @@
 #endif
 
 #define NUM_ITEMS 10
+
+namespace
+{
+// Used on Xbox. Resize images to desired width and height.
+std::string GetWidgetIcon(const std::string& art, unsigned int width, unsigned int height)
+{
+  if (!CURL::IsFullPath(art))
+    return art;
+
+  bool needsChecking = false;
+  const std::string cached = CServiceBroker::GetTextureCache()->CheckCachedImage(art, needsChecking);
+  CURL url(CTextureUtils::GetWrappedImageURL(cached.empty() ? art : cached));
+  url.SetFileName("transform");
+  url.RemoveOption("size");
+  url.SetOption("width", std::to_string(width));
+  url.SetOption("height", std::to_string(height));
+  return url.Get();
+}
+}
 
 CRecentlyAddedJob::CRecentlyAddedJob(int flag)
 {
@@ -77,7 +99,7 @@ bool CRecentlyAddedJob::UpdateVideo()
 
       home->SetProperty("LatestMovie." + value + ".Thumb"       , item->GetArt("thumb"));
       home->SetProperty("LatestMovie." + value + ".Fanart"      , item->GetArt("fanart"));
-      home->SetProperty("LatestMovie." + value + ".Poster"      , item->GetArt("poster"));
+      home->SetProperty("LatestMovie." + value + ".Poster"      , GetWidgetIcon(item->GetArt("poster"), 160, 240));
     }
   }
   for (; i < NUM_ITEMS; ++i)
@@ -126,7 +148,7 @@ bool CRecentlyAddedJob::UpdateVideo()
       if (item->GetVideoInfoTag()->m_iIdSeason > 0)
         seasonThumb = videodatabase.GetArtForItem(item->GetVideoInfoTag()->m_iIdSeason, MediaTypeSeason, "thumb");
 
-      home->SetProperty("LatestEpisode." + value + ".Thumb"         , item->GetArt("thumb"));
+      home->SetProperty("LatestEpisode." + value + ".Thumb"         , GetWidgetIcon(item->GetArt("thumb"), 256, 144));
       home->SetProperty("LatestEpisode." + value + ".ShowThumb"     , item->GetArt("tvshow.thumb"));
       home->SetProperty("LatestEpisode." + value + ".SeasonThumb"   , seasonThumb);
       home->SetProperty("LatestEpisode." + value + ".Fanart"        , item->GetArt("fanart"));
@@ -175,7 +197,7 @@ bool CRecentlyAddedJob::UpdateVideo()
       if (!item->HasArt("thumb"))
         loader.LoadItem(item.get());
 
-      home->SetProperty("LatestMusicVideo." + value + ".Thumb"       , item->GetArt("thumb"));
+      home->SetProperty("LatestMusicVideo." + value + ".Thumb"       , GetWidgetIcon(item->GetArt("thumb"), 256, 144));
       home->SetProperty("LatestMusicVideo." + value + ".Fanart"      , item->GetArt("fanart"));
     }
   }
@@ -299,7 +321,7 @@ bool CRecentlyAddedJob::UpdateMusic()
       home->SetProperty("LatestAlbum." + value + ".Artist"  , album.GetAlbumArtistString());
       home->SetProperty("LatestAlbum." + value + ".Rating"  , album.fRating);
       home->SetProperty("LatestAlbum." + value + ".Path"    , strDBpath);
-      home->SetProperty("LatestAlbum." + value + ".Thumb"   , strThumb);
+      home->SetProperty("LatestAlbum." + value + ".Thumb"   , GetWidgetIcon(strThumb, 192, 192));
       home->SetProperty("LatestAlbum." + value + ".Fanart"  , strFanart);
     }
     i = j;
@@ -379,6 +401,32 @@ bool CRecentlyAddedJob::UpdateTotal()
   return true;
 }
 
+bool CRecentlyAddedJob::UpdateProgram()
+{
+  CGUIWindow* home = CServiceBroker::GetGUI()->GetWindowManager().GetWindow(WINDOW_HOME);
+  if (home == NULL)
+    return false;
+
+  CProgramDatabase database;
+  if (!database.Open())
+    return false;
+
+  CLog::Log(LOGDEBUG, "CRecentlyAddedJob::UpdateProgram() - Running RecentlyAdded home screen update");
+
+  CFileItemList items;
+  database.GetRecentlyPlayedGames(items, NUM_ITEMS);
+  for (int i = 0; i < NUM_ITEMS; ++i)
+  {
+    const std::string prefix = "RecentlyPlayedGame." + std::to_string(i + 1) + ".";
+    const CFileItemPtr item = i < items.Size() ? items.Get(i) : CFileItemPtr();
+    home->SetProperty(prefix + "Title", item ? item->GetLabel() : "");
+    home->SetProperty(prefix + "Path", item ? item->GetPath() : "");
+    home->SetProperty(prefix + "Poster", item ? GetWidgetIcon(item->GetArt("poster"), 160, 240) : "");
+    home->SetProperty(prefix + "Fanart", item ? item->GetArt("fanart") : "");
+  }
+
+  return true;
+}
 
 bool CRecentlyAddedJob::DoWork()
 {
@@ -391,6 +439,9 @@ bool CRecentlyAddedJob::DoWork()
 
   if (m_flag & Totals)
     ret &= UpdateTotal();
+
+  if (m_flag & Program)
+    ret &= UpdateProgram();
 
   return ret;
 }

@@ -6949,6 +6949,11 @@ const infomap listitem_labels[]= {{ "thumb",            LISTITEM_THUMB },
                                   { "albumartist",      LISTITEM_ALBUM_ARTIST },
                                   { "year",             LISTITEM_YEAR },
                                   { "genre",            LISTITEM_GENRE },
+                                  { "developer",        LISTITEM_DEVELOPER },
+                                  { "publisher",        LISTITEM_PUBLISHER },
+                                  { "generalfeature",   LISTITEM_GENERALFEATURE },
+                                  { "onlinefeature",    LISTITEM_ONLINEFEATURE },
+                                  { "platform",         LISTITEM_PLATFORM },
                                   { "contributors",     LISTITEM_CONTRIBUTORS },
                                   { "contributorandrole", LISTITEM_CONTRIBUTOR_AND_ROLE },
                                   { "director",         LISTITEM_DIRECTOR },
@@ -8294,6 +8299,12 @@ const infomap slideshow[] =      {{ "ispaused",               SLIDESHOW_ISPAUSED
 ///     @return **True** if the music library is being scanned.
 ///     <p>
 ///   }
+///   \table_row3{   <b>`Library.HasContent(games)`</b>,
+///                  \anchor Library_HasContent_Games
+///                  _boolean_,
+///     @return **True** if the programs library contains a game.
+///     <p>
+///   }
 ///   \table_row3{   <b>`Library.HasContent(music)`</b>,
 ///                  \anchor Library_HasContent_Music
 ///                  _boolean_,
@@ -8937,6 +8948,8 @@ int CGUIInfoManager::TranslateSingleString(const std::string &strCondition, bool
           return LIBRARY_HAS_BOXSETS;
         else if (cat == "role" && prop.num_params() > 1)
           return AddMultiInfo(CGUIInfo(LIBRARY_HAS_ROLE, prop.param(1), 0));
+        else if (cat == "games")
+          return LIBRARY_HAS_GAMES;
       }
       else if (prop.name == "hasnode" && prop.num_params())
       {

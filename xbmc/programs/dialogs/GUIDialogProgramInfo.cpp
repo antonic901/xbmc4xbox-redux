@@ -119,7 +119,7 @@ void CGUIDialogProgramInfo::SetProgram(const boost::shared_ptr<CFileItem>& item)
 void CGUIDialogProgramInfo::Update()
 {
   // setup plot text area
-  std::string strTmp = m_programItem->GetProperty("overview").asString();
+  std::string strTmp = m_programItem->GetProgramInfoTag()->m_strPlot;
   StringUtils::Trim(strTmp);
   SetLabel(CONTROL_TEXTAREA, strTmp);
 

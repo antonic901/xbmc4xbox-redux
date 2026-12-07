@@ -12,6 +12,7 @@
 #include "ServiceBroker.h"
 #include "URL.h"
 #include "music/tags/MusicInfoTag.h"
+#include "programs/ProgramInfoTag.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/SettingsComponent.h"
 #include "utils/StringUtils.h"
@@ -223,6 +224,13 @@ bool CExecString::Parse(const CFileItem& item, const std::string& contextWindow)
   }
   else if (item.IsAndroidApp() && item.GetPath().size() > 26) // androidapp://sources/apps/<foo>
     Build("StartAndroidActivity", std::vector<std::string>(1, StringUtils::Paramify(item.GetPath().substr(26))));
+  else if (item.IsXBE() || item.IsProgramDb())
+  {
+    std::string strXbe = item.GetPath();
+    if (item.HasProgramInfoTag())
+      strXbe = item.GetProgramInfoTag()->m_strFileNameAndPath;
+    Build("RunXBE", std::vector<std::string>(1, StringUtils::Paramify(strXbe)));
+  }
   else // assume a media file
   {
     if (item.IsVideoDb() && item.HasVideoInfoTag())

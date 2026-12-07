@@ -145,6 +145,12 @@
 					<selected>!Skin.HasSetting(home_no_categories_widget)</selected>
 					<onclick>Skin.ToggleSetting(home_no_categories_widget)</onclick>
 				</control>
+				<control type="radiobutton" id="618">
+					<label>$LOCALIZE[15016]</label>
+					<include>DefaultSettingButton</include>
+					<selected>!Skin.HasSetting(HomeMenuNoGameButton)</selected>
+					<onclick>Skin.ToggleSetting(HomeMenuNoGameButton)</onclick>
+				</control>
 				<control type="radiobutton" id="611">
 					<label>$LOCALIZE[342]</label>
 					<include>DefaultSettingButton</include>
