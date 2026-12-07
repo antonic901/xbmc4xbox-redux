@@ -571,11 +571,7 @@ bool CGUIWindow::OnMessage(CGUIMessage& message)
       CLog::Log(LOGDEBUG, "------ Window Deinit (%s) ------", GetProperty("xmlfile").asString().c_str());
       OnDeinitWindow(message.GetParam1());
       // now free the window
-#ifdef _XBOX
-      if (m_dynamicResourceAlloc) FreeResources(!CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_guiKeepInMemory);
-#else
       if (m_dynamicResourceAlloc) FreeResources();
-#endif
       return true;
     }
     break;

@@ -1526,10 +1526,6 @@ void CGUIWindowManager::LoadNotOnDemandWindows()
     {
       pWindow->FreeResources(true);
       pWindow->Initialize();
-#ifdef _XBOX
-      if (!CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_guiKeepInMemory)
-        pWindow->FreeResources(true);
-#endif
     }
   }
 }
