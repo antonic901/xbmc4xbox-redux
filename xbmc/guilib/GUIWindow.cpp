@@ -66,6 +66,14 @@ CGUIWindow::~CGUIWindow()
 {
 }
 
+void CGUIWindow::SetLoadType(LOAD_TYPE loadType)
+{
+  m_loadType = loadType;
+  // Xbox specific. Override load type for 64MB consoles.
+  if (m_loadType == KEEP_IN_MEMORY && !CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_guiKeepInMemory)
+    m_loadType = LOAD_EVERY_TIME;
+}
+
 bool CGUIWindow::Load(const std::string& strFileName, bool bContainsPath)
 {
   if (m_windowLoaded || !g_SkinInfo)

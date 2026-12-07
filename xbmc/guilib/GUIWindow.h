@@ -134,7 +134,7 @@ public:
   virtual bool IsActive() const;
   void SetCoordsRes(const RESOLUTION_INFO& res) { m_coordsRes = res; }
   const RESOLUTION_INFO& GetCoordsRes() const { return m_coordsRes; }
-  void SetLoadType(LOAD_TYPE loadType) { m_loadType = loadType; }
+  void SetLoadType(LOAD_TYPE loadType);
   LOAD_TYPE GetLoadType() { return m_loadType; }
   int GetRenderOrder() { return m_renderOrder; }
   virtual void SetInitialVisibility();
