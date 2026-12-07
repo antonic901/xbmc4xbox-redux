@@ -321,14 +321,17 @@ bool CGUIWindowFileManager::OnMessage(CGUIMessage& message)
             CGUIMessage msg(GUI_MSG_ITEM_SELECT, GetID(), iControl, iItem + 1);
             CServiceBroker::GetGUI()->GetWindowManager().SendMessage(msg);
           }
+          return true;
         }
         else if (iAction == ACTION_SELECT_ITEM || iAction == ACTION_MOUSE_DOUBLE_CLICK)
         {
           OnClick(list, iItem);
+          return true;
         }
         else if (iAction == ACTION_CONTEXT_MENU || iAction == ACTION_MOUSE_RIGHT_CLICK)
         {
           OnPopupMenu(list, iItem);
+          return true;
         }
       }
     }
