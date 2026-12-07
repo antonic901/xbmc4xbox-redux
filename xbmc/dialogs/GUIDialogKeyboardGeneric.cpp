@@ -73,7 +73,7 @@ CGUIDialogKeyboardGeneric::CGUIDialogKeyboardGeneric()
   m_hiddenInput = false;
   m_keyType = LOWER;
   m_currentLayout = 0;
-  m_loadType = KEEP_IN_MEMORY;
+  SetLoadType(KEEP_IN_MEMORY);
   m_isKeyboardNavigationMode = false;
   m_previouslyFocusedButton = 0;
   m_pos = 0;

@@ -46,7 +46,7 @@ CGUIDialogProgramInfo::CGUIDialogProgramInfo(void)
     m_programItem(new CFileItem),
     m_screenshotList(new CFileItemList)
 {
-  m_loadType = KEEP_IN_MEMORY;
+  SetLoadType(KEEP_IN_MEMORY);
 }
 
 CGUIDialogProgramInfo::~CGUIDialogProgramInfo(void)

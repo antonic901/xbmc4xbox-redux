@@ -318,7 +318,7 @@ CGUIDialogMusicInfo::CGUIDialogMusicInfo(void)
     m_item(new CFileItem),
     m_artTypeList(new CFileItemList)
 {
-  m_loadType = KEEP_IN_MEMORY;
+  SetLoadType(KEEP_IN_MEMORY);
   m_startUserrating = -1;
   m_hasUpdatedUserrating = false;
   m_hasRefreshed = false;

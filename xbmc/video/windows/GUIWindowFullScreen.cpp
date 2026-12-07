@@ -123,7 +123,7 @@ CGUIWindowFullScreen::CGUIWindowFullScreen(void)
   m_bShowCurrentTime = false;
   m_subsLayout = NULL;
   m_sliderAction = 0;
-  m_loadType = KEEP_IN_MEMORY;
+  SetLoadType(KEEP_IN_MEMORY);
   // audio
   //  - language
   //  - volume

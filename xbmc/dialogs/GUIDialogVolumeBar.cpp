@@ -20,7 +20,7 @@
 CGUIDialogVolumeBar::CGUIDialogVolumeBar(void)
   : CGUIDialog(WINDOW_DIALOG_VOLUME_BAR, "DialogVolumeBar.xml", MODELESS)
 {
-  m_loadType = LOAD_ON_GUI_INIT;
+  SetLoadType(LOAD_ON_GUI_INIT);
 }
 
 CGUIDialogVolumeBar::~CGUIDialogVolumeBar(void) {}

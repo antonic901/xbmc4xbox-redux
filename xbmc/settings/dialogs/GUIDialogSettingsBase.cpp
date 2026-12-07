@@ -73,7 +73,7 @@ CGUIDialogSettingsBase::CGUIDialogSettingsBase(int windowId, const std::string& 
     m_focusedControl(0),
     m_fadedControl(0)
 {
-  m_loadType = KEEP_IN_MEMORY;
+  SetLoadType(KEEP_IN_MEMORY);
   m_resetSetting.reset();
   m_dummyCategory.reset();
 }

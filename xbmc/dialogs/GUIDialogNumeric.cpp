@@ -42,7 +42,7 @@ CGUIDialogNumeric::CGUIDialogNumeric(void)
   : CGUIDialog(WINDOW_DIALOG_NUMERIC, "DialogNumeric.xml"), m_block(0), m_lastblock(0)
 {
   memset(&m_datetime, 0, sizeof(KODI::TIME::SystemTime));
-  m_loadType = KEEP_IN_MEMORY;
+  SetLoadType(KEEP_IN_MEMORY);
   m_bConfirmed = false;
   m_bCanceled = false;
   m_mode = INPUT_PASSWORD;

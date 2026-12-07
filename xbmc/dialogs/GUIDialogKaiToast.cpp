@@ -24,7 +24,7 @@ CCriticalSection CGUIDialogKaiToast::m_critical;
 CGUIDialogKaiToast::CGUIDialogKaiToast(void)
   : CGUIDialog(WINDOW_DIALOG_KAI_TOAST, "DialogNotification.xml", MODELESS)
 {
-  m_loadType = LOAD_ON_GUI_INIT;
+  SetLoadType(LOAD_ON_GUI_INIT);
   m_timer = 0;
   m_toastDisplayTime = 0;
   m_toastMessageTime = 0;

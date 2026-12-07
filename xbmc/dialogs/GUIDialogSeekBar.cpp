@@ -23,7 +23,7 @@
 CGUIDialogSeekBar::CGUIDialogSeekBar(void)
   : CGUIDialog(WINDOW_DIALOG_SEEK_BAR, "DialogSeekBar.xml", MODELESS)
 {
-  m_loadType = LOAD_ON_GUI_INIT;    // the application class handles our resources
+  SetLoadType(LOAD_ON_GUI_INIT);    // the application class handles our resources
   m_lastProgress = 0;
 }
 

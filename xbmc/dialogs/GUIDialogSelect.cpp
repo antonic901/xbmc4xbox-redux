@@ -37,7 +37,7 @@ CGUIDialogSelect::CGUIDialogSelect()
     m_focusToButton(false)
 {
   m_bConfirmed = false;
-  m_loadType = KEEP_IN_MEMORY;
+  SetLoadType(KEEP_IN_MEMORY);
 }
 
 CGUIDialogSelect::CGUIDialogSelect(int windowId)
@@ -52,7 +52,7 @@ CGUIDialogSelect::CGUIDialogSelect(int windowId)
     m_focusToButton(false)
 {
   m_bConfirmed = false;
-  m_loadType = KEEP_IN_MEMORY;
+  SetLoadType(KEEP_IN_MEMORY);
 }
 
 CGUIDialogSelect::~CGUIDialogSelect(void) {}

@@ -21,7 +21,7 @@
 CGUIDialogVisualisationPresetList::CGUIDialogVisualisationPresetList()
     : CGUIDialogSelect(WINDOW_DIALOG_VIS_PRESET_LIST)
 {
-  m_loadType = KEEP_IN_MEMORY;
+  SetLoadType(KEEP_IN_MEMORY);
   m_viz = NULL;
 }
 

@@ -34,7 +34,7 @@ CGUIDialogColorPicker::CGUIDialogColorPicker()
     m_focusToButton(false)
 {
   m_bConfirmed = false;
-  m_loadType = KEEP_IN_MEMORY;
+  SetLoadType(KEEP_IN_MEMORY);
 }
 
 CGUIDialogColorPicker::~CGUIDialogColorPicker()

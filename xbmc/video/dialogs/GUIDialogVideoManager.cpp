@@ -53,7 +53,7 @@ CGUIDialogVideoManager::CGUIDialogVideoManager(int windowId)
     m_selectedVideoAsset(boost::make_shared<CFileItem>()),
     m_hasUpdatedItems(false)
 {
-  m_loadType = KEEP_IN_MEMORY;
+  SetLoadType(KEEP_IN_MEMORY);
 }
 
 bool CGUIDialogVideoManager::OnMessage(CGUIMessage& message)

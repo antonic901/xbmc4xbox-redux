@@ -125,7 +125,7 @@ CGUIWindowFileManager::CGUIWindowFileManager(void)
   m_Directory[1]->m_bIsFolder = true;
   bCheckShareConnectivity = true;
   m_updating.set(false);
-  m_loadType = KEEP_IN_MEMORY;
+  SetLoadType(KEEP_IN_MEMORY);
 }
 
 CGUIWindowFileManager::~CGUIWindowFileManager(void)

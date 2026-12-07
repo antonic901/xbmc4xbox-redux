@@ -27,7 +27,7 @@
 CGUIWindowInsignia::CGUIWindowInsignia(void)
     : CGUIWindow(WINDOW_INSIGNIA, "Insignia.xml")
 {
-  m_loadType = KEEP_IN_MEMORY;
+  SetLoadType(KEEP_IN_MEMORY);
 }
 
 CGUIWindowInsignia::~CGUIWindowInsignia(void)

@@ -117,7 +117,7 @@ CGUIDialogSongInfo::CGUIDialogSongInfo(void)
   m_startUserrating = -1;
   m_artTypeList.Clear();
   m_albumId = -1;
-  m_loadType = KEEP_IN_MEMORY;
+  SetLoadType(KEEP_IN_MEMORY);
 }
 
 CGUIDialogSongInfo::~CGUIDialogSongInfo(void) {}

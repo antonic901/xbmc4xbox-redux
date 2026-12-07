@@ -31,7 +31,7 @@ CGUIWindowHome::CGUIWindowHome(void) : CGUIWindow(WINDOW_HOME, "Home.xml")
   m_recentlyAddedRunning = false;
   m_cumulativeUpdateFlag = 0;
   m_updateRA = (Audio | Video | Program | Totals);
-  m_loadType = KEEP_IN_MEMORY;
+  SetLoadType(KEEP_IN_MEMORY);
 
   CServiceBroker::GetAnnouncementManager()->AddAnnouncer(this);
 }

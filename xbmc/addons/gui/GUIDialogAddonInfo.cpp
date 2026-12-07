@@ -68,7 +68,7 @@ CGUIDialogAddonInfo::CGUIDialogAddonInfo(void)
     m_silentUninstall(false),
     m_showDepDialogOnInstall(false)
 {
-  m_loadType = KEEP_IN_MEMORY;
+  SetLoadType(KEEP_IN_MEMORY);
 }
 
 CGUIDialogAddonInfo::~CGUIDialogAddonInfo(void) {}
