@@ -32,7 +32,7 @@
 
 namespace TagLib {
 
-#ifdef _WIN32
+#if defined(_WIN32) && !defined(_XBOX)
   class TAGLIB_EXPORT FileName
   {
   public:

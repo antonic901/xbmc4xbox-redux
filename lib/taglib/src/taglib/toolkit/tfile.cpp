@@ -30,7 +30,11 @@
 #include "tpropertymap.h"
 
 #ifdef _WIN32
+#ifdef _XBOX
+# include <xtl.h>
+#else
 # include <windows.h>
+#endif
 # include <io.h>
 #else
 # include <stdio.h>

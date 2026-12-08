@@ -28,7 +28,7 @@
 #include <iostream>
 #include <bitset>
 
-#ifdef _WIN32
+#if defined(_WIN32) && !defined(_XBOX)
 # include <windows.h>
 #endif
 
@@ -41,7 +41,7 @@ namespace
   public:
     virtual void printMessage(const String &msg)
     {
-#ifdef _WIN32
+#if defined(_WIN32) && !defined(_XBOX)
 
       const wstring wstr = msg.toWString();
       const int len = WideCharToMultiByte(CP_ACP, 0, wstr.c_str(), -1, NULL, 0, NULL, NULL);

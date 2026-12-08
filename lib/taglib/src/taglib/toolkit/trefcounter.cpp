@@ -37,10 +37,14 @@
 # if !defined(NOMINMAX)
 #   define NOMINMAX
 # endif
+#ifdef _XBOX
+# include <xtl.h>
+#else
 # include <windows.h>
+#endif
 # define ATOMIC_INT long
-# define ATOMIC_INC(x) InterlockedIncrement(&x)
-# define ATOMIC_DEC(x) InterlockedDecrement(&x)
+# define ATOMIC_INC(x) InterlockedIncrement(const_cast<long *>(&x))
+# define ATOMIC_DEC(x) InterlockedDecrement(const_cast<long *>(&x))
 #elif defined(HAVE_MAC_ATOMIC)
 # include <libkern/OSAtomic.h>
 # define ATOMIC_INT int32_t

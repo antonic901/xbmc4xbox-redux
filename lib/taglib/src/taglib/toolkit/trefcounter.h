@@ -37,7 +37,11 @@
 #  ifndef NOMINMAX
 #    define NOMINMAX
 #  endif
+#ifdef _XBOX
+#  include <xtl.h>
+#else
 #  include <windows.h>
+#endif
 #  define TAGLIB_ATOMIC_WIN
 #elif defined (__GNUC__) && (__GNUC__ * 100 + __GNUC_MINOR__ >= 401)    \
       && (defined(__i386__) || defined(__i486__) || defined(__i586__) || \
@@ -87,8 +91,8 @@ namespace TagLib
   private:
     volatile int32_t refCount;
 #elif defined(TAGLIB_ATOMIC_WIN)
-    void ref() { InterlockedIncrement(&refCount); }
-    bool deref() { return ! InterlockedDecrement(&refCount); }
+    void ref() { InterlockedIncrement(const_cast<long *>(&refCount)); }
+    bool deref() { return ! InterlockedDecrement(const_cast<long *>(&refCount)); }
     long count() { return refCount; }
   private:
     volatile long refCount;

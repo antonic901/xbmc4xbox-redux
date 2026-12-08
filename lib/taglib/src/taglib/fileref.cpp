@@ -67,7 +67,7 @@ namespace
   File *detectByResolvers(FileName fileName, bool readAudioProperties,
                           AudioProperties::ReadStyle audioPropertiesStyle)
   {
-#ifdef _WIN32
+#if defined(_WIN32) && !defined(_XBOX)
     if(::strlen(fileName) == 0 && ::wcslen(fileName) == 0)
       return 0;
 #else
@@ -105,7 +105,7 @@ namespace
   File* detectByExtension(IOStream *stream, bool readAudioProperties,
                           AudioProperties::ReadStyle audioPropertiesStyle)
   {
-#ifdef _WIN32
+#if defined(_WIN32) && !defined(_XBOX)
     const String s = stream->name().toString();
 #else
     const String s(stream->name());
@@ -232,7 +232,7 @@ namespace
     if(file)
       return file;
 
-#ifdef _WIN32
+#if defined(_WIN32) && !defined(_XBOX)
     const String s = fileName.toString();
 #else
     const String s(fileName);

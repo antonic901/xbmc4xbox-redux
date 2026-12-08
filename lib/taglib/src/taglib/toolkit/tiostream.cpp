@@ -23,7 +23,7 @@
  *   http://www.mozilla.org/MPL/                                           *
  ***************************************************************************/
 
-#ifdef _WIN32
+#if defined(_WIN32) && !defined(_XBOX)
 # include <windows.h>
 # include <tstring.h>
 #endif
@@ -32,7 +32,7 @@
 
 using namespace TagLib;
 
-#ifdef _WIN32
+#if defined(_WIN32) && !defined(_XBOX)
 
 namespace
 {

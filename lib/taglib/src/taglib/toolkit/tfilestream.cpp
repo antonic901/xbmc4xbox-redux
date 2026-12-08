@@ -27,7 +27,9 @@
 #include "tstring.h"
 #include "tdebug.h"
 
-#ifdef _WIN32
+#ifdef _XBOX
+# include <xtl.h>
+#elif defined(_WIN32)
 # include <windows.h>
 #else
 # include <stdio.h>
@@ -53,6 +55,8 @@ namespace
 
 #if defined (PLATFORM_WINRT)
     return CreateFile2(path.wstr().c_str(), access, FILE_SHARE_READ, OPEN_EXISTING, NULL);
+#elif defined(_XBOX)
+    return CreateFileA(path, access, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
 #else
     return CreateFileW(path.wstr().c_str(), access, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
 #endif
@@ -159,7 +163,9 @@ FileStream::FileStream(FileName fileName, bool openReadOnly)
     d->file = openFile(fileName, true);
 
   if(d->file == InvalidFileHandle)
-# ifdef _WIN32
+# ifdef _XBOX
+    debug("Could not open file " + String(fileName));
+# elif defined(_WIN32)
     debug("Could not open file " + fileName.toString());
 # else
     debug("Could not open file " + String(static_cast<const char *>(d->name)));
