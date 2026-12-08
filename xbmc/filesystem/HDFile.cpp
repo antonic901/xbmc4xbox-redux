@@ -60,7 +60,7 @@ bool CHDFile::Open(const CURL& url)
 {
   std::string strFile = GetLocal(url);
 
-  m_hFile = CreateFile(strFile.c_str(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+  m_hFile = CreateFile(strFile.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
   if (m_hFile == INVALID_HANDLE_VALUE)
     return false;
 
