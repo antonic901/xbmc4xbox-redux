@@ -235,7 +235,7 @@ bool CNetwork::Initialize(int iAssignment, const char* szLocalAddress, const cha
     strcpy(m_networkinfo.DNS1, "46.101.64.175");
     strcpy(m_networkinfo.DNS2, "8.8.8.8");    
     TranslateConfig(m_networkinfo, params);
-    CLog::Log(LOGNOTICE, "Network: Using Insignia DNS + DHCP IP settings");
+    CLog::Log(LOGINFO, "Network: Using Insignia DNS + DHCP IP settings");
   }
   else
   {
