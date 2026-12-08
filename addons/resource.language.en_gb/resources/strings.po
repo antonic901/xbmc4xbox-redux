@@ -14750,6 +14750,10 @@ msgctxt "#38905"
 msgid "If enabled Xodi will automatically peform major upgrade from current major version to next major version (ex. 4.0.0 -> 5.0.0). Sometimes this can lead to data corruption inside userdata which will need manual intervention via FTP emergency mode. Disabled by default."
 msgstr ""
 
+msgctxt "#38906"
+msgid "Insignia"
+msgstr ""
+
 #empty strings from id 38791 to 38999
 
 msgctxt "#38973"
