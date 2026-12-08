@@ -31,7 +31,8 @@ enum NetworkConfigurations
 {
   NETWORK_DASH = 0,
   NETWORK_DHCP,
-  NETWORK_STATIC
+  NETWORK_STATIC,
+  NETWORK_INSIGNIA,
 };
 
 struct network_info
