@@ -404,6 +404,14 @@ void StringUtils::ToLower(wstring &str)
   transform(str.begin(), str.end(), str.begin(), tolowerUnicode);
 }
 
+void StringUtils::ToCapitalize(std::string &str)
+{
+  std::wstring wstr;
+  g_charsetConverter.utf8ToW(str, wstr);
+  ToCapitalize(wstr);
+  g_charsetConverter.wToUTF8(wstr, str);
+}
+
 void StringUtils::ToCapitalize(std::wstring &str)
 {
   const std::locale& loc = g_langInfo.GetSystemLocale();
