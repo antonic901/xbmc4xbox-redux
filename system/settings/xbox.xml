@@ -433,7 +433,7 @@
         </setting>
       </group>
     </category>
-        <category id="discord" label="38910" help="38911">
+    <category id="discord" label="38910" help="38911">
       <group id="1">
         <setting id="services.discordpresence" type="boolean" label="38912" help="38913">
           <level>1</level>
