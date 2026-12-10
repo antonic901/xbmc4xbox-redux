@@ -1,0 +1,5 @@
+-nologo
+-dll
+-incremental:no
+-opt:noref
+-release

@@ -1,0 +1,79 @@
+## Process this file with automake to produce Makefile.in
+#
+# Copyright (C) 1996, 1997 Markus F.X.J. Oberhumer
+#
+
+AUTOMAKE_OPTIONS = 1.2 gnu no-dependencies
+
+SUBDIRS = include src examples tests minilzo
+
+
+INCLUDES = -I$(top_srcdir)/include
+CFLAGS = @CFLAGS@ @CFLAGS_O@ @CFLAGS_W@
+
+
+noinst_PROGRAMS = lzo_test
+
+lzo_test_LDADD = $(top_builddir)/src/liblzo.a @lzo_test_LIBS@
+
+
+EXTRA_DIST = BUGS LZO.lsm Makefile.mfx
+
+
+# /***********************************************************************
+# // special targets
+# ************************************************************************/
+
+Makefile_am_default:
+
+dist-hook:
+	cp -rpi $(srcdir)/b $(srcdir)/acconfig $(srcdir)/doc $(srcdir)/util $(distdir)/
+@MAINT@	test -d "$(srcdir)/maint" && cp -rpi $(srcdir)/maint $(distdir)/
+
+check-local: all-am
+	./lzo_test -mlzo -n2 -q $(top_srcdir)/COPYING
+
+basic-test: all
+	./lzo_test -mlzo -n2 -q $(top_srcdir)/COPYING
+	./tests/align
+	./tests/chksum
+	./examples/simple
+	./minilzo/testmini
+
+test: all
+	./lzo_test -mavail -n10 -q $(top_srcdir)/COPYING
+	$(SHELL) -e util/check.sh .
+	./tests/align
+	./tests/chksum
+	./examples/simple
+	./minilzo/testmini
+	@echo
+	@echo "All tests passed. Now you are ready to install LZO."
+	@echo
+
+bench benchmark: lzo_test
+	@echo
+	@echo "Please read util/bench.sh how to run the benchmark."
+	@echo
+
+linux-shared:
+	$(SHELL) -e $(srcdir)/b/linux/shared.sh
+###	/usr/bin/zsh -e -y $(srcdir)/b/linux/shared.sh
+
+
+lzo-dist: all-am
+	$(SHELL) ./configure && $(MAKE) dist
+
+lzo-distcheck: all-am
+	$(SHELL) ./configure && $(MAKE) distcheck
+
+
+# /***********************************************************************
+# // extra dependencies
+# ************************************************************************/
+
+lzo_test.o: $(top_srcdir)/include/lzoconf.h
+
+$(top_builddir)/src/liblzo.a:
+	cd $(top_builddir)/src && $(MAKE) all
+

@@ -1,0 +1,401 @@
+# Makefile.in generated automatically by automake 1.2 from Makefile.am
+
+# Copyright (C) 1994, 1995, 1996, 1997 Free Software Foundation, Inc.
+# This Makefile.in is free software; the Free Software Foundation
+# gives unlimited permission to copy, distribute and modify it.
+
+#
+# Copyright (C) 1996, 1997 Markus F.X.J. Oberhumer
+#
+
+
+SHELL = /bin/sh
+
+srcdir = @srcdir@
+top_srcdir = @top_srcdir@
+prefix = @prefix@
+exec_prefix = @exec_prefix@
+
+bindir = @bindir@
+sbindir = @sbindir@
+libexecdir = @libexecdir@
+datadir = @datadir@
+sysconfdir = @sysconfdir@
+sharedstatedir = @sharedstatedir@
+localstatedir = @localstatedir@
+libdir = @libdir@
+infodir = @infodir@
+mandir = @mandir@
+includedir = @includedir@
+oldincludedir = /usr/include
+
+pkgdatadir = $(datadir)/@PACKAGE@
+pkglibdir = $(libdir)/@PACKAGE@
+pkgincludedir = $(includedir)/@PACKAGE@
+
+top_builddir = ..
+
+ACLOCAL = @ACLOCAL@
+AUTOCONF = @AUTOCONF@
+AUTOMAKE = @AUTOMAKE@
+AUTOHEADER = @AUTOHEADER@
+
+INSTALL = @INSTALL@
+INSTALL_PROGRAM = @INSTALL_PROGRAM@
+INSTALL_DATA = @INSTALL_DATA@
+INSTALL_SCRIPT = @INSTALL_SCRIPT@
+transform = @program_transform_name@
+
+NORMAL_INSTALL = true
+PRE_INSTALL = true
+POST_INSTALL = true
+NORMAL_UNINSTALL = true
+PRE_UNINSTALL = true
+POST_UNINSTALL = true
+host_alias = @host_alias@
+host_triplet = @host@
+CC = @CC@
+CFLAGS_O = @CFLAGS_O@
+CFLAGS_W = @CFLAGS_W@
+CPP = @CPP@
+LD = @LD@
+LIBTOOL = @LIBTOOL@
+LN_S = @LN_S@
+LZO_ASM_OBJECTS = @LZO_ASM_OBJECTS@
+MAINT = @MAINT@
+MAKEINFO = @MAKEINFO@
+MFX_C_CONST_BROKEN = @MFX_C_CONST_BROKEN@
+MFX_PROC_CC_BUG_SIGNED_TO_UNSIGNED_CASTING = @MFX_PROC_CC_BUG_SIGNED_TO_UNSIGNED_CASTING@
+MFX_PROG_GCC_BUG_SCHEDULE_INSNS = @MFX_PROG_GCC_BUG_SCHEDULE_INSNS@
+MFX_PROG_GCC_BUG_STRENGTH_REDUCE = @MFX_PROG_GCC_BUG_STRENGTH_REDUCE@
+M_ARCH = @M_ARCH@
+M_CC = @M_CC@
+M_CPU = @M_CPU@
+M_VPATH = @M_VPATH@
+PACKAGE = @PACKAGE@
+RANLIB = @RANLIB@
+RM = @RM@
+VERSION = @VERSION@
+lzo_test_LIBS = @lzo_test_LIBS@
+
+AUTOMAKE_OPTIONS = no-dependencies
+
+# /***********************************************************************
+# // compiler-architecture-CPU specific CFLAGS
+# ************************************************************************/
+
+VPATH = @srcdir@:@srcdir@@M_VPATH@
+
+INCLUDES = -I$(top_srcdir)/include
+
+A_CFLAGS = @CFLAGS@
+A_CFLAGS_O = @CFLAGS_O@
+A_CFLAGS_W = @CFLAGS_W@
+
+### LZO_CFLAGS = -DLZO_DEBUG
+
+LZO_CFLAGS_GCC   =
+LZO_CFLAGS_GCC_O =
+LZO_CFLAGS_GCC_W = \
+    -Wconversion -Wpointer-arith -Wstrict-prototypes -Wmissing-prototypes \
+    -Wno-uninitialized
+
+LZO_CFLAGS_GCC_i386   =
+LZO_CFLAGS_GCC_i386_O = -fomit-frame-pointer -fforce-addr
+LZO_CFLAGS_GCC_i386_W =
+
+LZO_CFLAGS_GCC_i386_i386_O = -m386
+LZO_CFLAGS_GCC_i386_i486_O = -m486
+LZO_CFLAGS_GCC_i386_i586_O =
+LZO_CFLAGS_GCC_i386_i686_O =
+
+L_CFLAGS = $(LZO_CFLAGS) $(LZO_CFLAGS_@M_CC@) $(LZO_CFLAGS_@M_CC@_@M_ARCH@) $(LZO_CFLAGS_@M_CC@_@M_ARCH@_@M_CPU@)
+L_CFLAGS_O = $(LZO_CFLAGS_@M_CC@_O) $(LZO_CFLAGS_@M_CC@_@M_ARCH@_O) $(LZO_CFLAGS_@M_CC@_@M_ARCH@_@M_CPU@_O)
+L_CFLAGS_W = $(LZO_CFLAGS_@M_CC@_W) $(LZO_CFLAGS_@M_CC@_@M_ARCH@_W) $(LZO_CFLAGS_@M_CC@_@M_ARCH@_@M_CPU@_W)
+
+CFLAGS = $(A_CFLAGS) $(L_CFLAGS) $(A_CFLAGS_O) $(L_CFLAGS_O) $(A_CFLAGS_W) $(L_CFLAGS_W)
+
+# /***********************************************************************
+# // assembler support
+# ************************************************************************/
+
+SUFFIXES = .s .S .sh
+
+ASFLAGS = @ASFLAGS@ $(DEFS) $(INCLUDES)
+
+COMPILE_S = $(CC) -c $(ASFLAGS) -x assembler-with-cpp
+
+# /***********************************************************************
+# // library files
+# ************************************************************************/
+
+lib_LIBRARIES = liblzo.a
+
+liblzo_a_SOURCES = \
+    lzo1.c lzo1_99.c \
+    lzo1a.c lzo1a_99.c \
+    lzo1b_1.c lzo1b_2.c lzo1b_3.c lzo1b_4.c lzo1b_5.c lzo1b_6.c \
+    lzo1b_7.c lzo1b_8.c lzo1b_9.c lzo1b_99.c lzo1b_9x.c \
+    lzo1b_cc.c lzo1b_d1.c lzo1b_d2.c lzo1b_rr.c lzo1b_xx.c \
+    lzo1c_1.c lzo1c_2.c lzo1c_3.c lzo1c_4.c lzo1c_5.c lzo1c_6.c \
+    lzo1c_7.c lzo1c_8.c lzo1c_9.c lzo1c_99.c lzo1c_9x.c \
+    lzo1c_cc.c lzo1c_d1.c lzo1c_d2.c lzo1c_rr.c lzo1c_xx.c \
+    lzo1f_1.c lzo1f_9x.c lzo1f_d1.c lzo1f_d2.c \
+    lzo1x_1.c lzo1x_9x.c lzo1x_d1.c lzo1x_d2.c lzo1x_o.c \
+    lzo1x_1k.c lzo1x_1o.c \
+    lzo1y_1.c lzo1y_9x.c lzo1y_d1.c lzo1y_d2.c lzo1y_o.c \
+    lzo2a_9x.c lzo2a_d1.c lzo2a_d2.c \
+     lzo1_cm.ch lzo1_d.ch lzo1a_cm.ch lzo1a_cr.ch lzo1b_c.ch \
+     lzo1b_cm.ch lzo1b_cr.ch lzo1b_d.ch lzo1b_r.ch \
+     lzo1b_sm.ch lzo1b_tm.ch lzo1f_d.ch lzo1x_c.ch \
+     lzo1x_d.ch lzo1x_oo.ch lzo2a_d.ch lzo_mchw.ch lzo_swd.ch \
+      lzo_crc.c lzo_dll.c lzo_init.c lzo_ptr.c lzo_str.c lzo_util.c \
+      compr1b.h compr1c.h config1.h config1a.h config1b.h config1c.h \
+      config1f.h config1x.h config1y.h config2a.h lzo1a_de.h \
+      lzo1b_cc.h lzo1b_de.h lzo1c_cc.h lzo_conf.h lzo_dict.h lzo_ptr.h \
+      lzo_util.h stats1a.h stats1b.h stats1c.h
+
+LZO_ASM_OBJECTS_GCC_i386 = \
+    lzo1c_s1.o lzo1c_s2.o \
+    lzo1f_f1.o lzo1f_f2.o \
+    lzo1x_f1.o lzo1x_f2.o lzo1x_s1.o lzo1x_s2.o \
+    lzo1y_f1.o lzo1y_f2.o lzo1y_s1.o lzo1y_s2.o
+
+liblzo_a_LIBADD = @LZO_ASM_OBJECTS@
+liblzo_a_DEPENDENCIES = $(liblzo_a_LIBADD)
+mkinstalldirs = $(SHELL) $(top_srcdir)/acconfig/mkinstalldirs
+CONFIG_HEADER = ../config.h
+CONFIG_CLEAN_FILES = 
+LIBRARIES =  $(lib_LIBRARIES)
+
+
+DEFS = @DEFS@ -I. -I$(srcdir) -I..
+CPPFLAGS = @CPPFLAGS@
+LDFLAGS = @LDFLAGS@
+LIBS = @LIBS@
+liblzo_a_OBJECTS =  lzo1.o lzo1_99.o lzo1a.o lzo1a_99.o lzo1b_1.o \
+lzo1b_2.o lzo1b_3.o lzo1b_4.o lzo1b_5.o lzo1b_6.o lzo1b_7.o lzo1b_8.o \
+lzo1b_9.o lzo1b_99.o lzo1b_9x.o lzo1b_cc.o lzo1b_d1.o lzo1b_d2.o \
+lzo1b_rr.o lzo1b_xx.o lzo1c_1.o lzo1c_2.o lzo1c_3.o lzo1c_4.o lzo1c_5.o \
+lzo1c_6.o lzo1c_7.o lzo1c_8.o lzo1c_9.o lzo1c_99.o lzo1c_9x.o \
+lzo1c_cc.o lzo1c_d1.o lzo1c_d2.o lzo1c_rr.o lzo1c_xx.o lzo1f_1.o \
+lzo1f_9x.o lzo1f_d1.o lzo1f_d2.o lzo1x_1.o lzo1x_9x.o lzo1x_d1.o \
+lzo1x_d2.o lzo1x_o.o lzo1x_1k.o lzo1x_1o.o lzo1y_1.o lzo1y_9x.o \
+lzo1y_d1.o lzo1y_d2.o lzo1y_o.o lzo2a_9x.o lzo2a_d1.o lzo2a_d2.o \
+lzo_crc.o lzo_dll.o lzo_init.o lzo_ptr.o lzo_str.o lzo_util.o
+AR = ar
+COMPILE = $(CC) $(DEFS) $(INCLUDES) $(CPPFLAGS) $(CFLAGS)
+LTCOMPILE = $(LIBTOOL) --mode=compile $(CC) $(DEFS) $(INCLUDES) $(CPPFLAGS) $(CFLAGS)
+LINK = $(LIBTOOL) --mode=link $(CC) $(CFLAGS) $(LDFLAGS) -o $@
+DIST_COMMON =  Makefile.am Makefile.in
+
+
+DISTFILES = $(DIST_COMMON) $(SOURCES) $(HEADERS) $(TEXINFOS) $(EXTRA_DIST)
+
+TAR = tar
+GZIP = --best
+SOURCES = $(liblzo_a_SOURCES)
+OBJECTS = $(liblzo_a_OBJECTS)
+
+default: all
+
+.SUFFIXES:
+.SUFFIXES: .S .c .lo .o .s .sh
+$(srcdir)/Makefile.in: @MAINT@ Makefile.am $(top_srcdir)/configure.in $(ACLOCAL_M4) 
+	cd $(top_srcdir) && $(AUTOMAKE) --gnu src/Makefile
+
+Makefile: $(srcdir)/Makefile.in $(top_builddir)/config.status
+	cd $(top_builddir) \
+	  && CONFIG_FILES=$(subdir)/$@ CONFIG_HEADERS= $(SHELL) ./config.status
+
+
+mostlyclean-libLIBRARIES:
+
+clean-libLIBRARIES:
+	test -z "$(lib_LIBRARIES)" || rm -f $(lib_LIBRARIES)
+
+distclean-libLIBRARIES:
+
+maintainer-clean-libLIBRARIES:
+
+install-libLIBRARIES: $(lib_LIBRARIES)
+	@$(NORMAL_INSTALL)
+	$(mkinstalldirs) $(libdir)
+	list='$(lib_LIBRARIES)'; for p in $$list; do \
+	  if test -f $$p; then \
+	    echo " $(INSTALL_DATA) $$p $(libdir)/$$p"; \
+	    $(INSTALL_DATA) $$p $(libdir)/$$p; \
+	  else :; fi; \
+	done
+	@$(POST_INSTALL)
+	@list='$(lib_LIBRARIES)'; for p in $$list; do \
+	  if test -f $$p; then \
+	    echo " $(RANLIB) $(libdir)/$$p"; \
+	    $(RANLIB) $(libdir)/$$p; \
+	  else :; fi; \
+	done
+
+uninstall-libLIBRARIES:
+	$(NORMAL_UNINSTALL)
+	list='$(lib_LIBRARIES)'; for p in $$list; do \
+	  rm -f $(libdir)/$$p; \
+	done
+
+.c.o:
+	$(COMPILE) -c $<
+
+mostlyclean-compile:
+	rm -f *.o core
+
+clean-compile:
+
+distclean-compile:
+	rm -f *.tab.c
+
+maintainer-clean-compile:
+
+.c.lo:
+	$(LIBTOOL) --mode=compile $(COMPILE) -c $<
+
+mostlyclean-libtool:
+	rm -f *.lo
+
+clean-libtool:
+	rm -rf .libs
+
+distclean-libtool:
+
+maintainer-clean-libtool:
+
+liblzo.a: $(liblzo_a_OBJECTS) $(liblzo_a_DEPENDENCIES)
+	rm -f liblzo.a
+	$(AR) cru liblzo.a $(liblzo_a_OBJECTS) $(liblzo_a_LIBADD)
+	$(RANLIB) liblzo.a
+
+tags: TAGS
+
+ID: $(HEADERS) $(SOURCES)
+	here=`pwd` && cd $(srcdir) && mkid -f$$here/ID $(SOURCES) $(HEADERS)
+
+TAGS:  $(HEADERS) $(SOURCES)  $(TAGS_DEPENDENCIES)
+	tags=; \
+	here=`pwd`; \
+	test -z "$(ETAGS_ARGS)$(SOURCES)$(HEADERS)$$tags" \
+	  || (cd $(srcdir) && etags $(ETAGS_ARGS) $$tags  $(SOURCES) $(HEADERS) -o $$here/TAGS)
+
+mostlyclean-tags:
+
+clean-tags:
+
+distclean-tags:
+	rm -f TAGS ID
+
+maintainer-clean-tags:
+
+distdir = $(top_builddir)/$(PACKAGE)-$(VERSION)/$(subdir)
+
+subdir = src
+
+distdir: $(DISTFILES)
+	@for file in $(DISTFILES); do \
+	  d=$(srcdir); \
+	  test -f $(distdir)/$$file \
+	  || ln $$d/$$file $(distdir)/$$file 2> /dev/null \
+	  || cp -p $$d/$$file $(distdir)/$$file; \
+	done
+	$(MAKE) top_distdir="$(top_distdir)" distdir="$(distdir)" dist-hook
+info:
+dvi:
+check: all
+	$(MAKE)
+installcheck:
+install-exec: install-libLIBRARIES
+	@$(NORMAL_INSTALL)
+
+install-data: 
+	@$(NORMAL_INSTALL)
+
+install: install-exec install-data all
+	@:
+
+uninstall: uninstall-libLIBRARIES
+
+all: Makefile $(LIBRARIES)
+
+install-strip:
+	$(MAKE) INSTALL_PROGRAM='$(INSTALL_PROGRAM) -s' INSTALL_SCRIPT='$(INSTALL_PROGRAM)' install
+installdirs:
+	$(mkinstalldirs)  $(libdir)
+
+
+mostlyclean-generic:
+	test -z "$(MOSTLYCLEANFILES)" || rm -f $(MOSTLYCLEANFILES)
+
+clean-generic:
+	test -z "$(CLEANFILES)" || rm -f $(CLEANFILES)
+
+distclean-generic:
+	rm -f Makefile $(DISTCLEANFILES)
+	rm -f config.cache config.log stamp-h stamp-h[0-9]*
+	test -z "$(CONFIG_CLEAN_FILES)" || rm -f $(CONFIG_CLEAN_FILES)
+
+maintainer-clean-generic:
+	test -z "$(MAINTAINERCLEANFILES)" || rm -f $(MAINTAINERCLEANFILES)
+	test -z "$(BUILT_SOURCES)" || rm -f $(BUILT_SOURCES)
+mostlyclean:  mostlyclean-libLIBRARIES mostlyclean-compile \
+		mostlyclean-libtool mostlyclean-tags \
+		mostlyclean-generic
+
+clean:  clean-libLIBRARIES clean-compile clean-libtool clean-tags \
+		clean-generic mostlyclean
+
+distclean:  distclean-libLIBRARIES distclean-compile distclean-libtool \
+		distclean-tags distclean-generic clean
+	rm -f config.status
+	rm -f libtool
+
+maintainer-clean:  maintainer-clean-libLIBRARIES \
+		maintainer-clean-compile maintainer-clean-libtool \
+		maintainer-clean-tags maintainer-clean-generic \
+		distclean
+	@echo "This command is intended for maintainers to use;"
+	@echo "it deletes files that may require special tools to rebuild."
+
+.PHONY: default mostlyclean-libLIBRARIES distclean-libLIBRARIES \
+clean-libLIBRARIES maintainer-clean-libLIBRARIES uninstall-libLIBRARIES \
+install-libLIBRARIES mostlyclean-compile distclean-compile \
+clean-compile maintainer-clean-compile mostlyclean-libtool \
+distclean-libtool clean-libtool maintainer-clean-libtool tags \
+mostlyclean-tags distclean-tags clean-tags maintainer-clean-tags \
+distdir info dvi installcheck install-exec install-data install \
+uninstall all installdirs mostlyclean-generic distclean-generic \
+clean-generic maintainer-clean-generic clean mostlyclean distclean \
+maintainer-clean
+
+
+.s.o:
+	$(COMPILE_S) $<
+
+.S.o:
+	$(COMPILE_S) $<
+
+# /***********************************************************************
+# // extra targets and dependencies
+# ************************************************************************/
+
+Makefile_am_default:
+
+dist-hook:
+	cp -rpi $(srcdir)/i386 $(distdir)/
+
+clean-asm:
+	rm -f $(liblzo_a_LIBADD)
+
+lzo_util.o: $(top_srcdir)/include/lzoconf.h
+
+$(LZO_ASM_OBJECTS_GCC_i386): lzo_asm.sh enter.sh leave.sh
+$(LZO_ASM_OBJECTS_GCC_i386): lzo1x_d.sh
+
+# Tell versions [3.59,3.63) of GNU make to not export all variables.
+# Otherwise a system limit (for SysV at least) may be exceeded.
+.NOEXPORT:
