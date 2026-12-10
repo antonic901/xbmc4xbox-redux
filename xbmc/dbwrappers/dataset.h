@@ -19,7 +19,7 @@
 #include <map>
 #include <stdarg.h>
 #include <string>
-#include <boost/unordered_map.hpp>
+#include <unordered_map>
 
 namespace dbiplus
 {
@@ -205,7 +205,7 @@ protected:
   Database* db; // info about db connection
   dsStates ds_state; // current state
   Fields *fields_object, *edit_object;
-  boost::unordered_map<std::string, unsigned int>
+  std::unordered_map<std::string, unsigned int>
       name2indexMap; // Lower case field name -> database index
 
   /* query results*/

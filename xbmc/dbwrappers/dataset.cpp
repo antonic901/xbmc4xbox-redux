@@ -579,7 +579,7 @@ int Dataset::fieldIndex(const char* fn)
 {
   std::string name(fn);
   StringUtils::ToLower(name);
-  const boost::unordered_map<std::string, unsigned int>::iterator it = name2indexMap.find(name.c_str());
+  const std::unordered_map<std::string, unsigned int>::iterator it = name2indexMap.find(name.c_str());
   if (it != name2indexMap.end())
     return (*it).second;
   else

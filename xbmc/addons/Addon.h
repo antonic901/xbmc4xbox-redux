@@ -12,7 +12,7 @@
 
 #include <memory>
 #include <string>
-#include <boost/unordered_map.hpp>
+#include <unordered_map>
 #include <vector>
 
 class CXBMCTinyXML;
@@ -484,7 +484,7 @@ private:
   bool InitSettings(AddonInstanceId id);
   boost::shared_ptr<CAddonSettings> FindInstanceSettings(AddonInstanceId id) const;
 
-  mutable boost::unordered_map<AddonInstanceId, CSettingsData> m_settings;
+  mutable std::unordered_map<AddonInstanceId, CSettingsData> m_settings;
   const AddonType::Type m_type;
 };
 

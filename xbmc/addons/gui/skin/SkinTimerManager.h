@@ -10,7 +10,7 @@
 
 #include "SkinTimer.h"
 
-#include <boost/unordered_map.hpp>
+#include <unordered_map>
 #include <boost/move/unique_ptr.hpp>
 #include <string>
 
@@ -95,6 +95,6 @@ private:
   void LoadTimerInternal(const TiXmlElement* node);
 
   /*! Container for the skin timers */
-  boost::unordered_map<std::string, boost::movelib::unique_ptr<CSkinTimer> > m_timers;
+  std::unordered_map<std::string, boost::movelib::unique_ptr<CSkinTimer> > m_timers;
   CGUIInfoManager& m_infoMgr;
 };

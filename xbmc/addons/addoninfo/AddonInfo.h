@@ -16,7 +16,7 @@
 #include <boost/move/unique_ptr.hpp>
 #include <boost/shared_ptr.hpp>
 #include <string>
-#include <boost/unordered_map.hpp>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -288,8 +288,8 @@ private:
   bool m_isBinary;
   std::string m_name;
   std::string m_license;
-  boost::unordered_map<std::string, std::string> m_summary;
-  boost::unordered_map<std::string, std::string> m_description;
+  std::unordered_map<std::string, std::string> m_summary;
+  std::unordered_map<std::string, std::string> m_description;
   std::string m_author;
   std::string m_source;
   std::string m_website;
@@ -297,14 +297,14 @@ private:
   std::string m_email;
   std::string m_path;
   std::string m_profilePath;
-  boost::unordered_map<std::string, std::string> m_changelog;
+  std::unordered_map<std::string, std::string> m_changelog;
   std::string m_icon;
   ArtMap m_art;
   std::vector<std::string> m_screenshots;
-  boost::unordered_map<std::string, std::string> m_disclaimer;
+  std::unordered_map<std::string, std::string> m_disclaimer;
   std::vector<DependencyInfo> m_dependencies;
   AddonLifecycleState::Type m_lifecycleState;
-  boost::unordered_map<std::string, std::string> m_lifecycleStateDescription;
+  std::unordered_map<std::string, std::string> m_lifecycleStateDescription;
   CDateTime m_installDate;
   CDateTime m_lastUpdated;
   CDateTime m_lastUsed;
@@ -318,7 +318,7 @@ private:
   bool m_supportsAddonSettings;
   bool m_supportsInstanceSettings;
 
-  const std::string& GetTranslatedText(const boost::unordered_map<std::string, std::string>& locales) const;
+  const std::string& GetTranslatedText(const std::unordered_map<std::string, std::string>& locales) const;
 };
 
 } /* namespace ADDON */

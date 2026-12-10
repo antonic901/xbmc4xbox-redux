@@ -181,12 +181,12 @@ std::string CLocale::FindBestMatch(const std::set<std::string>& locales) const
   return bestMatch;
 }
 
-std::string CLocale::FindBestMatch(const boost::unordered_map<std::string, std::string>& locales) const
+std::string CLocale::FindBestMatch(const std::unordered_map<std::string, std::string>& locales) const
 {
   std::string bestMatch = "";
   int bestMatchRank = -1;
 
-  for (boost::unordered_map<std::string, std::string>::const_iterator locale = locales.begin(); locale != locales.end(); ++locale)
+  for (std::unordered_map<std::string, std::string>::const_iterator locale = locales.begin(); locale != locales.end(); ++locale)
   {
     // check if there is an exact match
     if (Equals(locale->first))

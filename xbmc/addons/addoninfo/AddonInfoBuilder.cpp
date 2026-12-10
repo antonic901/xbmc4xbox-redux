@@ -732,7 +732,7 @@ bool CAddonInfoBuilder::ParseXMLExtension(CAddonExtensions& addonExt, const TiXm
   return true;
 }
 
-bool CAddonInfoBuilder::GetTextList(const TiXmlElement* element, const std::string& tag, boost::unordered_map<std::string, std::string>& translatedValues)
+bool CAddonInfoBuilder::GetTextList(const TiXmlElement* element, const std::string& tag, std::unordered_map<std::string, std::string>& translatedValues)
 {
   if (!element)
     return false;

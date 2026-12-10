@@ -880,11 +880,11 @@ static bool PythonDetails(const std::string& ID,
                           const std::string& url,
                           const std::string& action,
                           const std::string& pathSettings,
-                          const boost::unordered_map<std::string, std::string>& uniqueIDs,
+                          const std::unordered_map<std::string, std::string>& uniqueIDs,
                           T& result)
 {
   CVariant ids;
-  for (boost::unordered_map<std::string, std::string>::const_iterator identifierType = uniqueIDs.begin(); identifierType != uniqueIDs.end(); ++identifierType)
+  for (std::unordered_map<std::string, std::string>::const_iterator identifierType = uniqueIDs.begin(); identifierType != uniqueIDs.end(); ++identifierType)
     ids[identifierType->first] = identifierType->second;
   std::string uids = CJSONVariantWriter::Write(ids, true);
   std::stringstream str;
@@ -909,7 +909,7 @@ static bool PythonDetails(const std::string& ID,
                           const std::string& pathSettings,
                           T& result)
 {
-  const boost::unordered_map<std::string, std::string> ids;
+  const std::unordered_map<std::string, std::string> ids;
   return PythonDetails(ID, key, url, action, pathSettings, ids, result);
 }
 
@@ -1385,12 +1385,12 @@ bool CScraper::GetProgramDetails(const CScraperUrl& scurl, CProgramInfoTag& prog
   program.Reset();
   return PythonDetails(ID(), "url", scurl.GetFirstThumbUrl(),
                         "getdetails", GetPathSettingsAsJSON(),
-                        boost::unordered_map<std::string, std::string>(), program);
+                        std::unordered_map<std::string, std::string>(), program);
 }
 
 // takes URL; returns true and populates video details on success, false otherwise
 bool CScraper::GetVideoDetails(XFILE::CCurlFile& fcurl,
-                               const boost::unordered_map<std::string, std::string>& uniqueIDs,
+                               const std::unordered_map<std::string, std::string>& uniqueIDs,
                                const CScraperUrl& scurl,
                                bool fMovie /*else episode*/,
                                CVideoInfoTag& video)
