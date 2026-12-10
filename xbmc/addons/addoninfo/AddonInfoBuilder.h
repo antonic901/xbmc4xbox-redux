@@ -13,7 +13,7 @@
 #include <map>
 #include <memory>
 #include <string>
-#include <boost/unordered_map.hpp>
+#include <unordered_map>
 #include <vector>
 
 class CDateTime;
@@ -59,7 +59,7 @@ private:
                             const AddonInfoPtr& info,
                             const TiXmlElement* child);
   static bool ParseXMLExtension(CAddonExtensions& addonExt, const TiXmlElement* element);
-  static bool GetTextList(const TiXmlElement* element, const std::string& tag, boost::unordered_map<std::string, std::string>& translatedValues);
+  static bool GetTextList(const TiXmlElement* element, const std::string& tag, std::unordered_map<std::string, std::string>& translatedValues);
   static const char* GetPlatformLibraryName(const TiXmlElement* element);
   static bool PlatformSupportsAddon(const AddonInfoPtr& addon);
 };

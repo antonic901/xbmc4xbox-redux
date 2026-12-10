@@ -230,7 +230,7 @@ bool CAddon::DeleteInstanceSettings(AddonInstanceId instance)
   if (instance == ADDON_SETTINGS_ID)
     return false;
 
-  const boost::unordered_map<ADDON::AddonInstanceId, ADDON::CAddon::CSettingsData>::iterator itr = m_settings.find(instance);
+  const std::unordered_map<ADDON::AddonInstanceId, ADDON::CAddon::CSettingsData>::iterator itr = m_settings.find(instance);
   if (itr == m_settings.end())
     return false;
 
@@ -271,7 +271,7 @@ bool CAddon::LoadSettings(bool bForce,
   if (SettingsInitialized(id) && !bForce)
     return true;
 
-  const boost::unordered_map<ADDON::AddonInstanceId, ADDON::CAddon::CSettingsData>::iterator itr = m_settings.find(id);
+  const std::unordered_map<ADDON::AddonInstanceId, ADDON::CAddon::CSettingsData>::iterator itr = m_settings.find(id);
   if (itr != m_settings.end())
   {
     if (itr->second.m_loadSettingsFailed)
@@ -622,7 +622,7 @@ bool CAddon::InitSettings(AddonInstanceId id)
 
 boost::shared_ptr<CAddonSettings> CAddon::FindInstanceSettings(AddonInstanceId id) const
 {
-  const boost::unordered_map<ADDON::AddonInstanceId, ADDON::CAddon::CSettingsData>::iterator itr = m_settings.find(id);
+  const std::unordered_map<ADDON::AddonInstanceId, ADDON::CAddon::CSettingsData>::iterator itr = m_settings.find(id);
   if (itr == m_settings.end())
     return boost::shared_ptr<CAddonSettings>();
 

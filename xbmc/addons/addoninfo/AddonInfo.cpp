@@ -237,7 +237,7 @@ const CAddonVersion& CAddonInfo::DependencyVersion(const std::string& dependency
   return emptyVersion;
 }
 
-const std::string& CAddonInfo::GetTranslatedText(const boost::unordered_map<std::string, std::string>& locales) const
+const std::string& CAddonInfo::GetTranslatedText(const std::unordered_map<std::string, std::string>& locales) const
 {
   if (locales.size() == 1)
     return locales.begin()->second;
@@ -249,7 +249,7 @@ const std::string& CAddonInfo::GetTranslatedText(const boost::unordered_map<std:
   if (matchingLanguage.empty())
     matchingLanguage = KODI_ADDON_DEFAULT_LANGUAGE_CODE;
 
-  const boost::unordered_map<std::string, std::string>::const_iterator &translatedValue = locales.find(matchingLanguage);
+  const std::unordered_map<std::string, std::string>::const_iterator &translatedValue = locales.find(matchingLanguage);
   if (translatedValue != locales.end())
     return translatedValue->second;
   return StringUtils::Empty;

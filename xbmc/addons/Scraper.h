@@ -134,7 +134,7 @@ public:
 
   bool GetProgramDetails(const CScraperUrl& scurl, CProgramInfoTag& program);
   bool GetVideoDetails(XFILE::CCurlFile& fcurl,
-                       const boost::unordered_map<std::string, std::string>& uniqueIDs,
+                       const std::unordered_map<std::string, std::string>& uniqueIDs,
                        const CScraperUrl& scurl,
                        bool fMovie /*else episode*/,
                        CVideoInfoTag& video);

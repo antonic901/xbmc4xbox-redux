@@ -130,7 +130,7 @@ void CSkinTimerManager::LoadTimerInternal(const TiXmlElement* node)
 
 bool CSkinTimerManager::TimerIsRunning(const std::string& timer) const
 {
-  boost::unordered_map<std::string, boost::movelib::unique_ptr<CSkinTimer> >::const_iterator iter = m_timers.find(timer);
+  std::unordered_map<std::string, boost::movelib::unique_ptr<CSkinTimer> >::const_iterator iter = m_timers.find(timer);
   if (iter != m_timers.end())
   {
     return iter->second->IsRunning();
@@ -141,7 +141,7 @@ bool CSkinTimerManager::TimerIsRunning(const std::string& timer) const
 
 float CSkinTimerManager::GetTimerElapsedSeconds(const std::string& timer) const
 {
-  boost::unordered_map<std::string, boost::movelib::unique_ptr<CSkinTimer> >::const_iterator iter = m_timers.find(timer);
+  std::unordered_map<std::string, boost::movelib::unique_ptr<CSkinTimer> >::const_iterator iter = m_timers.find(timer);
   if (iter != m_timers.end())
   {
     return iter->second->GetElapsedSeconds();
@@ -152,7 +152,7 @@ float CSkinTimerManager::GetTimerElapsedSeconds(const std::string& timer) const
 
 void CSkinTimerManager::TimerStart(const std::string& timer) const
 {
-  boost::unordered_map<std::string, boost::movelib::unique_ptr<CSkinTimer> >::const_iterator iter = m_timers.find(timer);
+  std::unordered_map<std::string, boost::movelib::unique_ptr<CSkinTimer> >::const_iterator iter = m_timers.find(timer);
   if (iter != m_timers.end())
   {
     return iter->second->Start();
@@ -162,7 +162,7 @@ void CSkinTimerManager::TimerStart(const std::string& timer) const
 
 void CSkinTimerManager::TimerStop(const std::string& timer) const
 {
-  boost::unordered_map<std::string, boost::movelib::unique_ptr<CSkinTimer> >::const_iterator iter = m_timers.find(timer);
+  std::unordered_map<std::string, boost::movelib::unique_ptr<CSkinTimer> >::const_iterator iter = m_timers.find(timer);
   if (iter != m_timers.end())
   {
     return iter->second->Stop();
@@ -182,7 +182,7 @@ bool CSkinTimerManager::TimerExists(const std::string& timer) const
 
 boost::movelib::unique_ptr<CSkinTimer> CSkinTimerManager::GrabTimer(const std::string& timer)
 {
-  boost::unordered_map<std::string, boost::movelib::unique_ptr<CSkinTimer> >::iterator iter = m_timers.find(timer);
+  std::unordered_map<std::string, boost::movelib::unique_ptr<CSkinTimer> >::iterator iter = m_timers.find(timer);
   if (iter != m_timers.end())
   {
     boost::movelib::unique_ptr<CSkinTimer> timerInstance = boost::move(iter->second);
@@ -199,7 +199,7 @@ void CSkinTimerManager::Stop()
   // skins are loaded (or unloaded). All the registered boolean conditions from
   // skin timers will end up being removed when the skin is unloaded. However, to
   // self-contain this component unregister them all here.
-  for (boost::unordered_map<std::string, boost::movelib::unique_ptr<CSkinTimer> >::const_iterator key = m_timers.begin(); key != m_timers.end(); ++key)
+  for (std::unordered_map<std::string, boost::movelib::unique_ptr<CSkinTimer> >::const_iterator key = m_timers.begin(); key != m_timers.end(); ++key)
   {
     const boost::movelib::unique_ptr<CSkinTimer>::pointer timer = key->second.get();
     if (timer->GetStartCondition())
@@ -220,7 +220,7 @@ void CSkinTimerManager::Stop()
 
 void CSkinTimerManager::Process()
 {
-  for (boost::unordered_map<std::string, boost::movelib::unique_ptr<CSkinTimer> >::const_iterator key = m_timers.begin(); key != m_timers.end(); ++key)
+  for (std::unordered_map<std::string, boost::movelib::unique_ptr<CSkinTimer> >::const_iterator key = m_timers.begin(); key != m_timers.end(); ++key)
   {
     const boost::movelib::unique_ptr<CSkinTimer>::pointer timer = key->second.get();
     if (!timer->IsRunning() && timer->VerifyStartCondition())

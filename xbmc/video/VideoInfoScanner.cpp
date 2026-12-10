@@ -654,7 +654,7 @@ namespace VIDEO
     long lResult = -1;
     if (info2->IsPython() && CUtil::GetFilenameIdentifier(movieTitle, identifierType, identifier))
     {
-      boost::unordered_map<std::string, std::string> uniqueIDs;
+      std::unordered_map<std::string, std::string> uniqueIDs;
       uniqueIDs[identifierType] = identifier;
       if (GetDetails(pItem, uniqueIDs, url, info2,
                      (result == CInfoScanner::COMBINED_NFO || result == CInfoScanner::OVERRIDE_NFO)
@@ -686,7 +686,7 @@ namespace VIDEO
     CLog::Log(LOGDEBUG, "VideoInfoScanner: Fetching url '%s' using %s scraper (content: '%s')",
               url.GetFirstThumbUrl().c_str(), info2->Name().c_str(), TranslateContent(info2->Content()).c_str());
 
-    if (GetDetails(pItem, boost::unordered_map<std::string, std::string>(), url, info2,
+    if (GetDetails(pItem, std::unordered_map<std::string, std::string>(), url, info2,
                    (result == CInfoScanner::COMBINED_NFO || result == CInfoScanner::OVERRIDE_NFO)
                        ? loader.get()
                        : NULL,
@@ -765,7 +765,7 @@ namespace VIDEO
     std::string identifier;
     if (info2->IsPython() && CUtil::GetFilenameIdentifier(movieTitle, identifierType, identifier))
     {
-      boost::unordered_map<std::string, std::string> uniqueIDs;
+      std::unordered_map<std::string, std::string> uniqueIDs;
       uniqueIDs[identifierType] = identifier;
       if (GetDetails(pItem, uniqueIDs, url, info2,
                      (result == CInfoScanner::COMBINED_NFO || result == CInfoScanner::OVERRIDE_NFO)
@@ -790,7 +790,7 @@ namespace VIDEO
     CLog::Log(LOGDEBUG, "VideoInfoScanner: Fetching url '%s' using %s scraper (content: '%s')",
               url.GetFirstThumbUrl().c_str(), info2->Name().c_str(), TranslateContent(info2->Content()).c_str());
 
-    if (GetDetails(pItem, boost::unordered_map<std::string, std::string>(), url, info2,
+    if (GetDetails(pItem, std::unordered_map<std::string, std::string>(), url, info2,
                    (result == CInfoScanner::COMBINED_NFO || result == CInfoScanner::OVERRIDE_NFO)
                        ? loader.get()
                        : nullptr,
@@ -865,7 +865,7 @@ namespace VIDEO
     std::string identifier;
     if (info2->IsPython() && CUtil::GetFilenameIdentifier(movieTitle, identifierType, identifier))
     {
-      boost::unordered_map<std::string, std::string> uniqueIDs;
+      std::unordered_map<std::string, std::string> uniqueIDs;
       uniqueIDs[identifierType] = identifier;
       if (GetDetails(pItem, uniqueIDs, url, info2,
                      (result == CInfoScanner::COMBINED_NFO || result == CInfoScanner::OVERRIDE_NFO)
@@ -887,7 +887,7 @@ namespace VIDEO
     CLog::Log(LOGDEBUG, "VideoInfoScanner: Fetching url '%s' using %s scraper (content: '%s')",
               url.GetFirstThumbUrl().c_str(), info2->Name().c_str(), TranslateContent(info2->Content()).c_str());
 
-    if (GetDetails(pItem, boost::unordered_map<std::string, std::string>(), url, info2,
+    if (GetDetails(pItem, std::unordered_map<std::string, std::string>(), url, info2,
                    (result == CInfoScanner::COMBINED_NFO || result == CInfoScanner::OVERRIDE_NFO)
                        ? loader.get()
                        : NULL,
@@ -2153,7 +2153,7 @@ namespace VIDEO
   }
 
   bool CVideoInfoScanner::GetDetails(CFileItem* pItem,
-                                     const boost::unordered_map<std::string, std::string>& uniqueIDs,
+                                     const std::unordered_map<std::string, std::string>& uniqueIDs,
                                      CScraperUrl& url,
                                      const ScraperPtr& scraper,
                                      IVideoInfoTagLoader* loader,

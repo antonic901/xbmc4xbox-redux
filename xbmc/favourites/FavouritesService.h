@@ -14,7 +14,7 @@
 
 #include <memory>
 #include <string>
-#include <boost/unordered_map.hpp>
+#include <unordered_map>
 #include <vector>
 
 class CFavouritesService
@@ -53,7 +53,7 @@ private:
 
   std::string m_userDataFolder;
   CFileItemList m_favourites;
-  mutable boost::unordered_map<std::string, boost::shared_ptr<CFileItem> > m_targets;
+  mutable std::unordered_map<std::string, boost::shared_ptr<CFileItem> > m_targets;
   CEventSource<FavouritesUpdated> m_events;
   mutable CCriticalSection m_criticalSection;
 };

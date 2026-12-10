@@ -10,7 +10,7 @@
 
 #include <set>
 #include <string>
-#include <boost/unordered_map.hpp>
+#include <unordered_map>
 
 /*!
  \brief Class representing a full locale of the form `[language[_territory][.codeset][@modifier]]`.
@@ -142,7 +142,7 @@ public:
   \remark Used from \ref CAddonInfo::GetTranslatedText to prevent copy from map
           to set.
   */
-  std::string FindBestMatch(const boost::unordered_map<std::string, std::string>& locales) const;
+  std::string FindBestMatch(const std::unordered_map<std::string, std::string>& locales) const;
 
 private:
   static bool CheckValidity(const std::string& language, const std::string& territory, const std::string& codeset, const std::string& modifier);

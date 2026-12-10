@@ -217,7 +217,7 @@ bool CFavouritesService::AddOrRemove(const CFileItem& item, int contextWindow)
     if (match)
     {
       // remove the item
-      const boost::unordered_map<std::string, boost::shared_ptr<CFileItem> >::iterator it = m_targets.find(match->GetPath());
+      const std::unordered_map<std::string, boost::shared_ptr<CFileItem> >::iterator it = m_targets.find(match->GetPath());
       if (it != m_targets.end())
         m_targets.erase(it);
 
@@ -292,7 +292,7 @@ boost::shared_ptr<CFileItem> CFavouritesService::ResolveFavourite(const CFileIte
   {
     CSingleLock lock(m_criticalSection);
 
-    const boost::unordered_map<std::string, boost::shared_ptr<CFileItem> >::iterator it = m_targets.find(item.GetPath());
+    const std::unordered_map<std::string, boost::shared_ptr<CFileItem> >::iterator it = m_targets.find(item.GetPath());
     if (it != m_targets.end())
       return (*it).second;
 
