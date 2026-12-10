@@ -469,9 +469,6 @@ bool CApplication::Initialize()
 
   m_ServiceManager->GetNetwork().WaitForNet();
 
-  // Discord Rich Presence: clear any stale status from the last game (if enabled)
-  CDiscordPresence::SendIdle();
-
   // initialize (and update as needed) our databases
   CDatabaseManager &databaseManager = m_ServiceManager->GetDatabaseManager();
 
@@ -653,6 +650,9 @@ bool CApplication::Initialize()
   CServiceBroker::GetRepositoryUpdater().Start();
   if (!profileManager->UsingLoginScreen())
     CServiceBroker::GetServiceAddons().Start();
+
+  // Discord Rich Presence: clear status from the last game (if enabled)
+  CDiscordPresence::SendIdle();
 
   CLog::Log(LOGINFO, "initialize done");
 
