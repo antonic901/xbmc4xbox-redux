@@ -2114,7 +2114,7 @@ bool CMusicDatabase::GetArtist(int idArtist, CArtist& artist, bool fetchAll /* =
       m_pDS->close();
     }
 
-    CLog::Log(LOGDEBUG, "%s - took %u ms", debugSQL, XbmcThreads::SystemClockMillis() - start);
+    CLog::Log(LOGDEBUG, "%s - took %u ms", debugSQL.c_str(), XbmcThreads::SystemClockMillis() - start);
     return true;
   }
   catch (...)

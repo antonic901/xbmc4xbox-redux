@@ -33,7 +33,7 @@ template<typename F>
 class CLambdaJob : public CJob
 {
 public:
-  CLambdaJob(const F& f) : m_f(boost::forward<F>(f)) {}
+  CLambdaJob(const F& f) : m_f(f) {}
   virtual bool DoWork()
   {
     m_f();
@@ -116,9 +116,9 @@ public:
    \brief Add a function f to this job queue
    */
   template<typename F>
-  void Submit(F& f)
+  void Submit(const F& f)
   {
-    AddJob(new CLambdaJob<F>(boost::forward<F>(f)));
+    AddJob(new CLambdaJob<F>(f));
   }
 
   /*!
@@ -256,18 +256,18 @@ public:
    \brief Add a function f to this job manager for asynchronously execution.
    */
   template<typename F>
-  void Submit(F& f, CJob::PRIORITY priority = CJob::PRIORITY_LOW)
+  void Submit(const F& f, CJob::PRIORITY priority = CJob::PRIORITY_LOW)
   {
-    AddJob(new CLambdaJob<F>(boost::forward<F>(f)), NULL, priority);
+    AddJob(new CLambdaJob<F>(f), NULL, priority);
   }
 
   /*!
    \brief Add a function f to this job manager for asynchronously execution.
    */
   template<typename F>
-  void Submit(F& f, IJobCallback *callback, CJob::PRIORITY priority = CJob::PRIORITY_LOW)
+  void Submit(const F& f, IJobCallback *callback, CJob::PRIORITY priority = CJob::PRIORITY_LOW)
   {
-    AddJob(new CLambdaJob<F>(boost::forward<F>(f)), callback, priority);
+    AddJob(new CLambdaJob<F>(f), callback, priority);
   }
 
   /*!

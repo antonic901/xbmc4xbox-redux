@@ -815,7 +815,7 @@ std::string CProgramDatabase::GetXBEPathByTitleId(const std::string& idTitle)
   }
   catch (...)
   {
-    CLog::Log(LOGERROR, "%s (%i) failed", __FUNCTION__, idTitle);
+    CLog::Log(LOGERROR, "%s (%i) failed", __FUNCTION__, idTitle.c_str());
   }
   return "";
 }

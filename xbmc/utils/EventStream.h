@@ -75,7 +75,7 @@ public:
     std::vector<boost::shared_ptr<detail::ISubscription<Event> > >& subscriptions = this->m_subscriptions;
     boost::function<void()> task = boost::bind(&CEventSource::HandleEvent, this, subscriptions, event);
     lock.unlock();
-    m_queue.Submit(boost::move(task));
+    m_queue.Submit(task);
   }
 
 private:
