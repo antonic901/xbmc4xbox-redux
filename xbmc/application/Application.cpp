@@ -134,6 +134,9 @@
 #include <boost/bind.hpp>
 #include <boost/move/make_unique.hpp>
 
+// Discord Rich Presence
+#include "network/DiscordPresence.h"
+
 using namespace ADDON;
 using namespace XFILE;
 #ifdef HAS_OPTICAL_DRIVE
@@ -465,6 +468,9 @@ bool CApplication::Initialize()
   const boost::shared_ptr<CProfileManager> profileManager = CServiceBroker::GetSettingsComponent()->GetProfileManager();
 
   m_ServiceManager->GetNetwork().WaitForNet();
+
+  // Discord Rich Presence: clear any stale status from the last game (if enabled)
+  CDiscordPresence::SendIdle();
 
   // initialize (and update as needed) our databases
   CDatabaseManager &databaseManager = m_ServiceManager->GetDatabaseManager();
