@@ -14,7 +14,7 @@
 #include "iso9660.h"
 
 #include <algorithm>
-
+#include <errno.h>
 #include <sys/stat.h>
 
 using namespace XFILE;

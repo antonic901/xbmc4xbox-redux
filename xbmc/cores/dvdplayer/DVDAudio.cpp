@@ -97,7 +97,7 @@ double CPTSOutputQueue::Current(double timestamp)
 *   \exception realloc failed
 *   \return A pointer to the reallocated memory block.
 */
-static void* realloc_or_free(void* src, int len) throw(exception)
+static void* realloc_or_free(void* src, int len)
 {
   void* new_pBuffer = realloc(src, len);
   if (new_pBuffer)

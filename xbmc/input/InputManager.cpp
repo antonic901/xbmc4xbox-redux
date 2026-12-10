@@ -174,7 +174,7 @@ bool CInputManager::ProcessGamepad(int windowId, float frameTime)
   // been recentered for at least 2 frames.
 
   // first the right stick
-  static lastRightStickKey = 0;
+  static int lastRightStickKey = 0;
   int newRightStickKey = 0;
   if (lastRightStickKey == KEY_BUTTON_RIGHT_THUMB_STICK_UP || lastRightStickKey == KEY_BUTTON_RIGHT_THUMB_STICK_DOWN)
   {
@@ -223,7 +223,7 @@ bool CInputManager::ProcessGamepad(int windowId, float frameTime)
   }
 
   // now the left stick
-  static lastLeftStickKey = 0;
+  static int lastLeftStickKey = 0;
   int newLeftStickKey = 0;
   if (lastLeftStickKey == KEY_BUTTON_LEFT_THUMB_STICK_UP || lastLeftStickKey == KEY_BUTTON_LEFT_THUMB_STICK_DOWN)
   {
@@ -270,7 +270,7 @@ bool CInputManager::ProcessGamepad(int windowId, float frameTime)
   }
 
   // Trigger detection
-  static lastTriggerKey = 0;
+  static int lastTriggerKey = 0;
   int newTriggerKey = 0;
   if (bLeftTrigger)
     newTriggerKey = KEY_BUTTON_LEFT_ANALOG_TRIGGER;

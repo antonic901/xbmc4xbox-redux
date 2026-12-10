@@ -1110,7 +1110,7 @@ void PAPlayer::StreamCallback( LPVOID pPacketContext )
   }
 }
 
-void CALLBACK StaticStreamCallback( VOID* pStreamContext, VOID* pPacketContext, DWORD dwStatus )
+void CALLBACK PAPlayer::StaticStreamCallback( VOID* pStreamContext, VOID* pPacketContext, DWORD dwStatus )
 {
   PAPlayer* pPlayer = (PAPlayer*)pStreamContext;
 

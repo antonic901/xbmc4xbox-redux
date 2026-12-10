@@ -54,7 +54,7 @@
 #include "XKRC4.h"
 #include "XKSHA1.h"
 #include <conio.h>
-#include "undocumented.h"
+#include "Undocumented.h"
 
 
 XKHDD::XKHDD()
@@ -150,7 +150,7 @@ VOID XKHDD::SpindownHarddisk(bool bSpinDown)
 			_outp(ATA_COMMAND_REGISTER, ATA_COMMAND_ACTIVE);
 		}
 	}
-	KeLowerIrql(oldIrql);
+	KfLowerIrql(oldIrql);
 #endif
 }
 

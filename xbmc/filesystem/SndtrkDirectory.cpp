@@ -88,7 +88,7 @@ bool CSndtrkDirectory::GetDirectory(const CURL& url, CFileItemList &items)
   }
   else
   {
-    char *ptr = strstr(strRoot.c_str(), "//");
+    const char *ptr = strstr(strRoot.c_str(), "//");
     ptr += 2;
     int m_iconvert = atoi(ptr); //convert from char back to int to compare to data
 
@@ -143,7 +143,7 @@ bool CSndtrkDirectory::IsAlone(const std::string& strPath)
 
 bool CSndtrkDirectory::FindTrackName(const std::string& strPath, char *NameOfSong)
 {
-  char* ptr = strstr(strPath.c_str(), "E:\\TDATA\\fffe0000\\music\\");
+  const char* ptr = strstr(strPath.c_str(), "E:\\TDATA\\fffe0000\\music\\");
   if (ptr == NULL) return false;
   ptr += strlen("E:\\TDATA\\fffe0000\\music\\");
   char album[5];

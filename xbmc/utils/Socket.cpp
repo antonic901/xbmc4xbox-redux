@@ -14,6 +14,7 @@
 
 #include <boost/make_shared.hpp>
 #include <vector>
+#include <errno.h>
 
 using namespace SOCKETS;
 

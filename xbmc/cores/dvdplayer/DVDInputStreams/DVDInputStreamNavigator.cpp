@@ -818,7 +818,7 @@ int CDVDInputStreamNavigator::GetActiveSubtitleStream()
 
 std::string CDVDInputStreamNavigator::GetSubtitleStreamLanguage(int iId)
 {
-  if (!m_dvdnav) return NULL;
+  if (!m_dvdnav) return "";
 
   std::string strLanguage;
 
@@ -921,7 +921,7 @@ int CDVDInputStreamNavigator::GetActiveAudioStream()
 
 std::string CDVDInputStreamNavigator::GetAudioStreamLanguage(int iId)
 {
-  if (!m_dvdnav) return NULL;
+  if (!m_dvdnav) return "";
 
   std::string strLanguage;
 

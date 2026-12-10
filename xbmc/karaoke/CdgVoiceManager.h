@@ -76,8 +76,8 @@ private:
   HRESULT MicrophonePacketCallback( LPVOID pPacketContext, DWORD dwStatus );
 
   // DPC callback functions
-  friend VOID CALLBACK CdgMicrophoneCallback( LPVOID, LPVOID, DWORD );
-  friend VOID CALLBACK CdgStreamCallback( LPVOID, LPVOID, DWORD );
+  static VOID CALLBACK CdgMicrophoneCallback( LPVOID, LPVOID, DWORD );
+  static VOID CALLBACK CdgStreamCallback( LPVOID, LPVOID, DWORD );
 
   DWORD m_dwPort;
   DWORD m_dwPacketSize;

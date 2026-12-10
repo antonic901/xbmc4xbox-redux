@@ -60,7 +60,7 @@ By: UNDEAD [team-assembly]
 Reason: Prepared for Public Release
 --------------------------------------------------------------------------------------------------------*/
 
-#include "xkeeprom.h"
+#include "XKEEPROM.h"
 #include <stdio.h>
 #include <string>
 

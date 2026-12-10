@@ -13,7 +13,7 @@
 #include "DAVFile.h"
 #include "ShoutcastFile.h"
 #ifdef HAS_FILESYSTEM_SMB
-#include "SMBFile.h"
+#include "SmbFile.h"
 #endif
 #include "SndtrkFile.h"
 #include "FileReaderFile.h"

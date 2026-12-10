@@ -155,13 +155,13 @@ IFileDirectory* CFileDirectoryFactory::Create(const CURL& url, CFileItem* pItem,
       if (StringUtils::StartsWith(token, "part")) // only list '.part01.rar'
       {
         // need this crap to avoid making mistakes - yeyh for the new rar naming scheme :/
-        __stat64 stat;
+        struct __stat64 statFile;
         int digits = token.size()-4;
         std::string strFormat = StringUtils::Format("part%%0%ii", digits);
         std::string strNumber = StringUtils::Format(strFormat.c_str(), 1);
         std::string strPath2 = strPath;
         StringUtils::Replace(strPath2,token,strNumber);
-        if (atoi(token.substr(4).c_str()) > 1 && CFile::Stat(strPath2,&stat) == 0)
+        if (atoi(token.substr(4).c_str()) > 1 && CFile::Stat(strPath2,&statFile) == 0)
         {
           pItem->m_bIsFolder = true;
           return NULL;

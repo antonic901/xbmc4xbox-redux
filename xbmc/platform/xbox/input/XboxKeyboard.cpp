@@ -18,7 +18,7 @@
  *
  */
 
-#include "../include.h"
+#include "guilib/include.h"
 #include "XboxKeyboard.h"
 
 static DWORD anKeyboardBitmapTable[4*2] =
@@ -30,7 +30,7 @@ static DWORD anKeyboardBitmapTable[4*2] =
 
 CLowLevelKeyboard::CLowLevelKeyboard()
 {
-  ZeroMemory(&m_CurrentKeyStroke, sizeof XINPUT_DEBUG_KEYSTROKE);
+  ZeroMemory(&m_CurrentKeyStroke, sizeof(XINPUT_DEBUG_KEYSTROKE));
   m_dwKeyboardPort = 0;
   m_bShift = false;
   m_bCtrl = false;
@@ -99,7 +99,7 @@ void CLowLevelKeyboard::Update()
   XGetDeviceChanges( XDEVICE_TYPE_DEBUG_KEYBOARD, &dwInsertions, &dwRemovals );
 
   // zero out our current state
-  ZeroMemory(&m_CurrentKeyStroke, sizeof XINPUT_DEBUG_KEYSTROKE);
+  ZeroMemory(&m_CurrentKeyStroke, sizeof(XINPUT_DEBUG_KEYSTROKE));
 
   // Loop through all ports
   for ( DWORD i = 0; i < XGetPortCount()*2; i++ )

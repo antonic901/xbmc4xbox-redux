@@ -38,6 +38,7 @@
 #include "TextureManager.h"
 #include "XBTF.h"
 
+#include <cmath>
 #include <boost/move/make_unique.hpp>
 
 using namespace XFILE;

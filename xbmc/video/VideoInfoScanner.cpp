@@ -1699,7 +1699,7 @@ namespace VIDEO
       if (!advancedSettings->m_bVideoLibraryImportResumePoint)
         infoTag.SetResumePoint(CBookmark());
     }
-    return std::make_pair<CInfoScanner::INFO_TYPE, boost::shared_ptr<IVideoInfoTagLoader> >(result, loader);
+    return std::make_pair(result, loader);
   }
 
   std::string CVideoInfoScanner::GetMovieSetInfoFolder(const std::string& setTitle)

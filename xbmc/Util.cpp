@@ -37,7 +37,7 @@
 #include "filesystem/MultiPathDirectory.h"
 #include "filesystem/DirectoryCache.h"
 #include "filesystem/SpecialProtocol.h"
-#include "FileSystem/RSSDirectory.h"
+#include "filesystem/RSSDirectory.h"
 #include "filesystem/ZipManager.h"
 #include "filesystem/RarManager.h"
 #include "filesystem/VideoDatabaseDirectory.h"
@@ -3069,8 +3069,9 @@ void CUtil::RunShortcut(const char* szShortcutPath)
 
       strcpy(data.szFilename,shortcut.m_strCustomGame.c_str());
 
+      int i = 0;
       strncpy(remap_path, XeImageFileName->Buffer, XeImageFileName->Length);
-      for (int i = strlen(remap_path) - 1; i >=0; i--)
+      for (i = strlen(remap_path) - 1; i >=0; i--)
         if (remap_path[i] == '\\' || remap_path[i] == '/')
         {
           break;

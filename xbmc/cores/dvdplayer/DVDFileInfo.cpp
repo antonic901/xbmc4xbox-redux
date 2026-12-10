@@ -40,7 +40,7 @@
 #include "DVDCodecs/Video/DVDVideoCodec.h"
 #include "DVDCodecs/Video/DVDVideoCodecFFmpeg.h"
 
-#include "Filesystem/File.h"
+#include "filesystem/File.h"
 #include "TimeUtils.h"
 #include "utils/URIUtils.h"
 #include "TextureCache.h"

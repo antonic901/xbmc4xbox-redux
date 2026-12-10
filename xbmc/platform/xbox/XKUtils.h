@@ -199,16 +199,6 @@ public:
   static void DVDLoadTray();
   static void DVDDisableEjectReset();
   static void DVDEnableEjectReset();
-  static LONG MountDiskC();
-  static LONG MountDiskD();
-  static LONG MountDiskE();
-  static LONG MountDiskF();
-  static void MountAllDisks();
-  static LONG UnMountDiskC();
-  static LONG UnMountDiskD();
-  static LONG UnMountDiskE();
-  static LONG UnMountDiskF();
-  static void UnMountAllDisks();
 
   static LONG MountDevice(LPSTR sSymbolicLinkName, LPSTR sDeviceName);
   static LONG UnMountDevice(LPSTR sSymbolicLinkName);

@@ -142,7 +142,7 @@ bool CXBELauncher::Launch()
   m_trainer = LoadTrainer(CUtil::GetXbeID(m_strExecutable));
   if (m_trainer && !CTrainer::InstallTrainer(*m_trainer))
   {
-    CLog::Log(LOGERROR, "%s - Trainer could not be installed: %s", __FUNCTION__, m_trainer->GetPath());
+    CLog::Log(LOGERROR, "%s - Trainer could not be installed: %s", __FUNCTION__, m_trainer->GetPath().c_str());
     return false;
   }
 

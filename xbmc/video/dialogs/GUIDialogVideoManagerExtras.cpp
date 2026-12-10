@@ -222,7 +222,7 @@ bool CGUIDialogVideoManagerExtras::AddVideoExtra()
     {
       CDVDFileInfo::GetFileStreamDetails(&item);
       CLog::Log(LOGDEBUG, "Extracted filestream details from video file %s",
-                 CURL::GetRedacted(item.GetPath().c_str()));
+                 CURL::GetRedacted(item.GetPath()).c_str());
     }
 
     const int idNewVideoVersion = m_database.AddVideoVersionType(

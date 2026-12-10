@@ -88,7 +88,7 @@ namespace PROGRAM
 
   bool CProgramInfoScanner::DoScan(const std::string& strDirectory)
   {
-    ScraperPtr& scraper = m_database.GetScraperForPath(strDirectory);
+    const ScraperPtr& scraper = m_database.GetScraperForPath(strDirectory);
     return DoScraping(strDirectory, scraper);
   }
 

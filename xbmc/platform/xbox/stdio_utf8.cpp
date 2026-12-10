@@ -43,9 +43,10 @@ int rename_utf8(const char* __old, const char* __new)
 
 FILE* fopen64_utf8(const char* __filename, const char* __modes)
 {
-  std::wstring filenameW, modesW;
-  g_charsetConverter.utf8ToW(__filename, filenameW, false);
-  g_charsetConverter.utf8ToW(__modes, modesW, false);
-  return _wfopen(filenameW.c_str(), modesW.c_str());
+  // std::wstring filenameW, modesW;
+  // g_charsetConverter.utf8ToW(__filename, filenameW, false);
+  // g_charsetConverter.utf8ToW(__modes, modesW, false);
+  // return _wfopen(filenameW.c_str(), modesW.c_str());
+  return fopen(__filename, __modes);
 }
 

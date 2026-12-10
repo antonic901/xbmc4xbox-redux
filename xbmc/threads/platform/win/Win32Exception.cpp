@@ -19,7 +19,6 @@
  */
 
 #include "Win32Exception.h"
-#include <eh.h>
 #include "utils/log.h"
 
 void win32_exception::install_handler()

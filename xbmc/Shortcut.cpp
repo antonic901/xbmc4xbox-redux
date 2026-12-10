@@ -55,7 +55,7 @@ bool CShortcut::Create(const std::string& szPath)
   const TiXmlNode *pChild = pRootElement->FirstChild();
 
   m_strCustomGame.clear();
-  while (pChild > 0)
+  while (pChild != NULL)
   {
     std::string strValue = pChild->Value();
     if (strValue == "path")
@@ -102,7 +102,7 @@ bool CShortcut::Create(const std::string& szPath)
     if (strValue == "custom")
     {
       const TiXmlNode* pCustomElement = pChild->FirstChildElement();
-      while (pCustomElement > 0)
+      while (pCustomElement != NULL)
       {
         std::string strCustomValue = pCustomElement->Value();
         if (strCustomValue == "game")

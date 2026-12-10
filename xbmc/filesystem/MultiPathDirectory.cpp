@@ -255,7 +255,7 @@ void CMultiPathDirectory::MergeItems(CFileItemList &items)
 
     std::vector<int> stack;
     stack.push_back(i);
-    CLog::Log(LOGDEBUG, "Testing path: [%03i] %s", i, CURL::GetRedacted(pItem1->GetPath().c_str()));
+    CLog::Log(LOGDEBUG, "Testing path: [%03i] %s", i, CURL::GetRedacted(pItem1->GetPath()).c_str());
 
     int j = i + 1;
     do

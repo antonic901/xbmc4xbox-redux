@@ -31,6 +31,8 @@
 #include "IFile.h"
 #include "AutoPtrHandle.h"
 
+#include <errno.h>
+
 namespace XFILE
 {
 class CSndtrkFile : public IFile

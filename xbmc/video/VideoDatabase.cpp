@@ -5747,7 +5747,7 @@ bool CVideoDatabase::GetPlayCounts(const std::string &strPath, CFileItemList &it
     {
       for (int i = 0; i < items.Size(); ++i)
       {
-        CFileItemPtr &item = items[i];
+        const CFileItemPtr &item = items[i];
         if (!item || item->m_bIsFolder || !item->GetProperty("IsPlayable").asBoolean())
           continue;
 

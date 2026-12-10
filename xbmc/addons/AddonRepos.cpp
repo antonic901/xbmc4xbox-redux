@@ -24,6 +24,7 @@
 #include <boost/algorithm/cxx11/any_of.hpp>
 #include <boost/algorithm/cxx11/none_of.hpp>
 #include <boost/bind.hpp>
+#include <boost/move/algorithm.hpp>
 #include <vector>
 
 namespace
@@ -371,7 +372,7 @@ void CAddonRepos::GetLatestAddonVersions(std::vector<boost::shared_ptr<IAddon> >
 
   for (std::map<std::string, boost::shared_ptr<IAddon> >::const_iterator privateVersion = m_latestPrivateVersions.begin(); privateVersion != m_latestPrivateVersions.end(); ++privateVersion)
   {
-    std::map<std::string, ADDON::AddonPtr>::const_iterator &officialVersion = m_latestOfficialVersions.find(privateVersion->first);
+    const std::map<std::string, ADDON::AddonPtr>::const_iterator &officialVersion = m_latestOfficialVersions.find(privateVersion->first);
     if (officialVersion == m_latestOfficialVersions.end() ||
         (updateMode == AddonRepoUpdateMode::ANY_REPOSITORY &&
         privateVersion->second->Version() > officialVersion->second->Version()))

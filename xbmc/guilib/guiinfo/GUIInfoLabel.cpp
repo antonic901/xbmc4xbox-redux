@@ -283,9 +283,9 @@ void CGUIInfoLabel::Parse(const std::string& label,
   // Step 1: Replace all $LOCALIZE[number] with the real string
   std::string work = ReplaceLocalize(label);
   // Step 2: Replace all $ADDON[id number] with the real string
-  work = ReplaceAddonStrings(boost::move(work));
+  work = ReplaceAddonStrings(work);
   // Step 3: Replace all game controller strings with the real string
-  work = ReplaceControllerStrings(boost::move(work));
+  work = ReplaceControllerStrings(work);
   // Step 4: Find all $INFO[info,prefix,postfix] blocks
   EINFOFORMAT format;
   do

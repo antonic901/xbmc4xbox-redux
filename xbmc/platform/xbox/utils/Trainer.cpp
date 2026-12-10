@@ -81,7 +81,7 @@ static unsigned char trainerloaderdata[167] =
 
 #define SIZEOFLOADERDATA 167// loaderdata is our kernel hack to handle if trainer (com file) is executed for title about to run
 
-static unsigned char trainerdata[XBTF_HEAP_SIZE] = { NULL }; // buffer to hold trainer in mem - needs to be global?
+static unsigned char trainerdata[XBTF_HEAP_SIZE] = { 0 }; // buffer to hold trainer in mem - needs to be global?
 // SM_Bus function for xbtf trainers
 static unsigned char sm_bus[48] =
 {

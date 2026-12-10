@@ -59,7 +59,7 @@ ExSaveNonVolatileSetting to improve speed and compatibility.
 #include "XKUtils.h"
 #include "XKflash.h"
 #include "XKExports.h"
-#include "undocumented.h"
+#include "Undocumented.h"
 #include "utils/log.h"
 
 CXBoxFlash  *mpFlash;
@@ -93,53 +93,6 @@ LONG XKUtils::UnMountDevice(LPSTR sSymbolicLinkName)
   symbolicLinkName.MaximumLength = (USHORT)strlen(sSymbolicLinkName) + 1;
 
   return IoDeleteSymbolicLink(&symbolicLinkName);
-}
-LONG XKUtils::MountDiskC()
-{
-  return MountDevice(DriveC, DeviceC);
-}
-LONG XKUtils::MountDiskD()
-{
-  return MountDevice(DriveD, CdRom);
-}
-LONG XKUtils::MountDiskE()
-{
-  return MountDevice(DriveE, DeviceE);
-}
-LONG XKUtils::MountDiskF()
-{
-  return MountDevice(DriveF, DeviceF);
-}
-void XKUtils::MountAllDisks()
-{
-  UnMountAllDisks();
-  MountDiskC();
-  MountDiskD();
-  MountDiskE();
-  MountDiskF();
-}
-LONG XKUtils::UnMountDiskC()
-{
-  return UnMountDevice(DriveC);
-}
-LONG XKUtils::UnMountDiskD()
-{
-  return UnMountDevice(DriveD);
-}
-LONG XKUtils::UnMountDiskE()
-{
-  return UnMountDevice(DriveE);
-}
-LONG XKUtils::UnMountDiskF()
-{
-  return UnMountDevice(DriveF);
-}
-void XKUtils::UnMountAllDisks()
-{
-  UnMountDiskC();
-  UnMountDiskD();
-  UnMountDiskE();
-  UnMountDiskF();
 }
 
 void XKUtils::XBOXRebootToDash()

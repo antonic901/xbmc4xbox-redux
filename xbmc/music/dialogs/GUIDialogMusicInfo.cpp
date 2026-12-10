@@ -884,7 +884,7 @@ void CGUIDialogMusicInfo::OnGetArt()
   // local file changes immediately
   for (int i = 0; i < items.Size(); ++i)
   {
-    CFileItemPtr &item = items[i];
+    const CFileItemPtr &item = items[i];
     // Skip images from remote sources, recache done by refresh (could be slow)
     if (StringUtils::StartsWith(item->GetPath(), "thumb://Remote"))
       continue;

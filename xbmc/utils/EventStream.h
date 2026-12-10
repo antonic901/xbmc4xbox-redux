@@ -29,7 +29,7 @@ public:
   {
     boost::shared_ptr<detail::CSubscription<Event, A> > subscription = boost::make_shared<detail::CSubscription<Event, A> >(owner, fn);
     CSingleLock lock(m_criticalSection);
-    m_subscriptions.push_back(boost::move(subscription));
+    m_subscriptions.push_back(subscription);
   }
 
   template<typename A>
@@ -75,7 +75,7 @@ public:
     std::vector<boost::shared_ptr<detail::ISubscription<Event> > >& subscriptions = this->m_subscriptions;
     boost::function<void()> task = boost::bind(&CEventSource::HandleEvent, this, subscriptions, event);
     lock.unlock();
-    m_queue.Submit(boost::move(task));
+    m_queue.Submit(task);
   }
 
 private:

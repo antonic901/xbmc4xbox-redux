@@ -82,7 +82,7 @@ CInfoScanner::INFO_TYPE CVideoTagLoaderNFO::Load(CVideoInfoTag& tag,
   }
   if (result != CInfoScanner::NO_NFO)
     CLog::Log(LOGDEBUG, "VideoInfoScanner: Found matching %s NFO file: %s", type.c_str(),
-              CURL::GetRedacted(m_path.c_str()));
+              CURL::GetRedacted(m_path).c_str());
   else
     CLog::Log(LOGDEBUG, "VideoInfoScanner: No NFO file found. Using title search for '%s'",
               CURL::GetRedacted(m_item.GetPath()).c_str());

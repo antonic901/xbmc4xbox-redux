@@ -467,18 +467,18 @@ HRESULT CCdgChatter::OnCompletedPacket( VOID* pvData, DWORD dwSize )
   }
   return S_OK;
 }
-VOID CALLBACK CdgStreamCallback( LPVOID pStreamContext, LPVOID pPacketContext, DWORD dwStatus )
+VOID CALLBACK CCdgChatter::CdgStreamCallback( LPVOID pStreamContext, LPVOID pPacketContext, DWORD dwStatus )
 {
-  CCdgChatter* pChatter = (CCdgChatter*)pStreamContext;
-  pChatter->StreamPacketCallback( pPacketContext, dwStatus );
+  CCdgChatter* pChatter = static_cast<CCdgChatter*>(pStreamContext);
+  pChatter->StreamPacketCallback(pPacketContext, dwStatus);
 }
 
 
 
-VOID CALLBACK CdgMicrophoneCallback( LPVOID pContext, LPVOID pPacketContext, DWORD dwStatus )
+VOID CALLBACK CCdgChatter::CdgMicrophoneCallback( LPVOID pContext, LPVOID pPacketContext, DWORD dwStatus )
 {
-  CCdgChatter* pChatter = (CCdgChatter*)pContext;
-  pChatter->MicrophonePacketCallback( pPacketContext, dwStatus );
+  CCdgChatter* pChatter = static_cast<CCdgChatter*>(pContext);
+  pChatter->MicrophonePacketCallback(pPacketContext, dwStatus);
 }
 
 

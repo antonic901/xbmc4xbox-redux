@@ -116,13 +116,6 @@ protected:
 
   // next point in time we wish to update
   unsigned int m_dwTimeout;
-
-  //AR 22-07-2000
-#ifndef _WIN32_WCE
-  HANDLE m_hToken;
-  TOKEN_PRIVILEGES m_TokenPriv;
-  BOOL m_bTakenPriviledge;
-#endif
 };
 
 

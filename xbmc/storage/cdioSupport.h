@@ -30,10 +30,10 @@
 
 #pragma once
 
-#include "libcdio/intTypes.h"
-#include "libcdio/Types.h"
+#include "libcdio/inttypes.h"
+#include "libcdio/types.h"
 #include "libcdio/cdio.h"
-#include "libcdio/cd_Types.h"
+#include "libcdio/cd_types.h"
 #include "libcdio/cdtext.h"
 #include "threads/CriticalSection.h"
 

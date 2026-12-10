@@ -643,7 +643,7 @@ std::string CSettingList::toString(const SettingList &values) const
   std::vector<std::string> strValues;
   for (SettingList::const_iterator value = values.begin(); value != values.end(); ++value)
   {
-    if (value != NULL)
+    if (*value != NULL)
       strValues.push_back((*value)->ToString());
   }
 
@@ -796,10 +796,10 @@ bool CSettingBool::fromString(const std::string &strValue, bool &value) const
   return false;
 }
 
-const CSettingInt::DefaultValue = 0;
-const CSettingInt::DefaultMin = CSettingInt::DefaultValue;
-const CSettingInt::DefaultStep = 1;
-const CSettingInt::DefaultMax = CSettingInt::DefaultValue;
+const int CSettingInt::DefaultValue = 0;
+const int CSettingInt::DefaultMin = CSettingInt::DefaultValue;
+const int CSettingInt::DefaultStep = 1;
+const int CSettingInt::DefaultMax = CSettingInt::DefaultValue;
 
 CSettingInt::CSettingInt(const std::string& id, CSettingsManager* settingsManager /* = NULL */)
   : CTraitedSetting<int, SettingType::Integer>(id, settingsManager),

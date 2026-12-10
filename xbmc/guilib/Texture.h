@@ -32,7 +32,7 @@
 
 #include <boost/move/unique_ptr.hpp>
 
-#pragma once
+#include <string>
 
 struct ImageInfo;
 

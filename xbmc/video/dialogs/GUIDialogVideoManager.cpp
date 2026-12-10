@@ -224,7 +224,7 @@ void CGUIDialogVideoManager::Refresh()
 
   for (int i = 0; m_videoAssetsList->Size(); ++i)
   {
-    CFileItemPtr &item = m_videoAssetsList->Get(i);
+    const CFileItemPtr &item = m_videoAssetsList->Get(i);
     item->SetProperty("noartfallbacktoowner", true);
     loader.LoadItem(item.get());
   }

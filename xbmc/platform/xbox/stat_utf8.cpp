@@ -20,14 +20,10 @@
  */
 
 #include "stat_utf8.h"
-#include "utils/CharsetConverter.h"
-
-#include <string>
+#include <sys/stat.h>
 
 int stat64_utf8(const char* __file, struct stat64* __buf)
 {
-  std::wstring fileW;
-  g_charsetConverter.utf8ToW(__file, fileW, false);
-  return _wstat64(fileW.c_str(), __buf);
+  return _stat64(__file, __buf);
 }
 

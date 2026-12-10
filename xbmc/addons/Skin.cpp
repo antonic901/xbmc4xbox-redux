@@ -666,7 +666,7 @@ const std::string& CSkinInfo::GetString(int setting) const
 
 void CSkinInfo::SetString(int setting, const std::string &label)
 {
-  std::map<int, ADDON::CSkinSettingStringPtr>::iterator &it = m_strings.find(setting);
+  const std::map<int, ADDON::CSkinSettingStringPtr>::iterator &it = m_strings.find(setting);
   if (it != m_strings.end())
   {
     it->second->value = label;
@@ -710,7 +710,7 @@ bool CSkinInfo::GetBool(int setting) const
 
 void CSkinInfo::SetBool(int setting, bool set)
 {
-  std::map<int, ADDON::CSkinSettingBoolPtr>::iterator &it = m_bools.find(setting);
+  const std::map<int, ADDON::CSkinSettingBoolPtr>::iterator &it = m_bools.find(setting);
   if (it != m_bools.end())
   {
     it->second->value = set;

@@ -14,6 +14,7 @@
 
 #include <map>
 #include <boost/move/unique_ptr.hpp>
+#include <boost/shared_ptr.hpp>
 #include <string>
 #include <boost/unordered_map.hpp>
 #include <utility>
