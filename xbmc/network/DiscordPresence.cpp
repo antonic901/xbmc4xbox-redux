@@ -15,8 +15,8 @@ static const char* IDLE_TITLE_ID = "FFFFFFFF"; // not a retail game; server show
 
 void CDiscordPresence::OnLaunchXBE(const std::string& strXbePath, bool bSystemLaunch)
 {
-  const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
-  if (bSystemLaunch || !settings->GetBool("services.discordpresence"))
+  boost::shared_ptr<CSettings> settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+  if (bSystemLaunch || !settings->GetBool(CSettings::SETTING_SERVICES_DISCORD))
     return;
 
   // GetXbeID reads the title ID from the XBE certificate.
@@ -30,16 +30,17 @@ void CDiscordPresence::OnLaunchXBE(const std::string& strXbePath, bool bSystemLa
 
 void CDiscordPresence::SendIdle()
 {
-  const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
-  if (settings->GetBool("services.discordpresence") && settings->GetBool("services.discordclear"))
+  boost::shared_ptr<CSettings> settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+  if (settings->GetBool(CSettings::SETTING_SERVICES_DISCORD) &&
+      settings->GetBool(CSettings::SETTING_SERVICES_DISCORD_CLEAR))
     Send(IDLE_TITLE_ID);
 }
 
 bool CDiscordPresence::Send(const std::string& strTitleId)
 {
-  const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
-  const std::string server = settings->GetString("services.discordserver");
-  const int port = settings->GetInt("services.discordport");
+  boost::shared_ptr<CSettings> settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+  const std::string server = settings->GetString(CSettings::SETTING_SERVICES_DISCORD_SERVER);
+  const int port = settings->GetInt(CSettings::SETTING_SERVICES_DISCORD_PORT);
   if (server.empty() || port <= 0 || port > 65535)
     return false;
 
@@ -51,7 +52,8 @@ bool CDiscordPresence::Send(const std::string& strTitleId)
   if (s == INVALID_SOCKET)
     return false;
 
-  sockaddr_in addr = {};
+  sockaddr_in addr;
+  memset(&addr, 0, sizeof(addr));
   addr.sin_family = AF_INET;
   addr.sin_port = htons(static_cast<unsigned short>(port));
   addr.sin_addr.s_addr = inet_addr(server.c_str());
