@@ -1,33 +1,12 @@
-#ifndef LIBRARY_LOADER
-#define LIBRARY_LOADER
-
 /*
- *      Copyright (C) 2005-2013 Team XBMC
- *      http://xbmc.org
+ *  Copyright (C) 2023-2026 Team Xodi
+ *  This file is part of Xodi - https://xodi.tv
  *
- *  This Program is free software; you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation; either version 2, or (at your option)
- *  any later version.
- *
- *  This Program is distributed in the hope that it will be useful,
- *  but WITHOUT ANY WARRANTY; without even the implied warranty of
- *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- *  GNU General Public License for more details.
- *
- *  You should have received a copy of the GNU General Public License
- *  along with XBMC; see the file COPYING.  If not, see
- *  <http://www.gnu.org/licenses/>.
- *
+ *  SPDX-License-Identifier: GPL-2.0-or-later
+ *  See LICENSES/README.md for more information.
  */
 
-#ifndef _WINDEF_
-typedef unsigned long HMODULE;
-#endif // _WINDEF_
-
-#ifndef NULL
-#define NULL 0
-#endif
+#pragma once
 
 class LibraryLoader
 {
@@ -40,22 +19,13 @@ public:
 
   virtual int ResolveExport(const char* symbol, void** ptr, bool logging = true) = 0;
   virtual int ResolveExport(unsigned long ordinal, void** ptr, bool logging = true) = 0;
-  virtual bool IsSystemDll() = 0;
-  virtual HMODULE GetHModule() = 0;
-  virtual bool HasSymbols() = 0;
 
-  char* GetName(); // eg "python27.dll"
-  char* GetFileName(); // "special://xbmc/system/python/python27.dll"
-  char* GetPath(); // "special://xbmc/system/python/"
-
-  int IncrRef();
-  int DecrRef();
-  int GetRef();
+  const char* GetName(); // eg "python27.dll"
+  const char* GetFileName(); // "special://xbmc/system/python/python27.dll"
+  const char* GetPath(); // "special://xbmc/system/python/"
 
 private:
   char* m_sFileName;
   char* m_sPath;
-  int   m_iRefCount;
+  int m_iRefCount;
 };
-
-#endif
