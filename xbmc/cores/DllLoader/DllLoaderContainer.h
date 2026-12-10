@@ -1,49 +1,23 @@
-#pragma once
-
 /*
- *      Copyright (C) 2005-2013 Team XBMC
- *      http://xbmc.org
+ *  Copyright (C) 2023-2026 Team Xodi
+ *  This file is part of Xodi - https://xodi.tv
  *
- *  This Program is free software; you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation; either version 2, or (at your option)
- *  any later version.
- *
- *  This Program is distributed in the hope that it will be useful,
- *  but WITHOUT ANY WARRANTY; without even the implied warranty of
- *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- *  GNU General Public License for more details.
- *
- *  You should have received a copy of the GNU General Public License
- *  along with XBMC; see the file COPYING.  If not, see
- *  <http://www.gnu.org/licenses/>.
- *
+ *  SPDX-License-Identifier: GPL-2.0-or-later
+ *  See LICENSES/README.md for more information.
  */
 
-#include "LibraryLoader.h"
+#pragma once
 
-#ifndef _WINDEF_
-typedef unsigned long HMODULE;
-#endif // _WINDEF_
+#include "LibraryLoader.h"
 
 class DllLoaderContainer
 {
 public:
-  static LibraryLoader* GetModule(const char* sName);
-  static LibraryLoader* GetModule(HMODULE hModule);
-  static LibraryLoader* LoadModule(const char* sName, const char* sCurrentDir=NULL, bool bLoadSymbols=false);
-  static void       ReleaseModule(LibraryLoader*& pDll);
+  static LibraryLoader* LoadModule(const char* sName, const char* sCurrentDir = nullptr, bool bLoadSymbols = false);
+  static void ReleaseModule(LibraryLoader*& pDll);
 
-  static void RegisterDll(LibraryLoader* pDll);
-  static void UnRegisterDll(LibraryLoader* pDll);
   static void UnloadPythonDlls();
 
 private:
-  static LibraryLoader* FindModule(const char* sName, const char* sCurrentDir, bool bLoadSymbols);
   static LibraryLoader* LoadDll(const char* sName, bool bLoadSymbols);
-  static bool       IsSystemDll(const char* sName);
-
-  static LibraryLoader* m_dlls[64];
-  static int m_iNrOfDlls;
-  static bool m_bTrack;
 };
