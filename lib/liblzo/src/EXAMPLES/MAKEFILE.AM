@@ -1,0 +1,19 @@
+## Process this file with automake to produce Makefile.in
+
+AUTOMAKE_OPTIONS = no-dependencies
+
+
+INCLUDES = -I$(top_srcdir)/include
+CFLAGS = @CFLAGS@ @CFLAGS_O@ @CFLAGS_W@
+
+
+noinst_PROGRAMS = simple
+
+LDADD = $(top_builddir)/src/liblzo.a
+
+
+Makefile_am_default:
+
+$(top_builddir)/src/liblzo.a:
+	cd $(top_builddir)/src && $(MAKE) all
+

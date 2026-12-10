@@ -1,0 +1,25 @@
+## Process this file with automake to produce Makefile.in
+#
+# Copyright (C) 1996, 1997 Markus F.X.J. Oberhumer
+#
+
+AUTOMAKE_OPTIONS = 1.2 no-dependencies
+
+
+INCLUDES = -I$(top_srcdir)/include
+CFLAGS = @CFLAGS@ @CFLAGS_O@ @CFLAGS_W@
+
+
+noinst_PROGRAMS = testmini
+
+minilzo_sources = \
+    miniLZO.lsm README.LZO Makefile.mfx \
+    minilzo.h minilzo.c
+
+testmini_SOURCES = testmini.c $(minilzo_sources)
+
+
+Makefile_am_default:
+
+@MAINT@include $(top_srcdir)/maint/minilzo.mk
+

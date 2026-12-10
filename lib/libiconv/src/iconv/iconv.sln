@@ -1,0 +1,30 @@
+Microsoft Visual Studio Solution File, Format Version 8.00
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "iconv", "iconv.vcproj", "{B8F163F4-C34E-4344-ABF0-E7B66DAEE411}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfiguration) = preSolution
+		Debug = Debug
+		Profile = Profile
+		Profile_FastCap = Profile_FastCap
+		Release = Release
+		Release_LTCG = Release_LTCG
+	EndGlobalSection
+	GlobalSection(ProjectConfiguration) = postSolution
+		{B8F163F4-C34E-4344-ABF0-E7B66DAEE411}.Debug.ActiveCfg = Debug|Xbox
+		{B8F163F4-C34E-4344-ABF0-E7B66DAEE411}.Debug.Build.0 = Debug|Xbox
+		{B8F163F4-C34E-4344-ABF0-E7B66DAEE411}.Profile.ActiveCfg = Profile|Xbox
+		{B8F163F4-C34E-4344-ABF0-E7B66DAEE411}.Profile.Build.0 = Profile|Xbox
+		{B8F163F4-C34E-4344-ABF0-E7B66DAEE411}.Profile_FastCap.ActiveCfg = Profile_FastCap|Xbox
+		{B8F163F4-C34E-4344-ABF0-E7B66DAEE411}.Profile_FastCap.Build.0 = Profile_FastCap|Xbox
+		{B8F163F4-C34E-4344-ABF0-E7B66DAEE411}.Release.ActiveCfg = Release|Xbox
+		{B8F163F4-C34E-4344-ABF0-E7B66DAEE411}.Release.Build.0 = Release|Xbox
+		{B8F163F4-C34E-4344-ABF0-E7B66DAEE411}.Release_LTCG.ActiveCfg = Release_LTCG|Xbox
+		{B8F163F4-C34E-4344-ABF0-E7B66DAEE411}.Release_LTCG.Build.0 = Release_LTCG|Xbox
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+	EndGlobalSection
+	GlobalSection(ExtensibilityAddIns) = postSolution
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,111 @@
+
+#
+# GNU Makefile for assembler conversions
+#
+# you must be running under DOS, and you need both djgpp v2 and Watcom C
+#
+
+
+.SUFFIXES: .asm .dg1 .dg2 .dw1 .dw2 .inc .o1 .o2 .s .S
+
+# /***********************************************************************
+# // files
+# ************************************************************************/
+
+LZO_ASM_SOURCES = \
+    lzo1c_s1.S lzo1c_s2.S \
+    lzo1f_f1.S lzo1f_f2.S \
+    lzo1x_f1.S lzo1x_f2.S lzo1x_s1.S lzo1x_s2.S \
+    lzo1y_f1.S lzo1y_f2.S lzo1y_s1.S lzo1y_s2.S
+
+OBJ_FILES := $(LZO_ASM_SOURCES:.S=.o1) $(LZO_ASM_SOURCES:.S=.o2)
+
+LZO_ASM_WC1  := $(addprefix ../d_asm1/,$(LZO_ASM_SOURCES:.S=.asm))
+LZO_ASM_WC2  := $(addprefix ../d_asm2/,$(LZO_ASM_SOURCES:.S=.asm))
+
+LZO_INC_GCC1 := $(addprefix ../i_gcc1/,$(LZO_ASM_SOURCES:.S=.inc))
+LZO_INC_GCC2 := $(addprefix ../i_gcc2/,$(LZO_ASM_SOURCES:.S=.inc))
+
+
+# /***********************************************************************
+# // compile rules
+# ************************************************************************/
+
+.PRECIOUS: %.o1 %.o2 %.dg1 %.dg2 %.dw1 %.dw2
+
+COMPILE_S = gcc -x assembler-with-cpp -Wall -c
+
+%.o1 : %.s
+	$(COMPILE_S) -DMFX_ASM_CAN_USE_EBP -o $@ $<
+
+%.o1 : %.S
+	$(COMPILE_S) -DMFX_ASM_CAN_USE_EBP -o $@ $<
+
+%.o2 : %.s
+	$(COMPILE_S) -DMFX_ASM_CANNOT_USE_EBP -o $@ $<
+
+%.o2 : %.S
+	$(COMPILE_S) -DMFX_ASM_CANNOT_USE_EBP -o $@ $<
+
+%.dg1 : %.o1
+	objdump -d --show-raw-insn $< > $@
+
+%.dg2 : %.o2
+	objdump -d --show-raw-insn $< > $@
+
+%.dw1 : %.o1
+	wdisasm $< > $@
+
+
+# /***********************************************************************
+# // conversion rules
+# ************************************************************************/
+
+DIS2ASM = ../util/dis2asm.pl
+DIS2INC = ../util/dis2inc.pl
+
+../d_asm1/%.asm : %.dw1 $(DIS2ASM)
+	perl $(DIS2ASM) -c asm -o $@ $<
+
+../d_asm2/%.asm : %.dg1 $(DIS2ASM)
+	perl $(DIS2ASM) -c db -o $@ $<
+
+../i_gcc1/%.inc : %.dg1 $(DIS2INC)
+	perl $(DIS2INC) -c gcc -o $@ $<
+
+../i_gcc2/%.inc : %.dg2 $(DIS2INC)
+	perl $(DIS2INC) -c gcc -o $@ $<
+
+
+# /***********************************************************************
+# // targets
+# ************************************************************************/
+
+ASM_FILES  =
+ASM_FILES += $(LZO_ASM_WC1)
+ASM_FILES += $(LZO_ASM_WC2)
+
+INC_FILES  =
+INC_FILES += $(LZO_INC_GCC1)
+INC_FILES += $(LZO_INC_GCC2)
+
+default all: $(ASM_FILES)
+## default all: $(INC_FILES)
+
+clean:
+	$(RM) *.o1 *.o2 *.dg1 *.dg2 *.dw1 *.dw2 core
+
+maintainer-clean: clean
+	$(RM) ../d_asm1/*.asm
+	$(RM) ../d_asm2/*.asm
+	$(RM) ../i_gcc1/*.inc
+	$(RM) ../i_gcc2/*.inc
+
+
+# /***********************************************************************
+# // dependencies
+# ************************************************************************/
+
+$(OBJ_FILES): lzo_asm.sh enter.sh leave.sh
+$(OBJ_FILES): lzo1x_d.sh
+

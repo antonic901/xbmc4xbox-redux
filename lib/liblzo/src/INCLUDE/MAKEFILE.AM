@@ -1,0 +1,7 @@
+## Process this file with automake to produce Makefile.in
+
+include_HEADERS = \
+    lzoconf.h \
+    lzo1.h lzo1a.h lzo1b.h lzo1c.h lzo1f.h lzo1x.h lzo1y.h \
+    lzo2a.h
+

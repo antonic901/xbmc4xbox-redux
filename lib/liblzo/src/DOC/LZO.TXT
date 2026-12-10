@@ -1,0 +1,314 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+
+
+ ============================================================================
+ LZO -- a real-time data compression library
+ ============================================================================
+
+ Author  : Markus Franz Xaver Johannes Oberhumer
+           <markus.oberhumer@jk.uni-linz.ac.at>
+           http://www.infosys.tuwien.ac.at/Staff/lux/marco/lzo.html
+ Version : 1.00
+ Date    : 13-Jul-1997
+
+
+ Abstract
+ --------
+ LZO is a portable lossless data compression library written in ANSI C.
+ It offers pretty fast compression and very fast decompression.
+ Decompression requires no memory.
+
+ In addition there are slower compression levels achieving a quite
+ competitive compression ratio while still decompressing at
+ this very high speed.
+
+ LZO is distributed under the GNU General Public License.
+
+
+ Introduction
+ ------------
+ LZO is a data compression library which is suitable for data
+ de-/compression in real-time. This means it favours speed
+ over compression ratio.
+ I named it LZO standing for Lempel-Ziv-Oberhumer.
+
+ LZO is written in ANSI C. Both the source code and the compressed
+ data format are designed to be portable across platforms, and LZO
+ should work on each architecture that has at least 32 bit integers.
+ Support for some popular 16 bit systems (DOS, Win 3.1) is provided
+ as well.
+
+ The LZO implements a number of algorithms with the following features:
+
+ - Decompression is simple and *very* fast.
+ - Requires no memory for decompression.
+ - Compression is pretty fast.
+ - Requires 64 kB of memory for compression.
+ - Allows you to dial up extra compression at a speed cost in the
+   compressor. The speed of the decompressor is not reduced.
+ - Includes compression levels for generating pre-compressed
+   data which achieve a quite competitive compression ratio.
+ - There is also a compression level which needs only 8 kB for compression.
+ - Algorithm is thread safe.
+ - Algorithm is lossless.
+
+
+ Design criteria
+ ---------------
+ LZO was designed with speed in mind. Decompressor speed has been
+ favoured over compressor speed. Real-time decompression should be
+ possible for virtually any application. The implementation of the
+ LZO1X decompressor in optimized i386 assembler code runs about at
+ the third of the speed of a memcpy() - and even faster for many files.
+
+ In fact, I first wrote the decompressor of each algorithm thereby
+ defining the compressed data format, verified it with manually created
+ test data and at last added the compressor.
+
+
+ Performance
+ -----------
+ To keep you interested, here is a short overview of the average
+ results when compressing the (in-)famous Calgary Corpus test suite
+ with a blocksize of 256kB, running on an Intel i486 DX2/66.
+
+ This release includes the 8 algorithms LZO1, LZO1A, LZO1B, LZO1C,
+ LZO1F, LZO1X, LZO1Y and LZO2A.
+ I first published LZO1 and LZO1A in the Internet newsgroups
+ comp.compression and comp.compression.research in March 1996.
+ They are mainly included for compatibility reasons. The LZO2A
+ decompressor is too slow, and there is no fast compressor anyway.
+ So the algorithms of current interest are LZO1B, LZO1C, LZO1F,
+ LZO1X and LZO1Y. Each of these has a slightly different characteristics,
+ and it seems that the LZO1X algorithm is a good overall
+ choice for a wide range of data.
+
+ The naming convention of the algorithms goes LZOxx-N, where N is the
+ compression level. Range 1-9 indicates the fast standard levels using
+ 64kB memory for compression. Level 99 offers better compression at the
+ cost of more memory (256kB), and is still reasonable fast.
+ Level 999 achieves nearly optimal compression - but it is slow
+ and uses much memory, and is mainly intended for generating
+ pre-compressed data.
+
+ The C version of LZO1X-1 is about 4-5 times faster than the fastest
+ zlib compression level (both when compressing and decompressing).
+
+ +--------------------------------------------------------------------+
+ | Algorithm       Length  CxB  ComLen  %Remn  Bits  Com K/s  Dec K/s |
+ | ---------       ------  ---  ------  -----  ----  -------  ------- |
+ | LZO1-1          224401    1  118375   53.5  4.28  1704.11  3580.56 |
+ |                                                                    |
+ | LZO1A-1         224401    1  115988   52.0  4.16  1656.07  3670.48 |
+ |                                                                    |
+ | LZO1B-1         224401    1  110653   49.6  3.97  1575.28  4411.62 |
+ | LZO1B-2         224401    1  107416   48.6  3.89  1451.90  4437.53 |
+ | LZO1B-3         224401    1  105537   47.9  3.83  1343.32  4422.70 |
+ | LZO1B-4         224401    1  104828   47.4  3.79  1037.02  4514.11 |
+ | LZO1B-5         224401    1  102724   46.7  3.73   943.35  4521.54 |
+ | LZO1B-6         224401    1  101210   46.0  3.68   883.91  4483.46 |
+ | LZO1B-7         224401    1  101388   46.0  3.68   811.64  4572.20 |
+ | LZO1B-8         224401    1   99453   45.2  3.62   731.56  4514.98 |
+ | LZO1B-9         224401    1   99118   45.0  3.60   592.89  4426.57 |
+ |                                                                    |
+ | LZO1C-1         224401    1  112051   50.2  4.02  1518.80  4392.48 |
+ | LZO1C-2         224401    1  108791   49.1  3.93  1416.69  4413.89 |
+ | LZO1C-3         224401    1  106825   48.4  3.87  1321.23  4389.14 |
+ | LZO1C-4         224401    1  105717   47.7  3.82  1032.84  4494.94 |
+ | LZO1C-5         224401    1  103605   46.9  3.76   940.19  4498.48 |
+ | LZO1C-6         224401    1  102585   46.5  3.72   863.84  4452.71 |
+ | LZO1C-7         224401    1  101937   46.2  3.70   772.97  4548.76 |
+ | LZO1C-8         224401    1  100779   45.6  3.65   708.72  4487.48 |
+ | LZO1C-9         224401    1  100252   45.4  3.63   598.06  4396.90 |
+ |                                                                    |
+ | LZO1F-1         224401    1  116765   51.5  4.12  1665.56  4805.74 |
+ |                                                                    |
+ | LZO1X-1         224401    1  110368   49.4  3.95  1601.11  4919.72 |
+ |                                                                    |
+ | LZO1-99         224401    1  101560   46.7  3.73   473.35  3643.55 |
+ | LZO1A-99        224401    1   99958   45.5  3.64   471.55  3692.92 |
+ | LZO1B-99        224401    1   95399   43.6  3.49   454.05  4461.44 |
+ | LZO1C-99        224401    1   97252   44.1  3.53   455.97  4447.05 |
+ |                                                                    |
+ | LZO1B-999       224401    1   83952   39.1  3.13    74.90  4651.15 |
+ | LZO1C-999       224401    1   87762   40.2  3.21    87.57  4714.26 |
+ | LZO1F-999       224401    1   89620   40.4  3.23    78.35  5466.84 |
+ | LZO1X-999       224401    1   84521   38.5  3.08    53.40  5203.72 |
+ | LZO2A-999       224401    1   87901   40.0  3.20    84.90  3208.91 |
+ |                                                                    |
+ | LZRW1-A         224401    1  123194   55.1  4.41  1564.23  3396.10 |
+ | LZRW2           224401    1  115399   51.5  4.12  1301.08  2379.13 |
+ | LZRW3           224401    1  110942   50.0  4.00  1518.32  1893.92 |
+ | LZRW3-A(2)      224401    1  106308   48.1  3.85  1089.16  1989.55 |
+ | LZRW3-A(4)      224401    1  103126   46.8  3.74   889.30  2060.22 |
+ | LZRW3-A(8)      224401    1  100722   45.8  3.67   607.05  2064.86 |
+ | LZV             224401    1  112511   51.4  4.11  1115.18  4247.76 |
+ | zlib-8/1        224401    1   85302   38.8  3.10   360.44  1084.91 |
+ | memcpy()        224401    1  224401  100.0  8.00 19992.22 20023.29 |
+ +--------------------------------------------------------------------+
+
+ More detailed results can be found in the `doc' directory.
+
+ [ These timings are from LZO 0.20 ]
+
+ [ Multiply the values by 3 for performance on an Intel Pentium 133 ]
+
+ [ The assembler decompressors are even faster ]
+
+
+ Short documentation
+ -------------------
+ LZO is a block compression algorithm - it compresses and decompresses
+ a block of data. Block size must be the same for compression
+ and decompression.
+
+ LZO compresses a block of data into matches (a LZ77 sliding dictionary)
+ and runs of non-matching literals. LZO takes care about long matches
+ and long literal runs so that it produces good results on highly
+ redundant data and deals accecptable with non-compressible data.
+
+ When dealing with uncompressible data, LZO expands the input
+ block by a maximum of 16 bytes per 1024 bytes input (probably
+ only by a maximum of 8 bytes, I still have to compute the exact
+ value).
+
+ I have verified LZO using gcc 2.7.2 with Richard W.M. Jones's
+ bounds checking patches and compressed gigabytes of files when tuning
+ some parameters.
+ And I have also consulted various `lint' programs to spot potential
+ portability problems.
+ LZO is free of any known bugs.
+
+
+ The algorithms
+ --------------
+ There are (too) many algorithms implemented. But I want to support
+ unlimited backwards compatibility, so I will not reduce the LZO
+ distribution in the future (what I had planned some time ago).
+
+ As the many object files are mostly independent of each other, the size
+ overhead for an executable statically linked with the LZO library
+ is usually pretty low cause the linker will only add the modules that
+ you are actually using.
+
+ My experiments have shown that LZO1B is good with a large blocksize
+ or with very redundant data, LZO1F is good with a small blocksize or
+ with binary data and that LZO1X is often the best choice of all.
+ LZO1Y is almost identical to LZO1X - it can achieve a better compression
+ ratio on some files. LZO1F seems to compress better than LZO1C on these
+ files where LZO1C is better than LZO1B.
+ Beware, your mileage may vary.
+
+
+ Usage of the library
+ --------------------
+ Despite of its size, the basic usage of LZO is really very simple.
+
+ Let's assume you want to compress some data with LZO1X-1:
+   A) compression
+      * include <lzo1x.h>
+        call lzo_init()
+        compress your data with lzo1x_1_compress()
+      * link your application with the LZO library
+   B) decompression
+      * include <lzo1x.h>
+        call lzo_init()
+        decompress your data with lzo1x_decompress()
+      * link your application with the LZO library
+
+ The program examples/simple.c shows a fully working example.
+ See also LZO.FAQ for more information.
+
+
+ Building LZO
+ ------------
+ Beginning with version 0.21 LZO includes GNU Autoconf support,
+ and in 0.90 GNU Automake support was added - this should make the
+ building process under UNIX very unproblematic.
+ For detailed instructions see the file INSTALL.
+
+ For building under DOS, Windows 3.1/95/NT or OS/2 take a look at the
+ file b/00readme.txt.
+
+ Under Linux you can also build an ELF shared library by typing
+ 'make linux-shared'. Please note that the performance of the shared
+ library is somewhat slower, so you'd probably want to link your
+ applications with the static version (liblzo.a) anyway.
+ [tested with Linux 2.0.29 and gcc 2.7.2.1]
+
+ In case of troubles (like decompression data errors) try recompiling
+ everything without optimizations - LZO may break the optimizer
+ of your compiler. See the file BUGS.
+
+ LZO is written in ANSI C. In particular this means:
+   - your compiler must understand prototypes
+   - your compiler must understand prototypes in function pointers
+   - your preprocessor must implement #elif, #error and stringizing
+   - you must have a conforming and correct <limits.h> header
+   - you should have size_t, ptrdiff_t, <stddef.h> and other ANSI C headers
+
+
+ Portability
+ -----------
+ I have built and tested LZO successfully on a variety of platforms
+ including DOS (16 + 32 bit), Windows 3.1 (16 bit), Windows 95,
+ Windows NT, Linux, HPUX and a DEC Alpha workstation (64 bit).
+
+ LZO is also reported to work under AIX, IRIX, ConvexOS, SunOS,
+ Solaris and VxWorks.
+
+
+ The future
+ ----------
+ LZO is out for a while and it seems the library is pretty stable.
+
+ Here is what I'm planning for the next months. No promises, though...
+
+ - LZOP (the LZO packer, similiar to gzip) will be available soon
+ - improve documentation
+ - check if gcc optimizer problem is fixed under IRIX
+ - acutally use libtool to build shared libraries
+ - interfaces to Perl, Java and Python
+ - a Java version of LZO1X-1
+ - a stream interface (compatible to zlib) would be nice (and slow ?)
+
+
+ Some comments about the source code
+ -----------------------------------
+ Be warned: the main source code in the `src' directory is a
+ real pain to understand as I've experimented with hundreds of slightly
+ different versions. It contains many #if and some gotos, and
+ is completely optimized for speed and not for readability.
+ Code sharing of the different algorithms is implemented by stressing
+ the preprocessor - this can be really confusing. Lots of marcos and
+ assertions don't make things better.
+
+ Nevertheless the sources compile very quiet on a variety of
+ compilers with the highest warning levels turned on, even
+ in C++ mode.
+
+
+ Copyright
+ ---------
+ LZO is Copyright (C) 1996, 1997 Markus Franz Xaver Johannes Oberhumer
+
+ LZO is distributed under the terms of the GNU General Public License (GPL).
+ See the file COPYING.
+
+ Special licenses for commercial and other applications which
+ are not willing to accept the GNU General Public License
+ are available by contacting the author.
+
+
+
+
+-----BEGIN PGP SIGNATURE-----
+Version: 2.6.3i
+Charset: noconv
+
+iQCVAwUBM8jrXm10fyLu8beJAQF+PAQAyW3vmJVdfpiOteX89yRx3mLboHqk2FV6
+QfDnkfLhSnxqc6LT5zyOWkisDFkNjaEK7DnbhS7jg+pa3oBhHN7p8n9QrXfz7fia
+yzZ/1d+JCGH6Vfm0iz2xlge7a0NTanf5Y31ZpyE2UwM9UK3KCaXnBq16BJLwHRZS
+DxefmCzBh9k=
+=Z8NN
+-----END PGP SIGNATURE-----
