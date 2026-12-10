@@ -2178,6 +2178,13 @@ bundler xbelogo\saveimage.rdf -o xbelogo\saveimage.xbx
 					RelativePath=".\xbmc\network\UdpClient.h">
 				</File>
 				<File
+					RelativePath=".\xbmc\network\DiscordPresence.cpp">
+				</File>
+				<File
+					RelativePath=".\xbmc\network\DiscordPresence.h">
+				</File>
+
+				<File
 					RelativePath=".\xbmc\network\WebServer.cpp">
 				</File>
 				<File
