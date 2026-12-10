@@ -109,6 +109,9 @@
 
 #include <boost/array.hpp>
 
+// Discord Rich Presence
+#include "network/DiscordPresence.h"
+
 using namespace std;
 
 #define clamp(x) (x) > 255.f ? 255 : ((x) < 0 ? 0 : (BYTE)(x+0.5f)) // Valid ranges: brightness[-1 -> 1 (0 is default)] contrast[0 -> 2 (1 is default)]  gamma[0.5 -> 3.5 (1 is default)] default[ramp is linear]
@@ -3170,6 +3173,9 @@ void CUtil::RunXBE(const char* szPath1, char* szParameters, F_VIDEO ForceVideo, 
       CServiceBroker::GetSettingsComponent()->GetProfileManager()->GetMasterProfile().getLockMode() != LOCK_MODE_EVERYONE)
     if (!g_passwordManager.IsMasterLockUnlocked(true))
       return;
+
+  // Discord Rich Presence: tell the PC what we're launching (game launches only)
+  CDiscordPresence::OnLaunchXBE(szPath1, pData != NULL);
 
   /// \brief Runs an executable file
   /// \param szPath1 Path of executeable to run

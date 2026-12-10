@@ -134,6 +134,9 @@
 #include <boost/bind.hpp>
 #include <boost/move/make_unique.hpp>
 
+// Discord Rich Presence
+#include "network/DiscordPresence.h"
+
 using namespace ADDON;
 using namespace XFILE;
 #ifdef HAS_OPTICAL_DRIVE
@@ -647,6 +650,9 @@ bool CApplication::Initialize()
   CServiceBroker::GetRepositoryUpdater().Start();
   if (!profileManager->UsingLoginScreen())
     CServiceBroker::GetServiceAddons().Start();
+
+  // Discord Rich Presence: clear status from the last game (if enabled)
+  CDiscordPresence::SendIdle();
 
   CLog::Log(LOGINFO, "initialize done");
 

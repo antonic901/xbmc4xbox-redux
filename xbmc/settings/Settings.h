@@ -218,6 +218,10 @@ public:
   static const char* SETTING_SERVICES_TIMESERVER_ADDRESS;
   static const char* SETTING_SMB_WINSSERVER;
   static const char* SETTING_SMB_WORKGROUP;
+  static const char* SETTING_SERVICES_DISCORD;
+  static const char* SETTING_SERVICES_DISCORD_SERVER;
+  static const char* SETTING_SERVICES_DISCORD_PORT;
+  static const char* SETTING_SERVICES_DISCORD_CLEAR;
   static const char* SETTING_VIDEOSCREEN_RESOLUTION;
   static const char* SETTING_VIDEOSCREEN_GUICALIBRATION;
   static const char* SETTING_VIDEOSCREEN_FLICKERFILTER;

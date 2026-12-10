@@ -14754,6 +14754,34 @@ msgctxt "#38906"
 msgid "Insignia"
 msgstr ""
 
+msgctxt "#38910"
+msgid "Discord Rich Presence"
+msgstr ""
+
+msgctxt "#38911"
+msgid "Sends the title ID of launched games to a PC running an xbdStats-compatible server, which updates your Discord presence."
+msgstr ""
+
+msgctxt "#38912"
+msgid "Enable Discord Rich Presence"
+msgstr ""
+
+msgctxt "#38913"
+msgid "Disabled by default. Packets are plain UDP on your local network, with no authentication."
+msgstr ""
+
+msgctxt "#38914"
+msgid "IP address"
+msgstr ""
+
+msgctxt "#38915"
+msgid "UDP port"
+msgstr ""
+
+msgctxt "#38916"
+msgid "Clear presence when Xodi starts"
+msgstr ""
+
 #empty strings from id 38791 to 38999
 
 msgctxt "#38973"

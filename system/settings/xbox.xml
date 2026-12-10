@@ -433,6 +433,41 @@
         </setting>
       </group>
     </category>
+    <category id="discord" label="38910" help="38911">
+      <group id="1">
+        <setting id="services.discordpresence" type="boolean" label="38912" help="38913">
+          <level>1</level>
+          <default>false</default>
+          <control type="toggle" />
+        </setting>
+        <setting id="services.discordserver" type="string" label="38914" help="">
+          <level>1</level>
+          <default></default>
+          <constraints><allowempty>true</allowempty></constraints>
+          <dependencies>
+            <dependency type="enable" setting="services.discordpresence">true</dependency>
+          </dependencies>
+          <control type="edit" format="ip" />
+        </setting>
+        <setting id="services.discordport" type="integer" label="38915" help="">
+          <level>2</level>
+          <default>1102</default>
+          <constraints><minimum>1</minimum><step>1</step><maximum>65535</maximum></constraints>
+          <dependencies>
+            <dependency type="enable" setting="services.discordpresence">true</dependency>
+          </dependencies>
+          <control type="edit" format="integer" />
+        </setting>
+        <setting id="services.discordclear" type="boolean" label="38916" help="">
+          <level>2</level>
+          <default>false</default>
+          <dependencies>
+            <dependency type="enable" setting="services.discordpresence">true</dependency>
+          </dependencies>
+          <control type="toggle" />
+        </setting>
+      </group>
+    </category>
   </section>
   <section id="system">
     <category id="general" label="128" help="">
