@@ -655,6 +655,7 @@ add_executable(xbmc
   xbmc/platform/xbox/stdio_utf8.cpp
   xbmc/platform/xbox/strptime.cpp
   xbmc/platform/xbox/strverscmp.cpp
+  xbmc/platform/xbox/xdk/RxdkCompatibility.c
   xbmc/platform/xbox/XBAudioConfig.cpp
   xbmc/platform/xbox/xbeheader.cpp
   xbmc/platform/xbox/XBInputEx.cpp
