@@ -8802,8 +8802,16 @@ int CGUIInfoManager::TranslateSingleString(const std::string &strCondition, bool
     }
     else if (cat.name == "system")
     {
-      for (size_t i = 0; i < sizeof(system_labels) / sizeof(infomap); ++i)
+#ifdef HAS_XBOX_HARDWARE
+      if (prop.name == "controllerport" && prop.num_params() == 1)
       {
+        const std::string &xparam = prop.param();
+        if (xparam.size() == 1 && xparam[0] >= '1' && xparam[0] <= '4')
+          return SYSTEM_CONTROLLER_PORT_1 + (xparam[0] - '1');
+      }
+#endif
+      for (size_t i = 0; i < sizeof(system_labels) / sizeof(infomap); ++i)
+        {
         const infomap& system_label = system_labels[i];
         if (prop.name == system_label.str)
           return system_label.val;
