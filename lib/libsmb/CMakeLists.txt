@@ -1,3 +1,5 @@
+cmake_minimum_required(VERSION 3.0.0 FATAL_ERROR)
+
 add_library(smb STATIC
   libsamba/source/dynconfig.c
   libsamba/source/intl/lang_tdb.c

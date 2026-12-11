@@ -35,15 +35,6 @@
 /* Define to 1 if your compiler supports __func__ */
 #define HAVE___FUNC__ 0
 
-/* bool type - Xbox 360 XDK compiler (VS 2005 era) doesn't have stdbool.h in C mode */
-#ifndef __cplusplus
-#ifndef bool
-#define bool int
-#define true (!0)
-#define false 0
-#endif
-#endif
-
 /* Define to 1 if you have usable assert() */
 #define HAVE_ASSERT 1
 
@@ -146,7 +137,7 @@
 
 /* Use our bundled tsearch (no system search.h) */
 /* #undef MHD_USE_SYS_TSEARCH */
-/* #undef HAVE_SEARCH_H */
+#define HAVE_SEARCH_H 1
 
 /* ================================================================ */
 /*  Available Headers                                                */
@@ -162,14 +153,14 @@
 #define HAVE_MEMORY_H     1
 
 /* Xbox 360 XDK has Winsock via winsockx.h (included via xtl.h path) */
-#define HAVE_WINSOCK2_H   1
+/* #undef HAVE_WINSOCK2_H */
 
 /* NOT available on Xbox 360 */
-/* #undef HAVE_STDBOOL_H */
-/* #undef HAVE_INTTYPES_H */
-/* #undef HAVE_UNISTD_H */
-/* #undef HAVE_FCNTL_H */
-/* #undef HAVE_SIGNAL_H */
+#define HAVE_STDBOOL_H 1
+#define HAVE_INTTYPES_H 1
+#define HAVE_UNISTD_H 1
+#define HAVE_FCNTL_H 1
+#define HAVE_SIGNAL_H 1
 /* #undef HAVE_ARPA_INET_H */
 /* #undef HAVE_NETDB_H */
 /* #undef HAVE_NETINET_IN_H */
@@ -241,6 +232,6 @@
 /* #undef HAVE_FREEBSD_SENDFILE */
 
 /* No itoa but have _itoa */
-/* #undef HAVE_ITOA */
+#define HAVE_ITOA 1
 
 #endif /* MHD_CONFIG_H */

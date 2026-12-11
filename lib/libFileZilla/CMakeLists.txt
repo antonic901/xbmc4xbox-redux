@@ -1,3 +1,7 @@
+cmake_minimum_required(VERSION 3.0.0 FATAL_ERROR)
+
+get_filename_component(RXDK_SAMPLE_COMMON "${RXDK_CLI}/../../samples/RxdkSamples/Common" ABSOLUTE)
+
 add_library(filezilla STATIC
   ${RXDK_SAMPLE_COMMON}/Src/xbinput.cpp
   XBFileZilla.cpp
