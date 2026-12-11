@@ -34,6 +34,7 @@
 #include <functional>
 #include <iterator>
 #include <memory>
+#include <cctype>
 
 using namespace KODI::GUILIB;
 using namespace KODI::GUILIB::GUIINFO;
@@ -8802,8 +8803,76 @@ int CGUIInfoManager::TranslateSingleString(const std::string &strCondition, bool
     }
     else if (cat.name == "system")
     {
-      for (size_t i = 0; i < sizeof(system_labels) / sizeof(infomap); ++i)
+#ifdef HAS_XBOX_HARDWARE
+      if (prop.num_params() == 1)
       {
+        const std::string &xparam = prop.param();
+        if (prop.name == "controllerport" && xparam.size() == 1 && xparam[0] >= '1' && xparam[0] <= '4')
+          return SYSTEM_CONTROLLER_PORT_1 + (xparam[0] - '1');
+
+        const char drive = xparam.empty() ? 0 : static_cast<char>(std::toupper(static_cast<unsigned char>(xparam[0])));
+        int idx = -1;
+        switch (drive)
+        {
+          case 'C': idx = 0; break;
+          case 'E': idx = 1; break;
+          case 'F': idx = 2; break;
+          case 'G': idx = 3; break;
+          case 'X': idx = 4; break;
+          case 'Y': idx = 5; break;
+          case 'Z': idx = 6; break;
+        }
+        if (idx >= 0)
+        {
+          static const int freeSpace[]    = { SYSTEM_FREE_SPACE_C, SYSTEM_FREE_SPACE_E, SYSTEM_FREE_SPACE_F, SYSTEM_FREE_SPACE_G, SYSTEM_FREE_SPACE_X, SYSTEM_FREE_SPACE_Y, SYSTEM_FREE_SPACE_Z };
+          static const int usedSpace[]    = { SYSTEM_USED_SPACE_C, SYSTEM_USED_SPACE_E, SYSTEM_USED_SPACE_F, SYSTEM_USED_SPACE_G, SYSTEM_USED_SPACE_X, SYSTEM_USED_SPACE_Y, SYSTEM_USED_SPACE_Z };
+          static const int totalSpace[]   = { SYSTEM_TOTAL_SPACE_C, SYSTEM_TOTAL_SPACE_E, SYSTEM_TOTAL_SPACE_F, SYSTEM_TOTAL_SPACE_G, SYSTEM_TOTAL_SPACE_X, SYSTEM_TOTAL_SPACE_Y, SYSTEM_TOTAL_SPACE_Z };
+          if (prop.name == "freespace")
+            return freeSpace[idx];
+          if (prop.name == "usedspace")
+            return usedSpace[idx];
+          if (prop.name == "totalspace")
+            return totalSpace[idx];
+          if (idx < 4)
+          {
+            static const int usedPercent[] = { SYSTEM_USED_SPACE_PERCENT_C, SYSTEM_USED_SPACE_PERCENT_E, SYSTEM_USED_SPACE_PERCENT_F, SYSTEM_USED_SPACE_PERCENT_G };
+            static const int freePercent[] = { SYSTEM_FREE_SPACE_PERCENT_C, SYSTEM_FREE_SPACE_PERCENT_E, SYSTEM_FREE_SPACE_PERCENT_F, SYSTEM_FREE_SPACE_PERCENT_G };
+            if (prop.name == "usedspacepercent")
+              return usedPercent[idx];
+            if (prop.name == "freespacepercent")
+              return freePercent[idx];
+          }
+        }
+      }
+      static const infomap xboxLegacyLabels[] = {
+        {"hddtemperature",   LCD_HDD_TEMPERATURE},
+        {"hddinfoserial",    SYSTEM_HDD_SERIAL},
+        {"hddinfomodel",     SYSTEM_HDD_MODEL},
+        {"hddinfofirmware",  SYSTEM_HDD_FIRMWARE},
+        {"hddbootdate",      SYSTEM_HDD_BOOTDATE},
+        {"hddcyclecount",    SYSTEM_HDD_CYCLECOUNT},
+        {"dvdinfomodel",     SYSTEM_DVD_MODEL},
+        {"dvdinfofirmware",  SYSTEM_DVD_FIRMWARE},
+        {"dvdzone",          SYSTEM_DVD_ZONE},
+        {"dvdtraystate",     SYSTEM_DVD_TRAY_STATE},
+        {"xboxversion",      SYSTEM_XBOX_VERSION},
+        {"xboxproduceinfo",  SYSTEM_XBOX_PRODUCE_INFO},
+        {"xboxserial",       SYSTEM_XBOX_SERIAL},
+        {"bios",             SYSTEM_XBOX_BIOS},
+        {"modchip",          SYSTEM_XBOX_MODCHIP},
+        {"avpackinfo",       SYSTEM_AV_PACK_INFO},
+      };
+      if (prop.num_params() == 0)
+      {
+        for (size_t i = 0; i < sizeof(xboxLegacyLabels) / sizeof(infomap); ++i)
+        {
+          if (prop.name == xboxLegacyLabels[i].str)
+            return xboxLegacyLabels[i].val;
+        }
+      }
+#endif
+        for (size_t i = 0; i < sizeof(system_labels) / sizeof(infomap); ++i)
+        {
         const infomap& system_label = system_labels[i];
         if (prop.name == system_label.str)
           return system_label.val;
