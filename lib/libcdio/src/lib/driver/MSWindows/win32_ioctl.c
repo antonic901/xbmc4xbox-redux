@@ -794,7 +794,7 @@ get_mcn_win32ioctl (const _img_private_t *env) {
 		       &dwBytesReturned, NULL ) == 0 ) {
     cdio_warn( "could not read Q Channel at track %d", 1);
   } else if (mcn.Mcval) 
-    return strdup(mcn.MediaCatalog);
+    return strdup((const char*)mcn.MediaCatalog);
   return NULL;
 }
 

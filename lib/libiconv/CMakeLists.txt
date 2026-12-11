@@ -1,3 +1,5 @@
+cmake_minimum_required(VERSION 3.0.0 FATAL_ERROR)
+
 add_library(iconv STATIC
   src/lib/iconv.c
   src/lib/relocatable.c

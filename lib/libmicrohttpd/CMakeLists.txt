@@ -1,3 +1,5 @@
+cmake_minimum_required(VERSION 3.0.0 FATAL_ERROR)
+
 add_library(microhttpd STATIC
   compat/GetTickCount64.c
   source/basicauth.c
@@ -24,9 +26,12 @@ target_compile_definitions(microhttpd PRIVATE
   _LIB
   MHD_W32LIB
   BUILDING_MHD_LIB
+  _XBOX
 )
+
 target_include_directories(microhttpd PRIVATE
   compat
   include
 )
+
 target_compile_options(microhttpd PRIVATE -include xbox360_prefix.h)

@@ -1,3 +1,5 @@
+cmake_minimum_required(VERSION 3.0.0 FATAL_ERROR)
+
 add_library(cdio STATIC
   src/lib/XBOX/NTScsi.cpp
   src/lib/cdda_interface/common_interface.c
@@ -49,10 +51,13 @@ target_compile_definitions(cdio PRIVATE
   _CONSOLE
   HAVE_CONFIG_H
   MSVC
+  _XBOX
 )
+
 target_include_directories(cdio PRIVATE
   src/lib/XBOX
   src/include
   src/lib
   src/lib/driver
+  ./
 )

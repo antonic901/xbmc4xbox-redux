@@ -1,3 +1,5 @@
+cmake_minimum_required(VERSION 3.0.0 FATAL_ERROR)
+
 add_library(freetype STATIC
   builds/xbox/ftdebug.c
   src/autofit/autofit.c

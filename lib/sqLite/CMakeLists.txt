@@ -1,3 +1,5 @@
+cmake_minimum_required(VERSION 3.0.0 FATAL_ERROR)
+
 add_library(sqlite3 STATIC
   src/alter.c
   src/analyze.c

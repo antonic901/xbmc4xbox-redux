@@ -1,3 +1,5 @@
+cmake_minimum_required(VERSION 3.0.0 FATAL_ERROR)
+
 add_library(fribidi STATIC
   src/fribidi-arabic.c
   src/fribidi-bidi-types.c
