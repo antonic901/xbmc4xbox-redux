@@ -190,18 +190,18 @@ std::string CSysInfoJob::GetVideoEncoder()
 #ifndef _XBOX
   return "GPU: " + g_Windowing.GetRenderRenderer();
 #else
-  int iTemp;
-  if (HalReadSMBusValue(XKUtils::SMBDEV_VIDEO_ENCODER_CONNEXANT,XKUtils::VIDEO_ENCODER_CMD_DETECT,0,(LPBYTE)&iTemp)==0)
+  ULONG iTemp;
+  if (HalReadSMBusValue(XKUtils::SMBDEV_VIDEO_ENCODER_CONNEXANT,XKUtils::VIDEO_ENCODER_CMD_DETECT,0,&iTemp)==0)
   {
     CLog::Log(LOGDEBUG, "Video Encoder: CONNEXANT");
     return "CONNEXANT";
   }
-  if (HalReadSMBusValue(XKUtils::SMBDEV_VIDEO_ENCODER_FOCUS,XKUtils::VIDEO_ENCODER_CMD_DETECT,0,(LPBYTE)&iTemp)==0)
+  if (HalReadSMBusValue(XKUtils::SMBDEV_VIDEO_ENCODER_FOCUS,XKUtils::VIDEO_ENCODER_CMD_DETECT,0,&iTemp)==0)
   {
     CLog::Log(LOGDEBUG, "Video Encoder: FOCUS");
     return "FOCUS";
   }
-  if (HalReadSMBusValue(XKUtils::SMBDEV_VIDEO_ENCODER_XCALIBUR,XKUtils::VIDEO_ENCODER_CMD_DETECT,0,(LPBYTE)&iTemp)==0)
+  if (HalReadSMBusValue(XKUtils::SMBDEV_VIDEO_ENCODER_XCALIBUR,XKUtils::VIDEO_ENCODER_CMD_DETECT,0,&iTemp)==0)
   {
     CLog::Log(LOGDEBUG, "Video Encoder: XCALIBUR");
     return "XCALIBUR";
@@ -570,7 +570,7 @@ void CSysInfo::WriteTXTInfoFile()
       strcat(tmpFileStr,  "\r\nXBOX Version = \t\tV1.6");
     //Get Kernel Version
     ZeroMemory(tmpData, SYSINFO_TMP_SIZE);
-    sprintf(tmpData, "\r\nKernel Version: \t%d.%d.%d.%d", XboxKrnlVersion->VersionMajor,XboxKrnlVersion->VersionMinor,XboxKrnlVersion->Build,XboxKrnlVersion->Qfe);
+    sprintf(tmpData, "\r\nKernel Version: \t%d.%d.%d.%d", XboxKrnlVersion.Major,XboxKrnlVersion.Minor,XboxKrnlVersion.Build,XboxKrnlVersion.Qfe);
     strcat(tmpFileStr, tmpData);
 
     //Get Memory Status
@@ -578,7 +578,7 @@ void CSysInfo::WriteTXTInfoFile()
     ZeroMemory(tmpData, SYSINFO_TMP_SIZE);
     MEMORYSTATUS stat;
     GlobalMemoryStatus( &stat );
-    ltoa(stat.dwTotalPhys/1024/1024, tmpData, 10);
+    sprintf(tmpData, "%lu", static_cast<unsigned long>(stat.dwTotalPhys / 1024 / 1024));
     strcat(tmpFileStr, tmpData);
     strcat(tmpFileStr, " MBytes");
 
@@ -845,13 +845,13 @@ bool CSysInfo::CheckBios(std::string& strDetBiosNa)
 }
 bool CSysInfo::GetXBOXVersionDetected(std::string& strXboxVer)
 {
-  unsigned int iTemp;
-  char Ver[6];
-
-  HalReadSMBusValue(0x20,0x01,0,(LPBYTE)&Ver[0]);
-  HalReadSMBusValue(0x20,0x01,0,(LPBYTE)&Ver[1]);
-  HalReadSMBusValue(0x20,0x01,0,(LPBYTE)&Ver[2]);
-  Ver[3] = 0; Ver[4] = 0; Ver[5] = 0;
+  ULONG iTemp;
+  char Ver[4] = {};
+  for (unsigned int i = 0; i < 3; ++i)
+  {
+    HalReadSMBusValue(0x20, 0x01, FALSE, &iTemp);
+    Ver[i] = static_cast<char>(iTemp);
+  }
 
   if ( strcmp(Ver,("01D")) == NULL || strcmp(Ver,("D01")) == NULL || strcmp(Ver,("1D0")) == NULL || strcmp(Ver,("0D1")) == NULL)
   { strXboxVer = "DEVKIT";  return true;}
@@ -861,7 +861,7 @@ bool CSysInfo::GetXBOXVersionDetected(std::string& strXboxVer)
   else if ( strcmp(Ver,("P05")) == NULL){ strXboxVer = "v1.1";  return true;}
   else if ( strcmp(Ver,("P11")) == NULL ||  strcmp(Ver,("1P1")) == NULL || strcmp(Ver,("11P")) == NULL )
   {
-    if (HalReadSMBusValue(0xD4,0x00,0,(LPBYTE)&iTemp)==0){  strXboxVer = "v1.4";  return true; }
+    if (HalReadSMBusValue(0xD4,0x00,0,&iTemp)==0){  strXboxVer = "v1.4";  return true; }
     else {  strXboxVer = "v1.2/v1.3";   return true;}
   }
   else if ( strcmp(Ver,("P2L")) == NULL){ strXboxVer = "v1.6";  return true;}
@@ -976,7 +976,7 @@ bool CSysInfo::GetRefurbInfo(std::string& rfi_FirstBootTime, std::string& rfi_Po
   if (ExReadWriteRefurbInfo(&xri, sizeof(XBOX_REFURB_INFO), FALSE) < 0)
     return false;
 
-  const KODI::TIME::FileTime firstBootTime = {xri.FirstBootTime.u.LowPart, static_cast<unsigned int>(xri.FirstBootTime.u.HighPart)};
+  const KODI::TIME::FileTime firstBootTime = {xri.FirstSetTime.u.LowPart, static_cast<unsigned int>(xri.FirstSetTime.u.HighPart)};
   KODI::TIME::FileTimeToSystemTime(&firstBootTime, &sys_time);
   rfi_FirstBootTime = StringUtils::Format("%d-%d-%d %d:%02d",
     sys_time.month,
@@ -1316,17 +1316,15 @@ std::string CSysInfo::MD5BufferNew(char *buffer,long PosizioneInizio,int KBytes)
 std::string CSysInfo::GetAVPackInfo()
 {
   //AV-Pack Detection PICReg(0x04)
-  int cAVPack;
-  HalReadSMBusValue(0x20,XKUtils::PIC16L_CMD_AV_PACK,0,(LPBYTE)&cAVPack);
+  ULONG cAVPack;
+  HalReadSMBusValue(0x20, XKUtils::PIC16L_CMD_AV_PACK, FALSE, &cAVPack);
 
-  if (cAVPack == XKUtils::AV_PACK_SCART) return "SCART";
-  else if (cAVPack == XKUtils::AV_PACK_HDTV) return "HDTV";
-  else if (cAVPack == XKUtils::AV_PACK_VGA) return "VGA";
-  else if (cAVPack == XKUtils::AV_PACK_RFU) return "RFU";
-  else if (cAVPack == XKUtils::AV_PACK_SVideo) return "S-Video";
-  else if (cAVPack == XKUtils::AV_PACK_Undefined) return "Undefined";
-  else if (cAVPack == XKUtils::AV_PACK_Standard) return "Standard RGB";
-  else if (cAVPack == XKUtils::AV_PACK_Missing) return "Missing or Unknown";
+  if (cAVPack == XC_AV_PACK_SCART) return "SCART";
+  else if (cAVPack == XC_AV_PACK_HDTV) return "HDTV";
+  else if (cAVPack == XC_AV_PACK_VGA) return "VGA";
+  else if (cAVPack == XC_AV_PACK_RFU) return "RFU";
+  else if (cAVPack == XC_AV_PACK_SVIDEO) return "S-Video";
+  else if (cAVPack == XC_AV_PACK_STANDARD) return "Standard RGB";
   else return "Unknown";
 }
 
@@ -1349,11 +1347,11 @@ std::string CSysInfo::SmartXXModCHIP()
 
 std::string CSysInfo::GetKernelVersion()
 {
-  int ikrnl = XboxKrnlVersion->Qfe & 67;
-  CLog::Log(LOGDEBUG, "- XBOX Kernel Qfe= %i", XboxKrnlVersion->Qfe);
+  int ikrnl = XboxKrnlVersion.Qfe & 67;
+  CLog::Log(LOGDEBUG, "- XBOX Kernel Qfe= %i", XboxKrnlVersion.Qfe);
   CLog::Log(LOGDEBUG, "- XBOX Kernel Drive FG result= %i", ikrnl);
   std::string strKernel;
-  strKernel = StringUtils::Format("%u.%u.%u.%u", XboxKrnlVersion->VersionMajor,XboxKrnlVersion->VersionMinor,XboxKrnlVersion->Build,XboxKrnlVersion->Qfe);
+  strKernel = StringUtils::Format("%u.%u.%u.%u", XboxKrnlVersion.Major,XboxKrnlVersion.Minor,XboxKrnlVersion.Build,XboxKrnlVersion.Qfe);
   return strKernel;
 }
 bool CSysInfo::HasInternet() const

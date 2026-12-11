@@ -174,7 +174,7 @@ bool CSMBDirectory::GetDirectory(const CURL& url, CFileItemList &items)
       }
 
       KODI::TIME::FileTime fileTime;
-      LONGLONG ll = Int32x32To64(lTimeDate & 0xffffffff, 10000000) + 116444736000000000ll;
+      const int64_t ll = lTimeDate * 10000000LL + 116444736000000000ll;
       fileTime.lowDateTime = (DWORD) (ll & 0xffffffff);
       fileTime.highDateTime = (DWORD)(ll >> 32);
       KODI::TIME::FileTime localTime;

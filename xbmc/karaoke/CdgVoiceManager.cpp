@@ -102,7 +102,11 @@ HRESULT CCdgChatter::Initialize(CCdgVoiceManager* pManager, DWORD dwPort, CDG_DE
   // Create the microphone device
   PXPP_DEVICE_TYPE ppDevice;
   if (m_DeviceType == HIFI_MICROPHONE)
+#if 0
     ppDevice = XDEVICE_TYPE_HIGHFIDELITY_MICROPHONE;
+#else
+    return E_NOTIMPL;
+#endif
   else if (m_DeviceType == VOICE_COMMUNICATOR)
     ppDevice = XDEVICE_TYPE_VOICE_MICROPHONE;
 
@@ -517,7 +521,11 @@ void CCdgVoiceManager::Initialize( CDG_VOICE_MANAGER_CONFIG* pConfig )
   //Update the starting voice device states
   DWORD dwComHeadMask = XGetDevices(XDEVICE_TYPE_VOICE_HEADPHONE);
   DWORD dwComMikeMask = XGetDevices(XDEVICE_TYPE_VOICE_MICROPHONE);
+#if 0
   DWORD dwHiFiMikeMask = XGetDevices(XDEVICE_TYPE_HIGHFIDELITY_MICROPHONE);
+#else
+  DWORD dwHiFiMikeMask = 0;
+#endif
 
   for (int i = 0; i < XGetPortCount(); i++)
   {
@@ -536,12 +544,12 @@ void CCdgVoiceManager::Shutdown()
 }
 HRESULT CCdgVoiceManager::CheckDeviceChanges()
 {
-  DWORD dwMicrophoneInsertions;
-  DWORD dwMicrophoneRemovals;
-  DWORD dwHeadphoneInsertions;
-  DWORD dwHeadphoneRemovals;
-  DWORD dwHiFiMicrophoneInsertions;
-  DWORD dwHiFiMicrophoneRemovals;
+  DWORD dwMicrophoneInsertions = 0;
+  DWORD dwMicrophoneRemovals = 0;
+  DWORD dwHeadphoneInsertions = 0;
+  DWORD dwHeadphoneRemovals = 0;
+  DWORD dwHiFiMicrophoneInsertions = 0;
+  DWORD dwHiFiMicrophoneRemovals = 0;
 
   // Must call XGetDevice changes to track possible removal and insertion
   // in one frame
@@ -551,9 +559,11 @@ HRESULT CCdgVoiceManager::CheckDeviceChanges()
   XGetDeviceChanges( XDEVICE_TYPE_VOICE_HEADPHONE,
                      &dwHeadphoneInsertions,
                      &dwHeadphoneRemovals );
+#if 0
   XGetDeviceChanges( XDEVICE_TYPE_HIGHFIDELITY_MICROPHONE,
                      &dwHiFiMicrophoneInsertions,
                      &dwHiFiMicrophoneRemovals );
+#endif
 
   // Update state for removals
   m_dwMicrophoneState &= ~( dwMicrophoneRemovals );

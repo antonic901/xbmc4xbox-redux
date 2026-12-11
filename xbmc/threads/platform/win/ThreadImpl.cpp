@@ -50,6 +50,7 @@ void CThread::TermHandler()
 
 void CThread::SetThreadInfo()
 {
+#if 0
   const unsigned int MS_VC_EXCEPTION = 0x406d1388;
 
 #pragma pack(push,8)
@@ -74,6 +75,7 @@ void CThread::SetThreadInfo()
   __except(EXCEPTION_EXECUTE_HANDLER)
   {
   }
+#endif
 }
 
 ThreadIdentifier CThread::GetCurrentThreadId()

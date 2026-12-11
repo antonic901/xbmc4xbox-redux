@@ -24,7 +24,8 @@
 
 #include <vector>
 
-enum AVCodecID;
+#include <libavcodec/avcodec.h>
+
 struct AVStream;
 
 class CDVDStreamInfo;

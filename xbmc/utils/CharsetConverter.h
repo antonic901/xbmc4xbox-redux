@@ -10,7 +10,6 @@
 
 #include "settings/lib/ISettingCallback.h"
 #include "utils/GlobalsHandling.h"
-#include "utils/uXstrings.h"
 
 #include <string>
 #include <utility>

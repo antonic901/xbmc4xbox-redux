@@ -335,7 +335,7 @@ INT CIoSupport::ReadSector(HANDLE hDevice, DWORD dwSector, LPSTR lpczBuffer)
   DWORD dwRead;
   DWORD dwSectorSize = 2048;
   LARGE_INTEGER Displacement;
-  Displacement.QuadPart = ((INT64)dwSector) * dwSectorSize;
+  Displacement.QuadPart = ((LONGLONG)dwSector) * dwSectorSize;
 
   for (int i = 0; i < 5; i++)
   {
@@ -427,7 +427,7 @@ VOID CIoSupport::CloseCDROM(HANDLE hDevice)
 BOOL CIoSupport::IsDebug()
 {
 #ifdef _XBOX
-  return (XboxKrnlVersion->Qfe & 0x8000) || ((DWORD)XboxHardwareInfo & 0x10);
+  return (XboxKrnlVersion.Qfe & 0x8000) || (XboxHardwareInfo.Flags & 0x10);
 #else
   return FALSE;
 #endif
@@ -497,7 +497,7 @@ bool CIoSupport::DriveExists(const char* drive)
     {
       // if the kernel is set to use partitions 6 and 7 by default
       // the g drive can exist
-      if(((XboxKrnlVersion->Qfe & 67) == 67))
+      if(((XboxKrnlVersion.Qfe & 67) == 67))
         return true;
       // not all kernel versions return 67, if the drive is bigger than
       // 137 gb drive (plus a bit of room for error), the G drive can exist

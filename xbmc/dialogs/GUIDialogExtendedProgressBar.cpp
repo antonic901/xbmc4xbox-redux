@@ -13,7 +13,7 @@
 #include "threads/SingleLock.h"
 #include "utils/TimeUtils.h"
 
-#include <boost/math/special_functions.hpp>
+#include <cmath>
 
 #define CONTROL_LABELHEADER       30
 #define CONTROL_LABELTITLE        31
@@ -43,7 +43,7 @@ void CGUIDialogProgressBarHandle::SetTitle(const std::string &strTitle)
 void CGUIDialogProgressBarHandle::SetProgress(int currentItem, int itemCount)
 {
   float fPercentage = (currentItem*100.0f)/itemCount;
-  if (!boost::math::isnan(fPercentage))
+  if (!std::isnan(fPercentage))
     m_fPercentage = std::min(100.0f, fPercentage);
 }
 

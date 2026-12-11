@@ -139,7 +139,7 @@ void XBAudioConfig::Save()
   if (!NeedsSave()) return ;
   // update the EEPROM settings
   DWORD type = REG_BINARY;
-  ExSaveNonVolatileSetting(XC_AUDIO_FLAGS, &type, (PULONG)&m_dwAudioFlags, 4);
+  ExSaveNonVolatileSetting(XC_AUDIO_FLAGS, type, (PULONG)&m_dwAudioFlags, 4);
   // check that we updated correctly
   if (m_dwAudioFlags != XGetAudioFlags())
   {

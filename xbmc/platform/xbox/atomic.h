@@ -75,41 +75,12 @@ public:
 
   void set(__int64 value)
   {
-    LARGE_INTEGER new_value;
-    new_value.QuadPart = value;
-
-    __asm
-    {
-      mov ebx, new_value.LowPart
-      mov ecx, new_value.HighPart
-      mov esi, this
-      mov eax, dword ptr [esi]
-      mov edx, dword ptr [esi + 4]
-    retry:
-      lock cmpxchg8b qword ptr [esi]
-      jnz retry
-    }
+    __atomic_store_n(&m_value, value, __ATOMIC_SEQ_CST);
   }
 
   __int64 value() const
   {
-    LARGE_INTEGER result;
-
-    __asm
-    {
-      mov esi, this
-      mov eax, dword ptr [esi]
-      mov edx, dword ptr [esi + 4]
-    retry:
-      mov ebx, eax
-      mov ecx, edx
-      lock cmpxchg8b qword ptr [esi]
-      jnz retry
-      mov result.LowPart, eax
-      mov result.HighPart, edx
-    }
-
-    return result.QuadPart;
+    return __atomic_load_n(&m_value, __ATOMIC_SEQ_CST);
   }
 
 private:

@@ -55,7 +55,9 @@ WIN32 is still required for the locale module.
 
 /* Windows CE does not have these */
 #ifndef MS_WINCE
+#if !defined(__PICOLIBC__)
 #define HAVE_IO_H
+#endif
 #define HAVE_SYS_UTIME_H
 #define HAVE_TEMPNAM
 #define HAVE_TMPFILE
@@ -70,6 +72,9 @@ WIN32 is still required for the locale module.
 
 #define HAVE_HYPOT
 #define HAVE_STRFTIME
+#if defined(__PICOLIBC__)
+#define HAVE_SNPRINTF 1
+#endif
 #define DONT_HAVE_SIG_ALARM
 #define DONT_HAVE_SIG_PAUSE
 #define LONG_BIT	32

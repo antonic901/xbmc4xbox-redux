@@ -196,43 +196,43 @@ std::string field_value::get_asString() const
     case ft_Short:
     {
       char t[10];
-      _snprintf(t, sizeof(t), "%i", short_value);
+      snprintf(t, sizeof(t), "%i", short_value);
       return t;
     }
     case ft_UShort:
     {
       char t[10];
-      _snprintf(t, sizeof(t), "%i", ushort_value);
+      snprintf(t, sizeof(t), "%i", ushort_value);
       return t;
     }
     case ft_Int:
     {
       char t[12];
-      _snprintf(t, sizeof(t), "%d", int_value);
+      snprintf(t, sizeof(t), "%d", int_value);
       return t;
     }
     case ft_UInt:
     {
       char t[12];
-      _snprintf(t, sizeof(t), "%u", uint_value);
+      snprintf(t, sizeof(t), "%u", uint_value);
       return t;
     }
     case ft_Float:
     {
       char t[16];
-      _snprintf(t, sizeof(t), "%f", static_cast<double>(float_value));
+      snprintf(t, sizeof(t), "%f", static_cast<double>(float_value));
       return t;
     }
     case ft_Double:
     {
       char t[32];
-      _snprintf(t, sizeof(t), "%f", double_value);
+      snprintf(t, sizeof(t), "%f", double_value);
       return t;
     }
     case ft_Int64:
     {
       char t[23];
-      _snprintf(t, sizeof(t), "%" PRId64, int64_value);
+      snprintf(t, sizeof(t), "%" PRId64, int64_value);
       return t;
     }
     default:
@@ -317,43 +317,43 @@ char field_value::get_asChar() const
     case ft_Short:
     {
       char t[10];
-      _snprintf(t, sizeof(t), "%i", short_value);
+      snprintf(t, sizeof(t), "%i", short_value);
       return t[0];
     }
     case ft_UShort:
     {
       char t[10];
-      _snprintf(t, sizeof(t), "%i", ushort_value);
+      snprintf(t, sizeof(t), "%i", ushort_value);
       return t[0];
     }
     case ft_Int:
     {
       char t[12];
-      _snprintf(t, sizeof(t), "%d", int_value);
+      snprintf(t, sizeof(t), "%d", int_value);
       return t[0];
     }
     case ft_UInt:
     {
       char t[12];
-      _snprintf(t, sizeof(t), "%u", uint_value);
+      snprintf(t, sizeof(t), "%u", uint_value);
       return t[0];
     }
     case ft_Float:
     {
       char t[16];
-      _snprintf(t, sizeof(t), "%f", static_cast<double>(float_value));
+      snprintf(t, sizeof(t), "%f", static_cast<double>(float_value));
       return t[0];
     }
     case ft_Double:
     {
       char t[32];
-      _snprintf(t, sizeof(t), "%f", double_value);
+      snprintf(t, sizeof(t), "%f", double_value);
       return t[0];
     }
     case ft_Int64:
     {
       char t[24];
-      _snprintf(t, sizeof(t), "%" PRId64, int64_value);
+      snprintf(t, sizeof(t), "%" PRId64, int64_value);
       return t[0];
     }
     default:
@@ -661,7 +661,7 @@ int64_t field_value::get_asInt64() const
   {
     case ft_String:
     {
-      return _atoi64(str_value.c_str());
+      return std::atoll(str_value.c_str());
     }
     case ft_Boolean:
     {

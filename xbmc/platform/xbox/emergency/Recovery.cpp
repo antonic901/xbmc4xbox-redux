@@ -51,8 +51,8 @@ void CRecovery::Launch()
   const char* szFileName = strrchr(szRoot, '\\');
 
   char szPath[MAX_PATH], szXbe[MAX_PATH];
-  _snprintf(szPath, sizeof(szPath), "%.*s", (int)(szFileName - szRoot), szRoot);
-  _snprintf(szXbe, sizeof(szXbe), "d:\\%s", szFileName + 1);
+  snprintf(szPath, sizeof(szPath), "%.*s", (int)(szFileName - szRoot), szRoot);
+  snprintf(szXbe, sizeof(szXbe), "d:\\%s", szFileName + 1);
 
   LAUNCH_DATA data = {};
   memcpy(data.Data, recoveryLaunchData, sizeof(recoveryLaunchData));

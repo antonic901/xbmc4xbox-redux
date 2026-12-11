@@ -214,9 +214,11 @@ CApplication::~CApplication(void)
   DeregisterComponent(typeid(CApplicationActionListeners));
 }
 
+#if 0
 extern "C" void __stdcall init_emu_environ();
 extern "C" void __stdcall update_emu_environ();
 extern "C" void __stdcall cleanup_emu_environ();
+#endif
 
 LONG WINAPI CApplication::UnhandledExceptionFilter(struct _EXCEPTION_POINTERS *ExceptionInfo)
 {
@@ -290,8 +292,10 @@ bool CApplication::Create()
 
   CDirectory::Create("special://xbmc/addons");
 
+#if 0
   // Init our DllLoaders emu env
   init_emu_environ();
+#endif
 
   /* install win32 exception translator, win32 exceptions
    * can now be caught using c++ try catch */
@@ -317,7 +321,9 @@ bool CApplication::Create()
   CDirectory::Create(profileManager->GetProfileUserDataFolder());
   profileManager->CreateProfileFolders();
 
+#if 0
   update_emu_environ();//apply the GUI settings
+#endif
 
   if (!m_ServiceManager->InitStageTwo(
           settingsComponent->GetProfileManager()->GetProfileUserDataFolder()))
@@ -1613,7 +1619,9 @@ bool CApplication::Stop(int exitCode)
     success = false;
   }
 
+#if 0
   cleanup_emu_environ();
+#endif
 
   KODI::TIME::Sleep(200);
 

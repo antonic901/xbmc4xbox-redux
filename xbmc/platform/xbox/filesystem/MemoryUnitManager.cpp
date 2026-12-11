@@ -41,28 +41,6 @@ using namespace XFILE;
 typedef STRING OBJECT_STRING;
 typedef PSTRING POBJECT_STRING;
 
-extern "C"
-{
-    XBOXAPI NTSTATUS WINAPI
-MU_CreateDeviceObject(
-    IN  ULONG            Port,
-    IN  ULONG            Slot,
-    IN  POBJECT_STRING  DeviceName
-    );
-
-    XBOXAPI VOID WINAPI
-MU_CloseDeviceObject(
-    IN  ULONG  Port,
-    IN  ULONG  Slot
-    );
-
-    XBOXAPI PDEVICE_OBJECT WINAPI
-MU_GetExistingDeviceObject(
-    IN  ULONG  Port,
-    IN  ULONG  Slot
-    );
-};
-
 CMemoryUnitManager g_memoryUnitManager;
 
 CMemoryUnitManager::CMemoryUnitManager()

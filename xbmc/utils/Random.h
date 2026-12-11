@@ -9,6 +9,7 @@
 #pragma once
 
 #include <algorithm>
+#include <random>
 
 namespace KODI
 {
@@ -17,7 +18,9 @@ namespace UTILS
 template<class TIterator>
 void RandomShuffle(TIterator begin, TIterator end)
 {
-  std::random_shuffle(begin, end);
+  std::random_device rd;
+  std::mt19937 mt(rd());
+  std::shuffle(begin, end, mt);
 }
 }
 }

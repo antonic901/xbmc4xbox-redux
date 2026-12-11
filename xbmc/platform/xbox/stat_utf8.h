@@ -22,9 +22,9 @@
 #ifndef STAT_UTF8_H__
 #define STAT_UTF8_H__
 
-#define stat64 __stat64
+#include <sys/stat.h>
 
-extern int stat64_utf8(const char* __file, struct stat64* __buf);
+extern int stat64_utf8(const char* path, struct stat* buffer);
 
 #endif //STAT_UTF8_H__
 

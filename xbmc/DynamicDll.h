@@ -240,13 +240,13 @@ public: \
 #define ALS(a) ((sizeof(a)+3)&~3)
 #define DEFINE_FUNC_PART1(result, linkage, name, args) \
   private:                                             \
-    typedef result (linkage * name##_type)##args;      \
+    typedef result (linkage * name##_type) args;      \
     union { \
       name##_type m_##name;                            \
       void*       m_##name##_ptr;                      \
     }; \
   public:                                              \
-    virtual result name##args
+    virtual result name args
 
 #define DEFINE_FUNC_PART2(size) \
   {                             \
@@ -259,7 +259,7 @@ public: \
     }
 
 #define DEFINE_FUNC_PART3(name,args) \
-    m_##name##args;                  \
+    m_##name args;                  \
     __asm {                          \
       __asm mov esp,[o]              \
     }                                \

@@ -71,8 +71,10 @@ void SetupDriveLetters()
 
 void main()
 {
+#if 0
   //floating point precision to 24 bits (faster performance)
   _controlfp(_PC_24, _MCW_PC);
+#endif
 
   SetupDriveLetters();
 
@@ -143,8 +145,8 @@ void main()
     const char* szFileName = strrchr(szRoot, '\\');
 
     char szPath[MAX_PATH], szXbe[MAX_PATH];
-    _snprintf(szPath, sizeof(szPath), "%.*s", (int)(szFileName - szRoot), szRoot);
-    _snprintf(szXbe, sizeof(szXbe), "d:\\%s", szFileName + 1);
+    snprintf(szPath, sizeof(szPath), "%.*s", (int)(szFileName - szRoot), szRoot);
+    snprintf(szXbe, sizeof(szXbe), "d:\\%s", szFileName + 1);
 
     CIoSupport::RemapDriveLetter("D", szPath);
     XLaunchNewImage(szXbe, NULL);

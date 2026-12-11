@@ -24,7 +24,7 @@
 #define _ogg_realloc realloc
 #define _ogg_free    free
 
-#ifdef _WIN32 
+#if defined(_WIN32) || defined(_XBOX) 
 
 #  ifndef __GNUC__
    /* MSVC/Borland */

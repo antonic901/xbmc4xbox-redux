@@ -688,16 +688,17 @@ BOOL CSNTPClient::GetServerTime(LPCTSTR pszHostName, NtpServerResponse& response
 
 BOOL CSNTPClient::SetClientTime(const CNtpTime& NewTime)
 {
-  BOOL bSuccess = FALSE;
   SYSTEMTIME st = NewTime;
-  SYSTEMTIME prevTime;
-  GetSystemTime(&prevTime);
+  FILETIME ft;
 
-  FILETIME stNew, stOld;
-  SystemTimeToFileTime(&st, &stNew);
-  SystemTimeToFileTime(&prevTime, &stOld);
-  bSuccess = NtSetSystemTime(&stNew, &stOld);
-  return bSuccess;
+  if (!SystemTimeToFileTime(&st, &ft))
+    return FALSE;
+
+  LARGE_INTEGER liNew, liOld;
+  liNew.LowPart = ft.dwLowDateTime;
+  liNew.HighPart = ft.dwHighDateTime;
+
+  return NT_SUCCESS(NtSetSystemTime(&liNew, &liOld));
 }
 
 

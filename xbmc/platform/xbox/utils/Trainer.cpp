@@ -218,7 +218,7 @@ CTrainer::~CTrainer()
 bool CTrainer::InstallTrainer(CTrainer& trainer)
 {
   bool Found = false;
-#ifdef HAS_XBOX_HARDWARE
+#if 0
   unsigned char *xboxkrnl = (unsigned char *)KERNEL_START_ADDRESS;
   unsigned char *hackptr = (unsigned char *)KERNEL_STORE_ADDRESS;
   void *ourmemaddr = NULL; // pointer used to allocated trainer mem
