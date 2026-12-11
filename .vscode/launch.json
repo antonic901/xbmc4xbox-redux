@@ -1,0 +1,25 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "xbox",
+            "request": "launch",
+            "name": "Debug xbmc [Debug]",
+            "preLaunchTask": "rxdk: build+deploy",
+            "program": "${workspaceFolder}/out/xbmc.exe",
+            "pdb": "${workspaceFolder}/out/xbmc.pdb",
+            "xbePath": "xe:\\xbmc\\xbmc.xbe",
+            "bridgePath": "${extensionInstallFolder:TeamResurgent.rxdk-vscode}/sdk/tools/xboxdbg-bridge",
+            "consoleName": "${config:rxdk.defaultConsole}",
+            "reboot": false
+        },
+        {
+            "type": "xbox",
+            "request": "launch",
+            "name": "Build xbmc [Debug]",
+            "preLaunchTask": "rxdk: build",
+            "buildOnly": true,
+            "xbePath": "xe:\\xbmc\\xbmc.xbe"
+        }
+    ]
+}

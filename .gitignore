@@ -5,13 +5,18 @@ Debug/
 Debug Xbox No Memory Tracking/
 Profile/
 Profile_FastCap/
-.vscode/
+out/
+build/
+.vscode/c_cpp_properties.json
+.vscode/settings.json
 xbmc/interfaces/python/generated/
 tools/BuildDependencies/
 svn_rev.h
 saveimage.h
 saveimage.xbx
+saveimage.xpr
 titleimage.h
 titleimage.xbx
+titleimage.xpr
 *.ncb
 *.suo
