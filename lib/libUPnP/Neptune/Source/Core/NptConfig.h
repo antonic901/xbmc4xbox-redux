@@ -227,8 +227,13 @@
 #define NPT_fseek(a,b,c) fseek((a),(long)(b), (c))
 #define NPT_ftell ftell
 #endif
+#ifdef __PICOLIBC__
+#define NPT_stat stat
+#define NPT_stat_struct struct stat
+#else
 #define NPT_stat  NPT_stat_utf8
 #define NPT_stat_struct struct __stat64
+#endif
 #if defined(_WIN64)
 typedef __int64 NPT_PointerLong;
 #else

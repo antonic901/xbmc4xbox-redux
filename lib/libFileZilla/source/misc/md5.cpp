@@ -42,7 +42,7 @@ documentation and/or software.
 
 
 
-#include "stdafx.h"
+#include "StdAfx.h"
 
 
 #include "md5.h"

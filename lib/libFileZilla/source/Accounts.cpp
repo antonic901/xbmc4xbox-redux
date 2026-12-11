@@ -1,5 +1,5 @@
-#include "stdafx.h"
-#include "accounts.h"
+#include "StdAfx.h"
+#include "Accounts.h"
 
 t_directory::t_directory()
 {

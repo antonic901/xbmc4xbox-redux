@@ -4322,7 +4322,7 @@ NTSTATUS rpccli_netlogon_setup_creds(struct rpc_pipe_client *cli,
 				uint32 *neg_flags_inout);
 NTSTATUS rpccli_netlogon_logon_ctrl2(struct rpc_pipe_client *cli, TALLOC_CTX *mem_ctx,
                                   uint32 query_level);
-NTSTATUS rpccli_netlogon_getdcname(struct rpc_pipe_client *cli,
+WERROR rpccli_netlogon_getdcname(struct rpc_pipe_client *cli,
 				   TALLOC_CTX *mem_ctx, const char *mydcname,
 				   const char *domainname, fstring newdcname);
 WERROR rpccli_netlogon_dsr_getdcname(struct rpc_pipe_client *cli,

@@ -20,10 +20,10 @@
 //
 
 #include "messaging/ApplicationMessenger.h"
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "ControlSocket.h"
 #include "ServiceBroker.h"
-#include "transfersocket.h"
+#include "TransferSocket.h"
 #include "ServerThread.h"
 #include "Options.h"
 #include "Permissions.h"
@@ -1179,7 +1179,7 @@ void CControlSocket::ParseCommand()
                 Send("501 Bad parameter. Numeric value required");
                 break;
             }
-            m_transferstatus.rest=_atoi64(args.c_str());
+            m_transferstatus.rest=_ttoi64(args.c_str());
             std::string str;
             str = StringUtils::Format("350 Rest supported. Restarting at %I64d",m_transferstatus.rest);
             Send(str.c_str());
@@ -2837,7 +2837,7 @@ BOOL CControlSocket::DoUserLogin(char* sendme)
             std::string str;
             str = StringUtils::Format("Refusing connection. Reason: Maximum connection count (%d) reached for this user", user.GetUserLimit());
             SendStatus(str.c_str(),1);
-            sprintf(sendme, "421 Refusing connection. Maximum connection count reached for the user '%s'", user.user);
+            sprintf(sendme, "421 Refusing connection. Maximum connection count reached for the user '%s'", user.user.c_str());
             Send(str.c_str());
             ForceClose(-1);
             return FALSE;
@@ -2979,7 +2979,7 @@ int CControlSocket::GetSpeedLimit(int nMode)
     }
 }
 
-CControlSocket::CreateTransferSocket(CTransferSocket *pTransferSocket)
+BOOL CControlSocket::CreateTransferSocket(CTransferSocket *pTransferSocket)
 {
     /* Create socket
      * First try control connection port - 1, if that fails try

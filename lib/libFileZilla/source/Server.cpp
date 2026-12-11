@@ -20,7 +20,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "Server.h"
 #include "Options.h"
 #include "ServerThread.h"
@@ -34,9 +34,6 @@
 #include "utils/StringUtils.h"
 #include "utils/log.h"
 
-#if defined(_XBOX)
-#include "utils/Log.h"
-#endif
 
 #ifndef MB_SERVICE_NOTIFICATION
 #define MB_SERVICE_NOTIFICATION          0x00040000L
@@ -757,7 +754,7 @@ void CServer::ShowStatus(_int64 eventDate, LPCTSTR msg, int nType)
     USES_CONVERSION;
     TIME_ZONE_INFORMATION tzInfo;
     BOOL res=GetTimeZoneInformation(&tzInfo);
-    _int64 offset = tzInfo.Bias+((res==TIME_ZONE_ID_DAYLIGHT)?tzInfo.DaylightBias:tzInfo.StandardBias);
+    _int64 offset = tzInfo.Bias+((res==KODI::TIME::KODI_TIME_ZONE_ID_DAYLIGHT)?tzInfo.DaylightBias:tzInfo.StandardBias);
     offset*=60*10000000;
     eventDate-=offset;
     LPCSTR str=T2CA(msg);

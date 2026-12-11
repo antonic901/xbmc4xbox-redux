@@ -45,7 +45,9 @@ static void get_rand_seed(int *new_seed)
 {
 	*new_seed = sys_getpid();
 	if (tdb) {
-		tdb_change_int32_atomic(tdb, "INFO/random_seed", new_seed, 1);
+		int32 value = *new_seed;
+		tdb_change_int32_atomic(tdb, "INFO/random_seed", &value, 1);
+		*new_seed = value;
 	}
 }
 

@@ -19,10 +19,10 @@
 // Options.cpp: Implementierungsdatei
 //
 
-#include "stdafx.h"
-#include "options.h"
+#include "StdAfx.h"
+#include "Options.h"
 #include "version.h"
-#include "misc\MarkupSTL.h"
+#include "misc/MarkupSTL.h"
 
 #include "utils/StringUtils.h"
 

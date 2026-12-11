@@ -2,7 +2,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "AdminListenSocket.h"
 #include "AdminSocket.h"
 #include "AdminInterface.h"

@@ -47,7 +47,7 @@
 
 #include "includes.h"
 
-#ifdef _XBOX
+#if defined(_XBOX) && !defined(__PICOLIBC__)
 int kill(unsigned pid, unsigned signal)
 {
   OutputDebugString("ERROR: kill not supported");

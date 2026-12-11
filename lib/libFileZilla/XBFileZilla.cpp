@@ -21,10 +21,10 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "XBFileZilla.h"
 #include "XBFileZillaImp.h"
-#include "XBServer.h"
+#include "xbserver.h"
 
 
 CXBFileZilla::CXBFileZilla(LPCTSTR Path)

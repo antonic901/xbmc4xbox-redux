@@ -22,10 +22,10 @@
 
 #pragma once
 
-#include "xbfilezilla.h"
-#include "permissions.h"
+#include "XBFileZilla.h"
+#include "Permissions.h"
 
-#include "thread.h"
+#include "Thread.h"
 #include <boost/scoped_ptr.hpp>
 #include <vector>
 
@@ -202,6 +202,6 @@ public:
 };
 
 
-#define XBFILEZILLA(arg) (CXBFileZillaImp::GetInstance()->##arg)
+#define XBFILEZILLA(arg) (CXBFileZillaImp::GetInstance()->arg)
 
 #endif // __XBFILEZILLAIMP_H__

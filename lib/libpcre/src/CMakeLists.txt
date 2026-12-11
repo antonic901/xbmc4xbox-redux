@@ -149,45 +149,42 @@ ENDIF(PCRE_NO_RECURSE)
 # Output files
 
 CONFIGURE_FILE(config-cmake.h.in
-               ${CMAKE_BINARY_DIR}/config.h
+               ${CMAKE_CURRENT_BINARY_DIR}/config.h
                @ONLY)
 
 CONFIGURE_FILE(pcre.h.generic
-               ${CMAKE_BINARY_DIR}/pcre.h
+               ${CMAKE_CURRENT_BINARY_DIR}/pcre.h
                COPYONLY)
 
 # What about pcre-config and libpcre.pc?
 
 IF(PCRE_BUILD_PCRECPP)
 	CONFIGURE_FILE(pcre_stringpiece.h.in
-		       ${CMAKE_BINARY_DIR}/pcre_stringpiece.h
+		       ${CMAKE_CURRENT_BINARY_DIR}/pcre_stringpiece.h
 		       @ONLY)
 
 	CONFIGURE_FILE(pcrecpparg.h.in
-		       ${CMAKE_BINARY_DIR}/pcrecpparg.h
+		       ${CMAKE_CURRENT_BINARY_DIR}/pcrecpparg.h
 		       @ONLY)
 ENDIF(PCRE_BUILD_PCRECPP)
 
 # Character table generation
 
-ADD_EXECUTABLE(dftables dftables.c)
-
-GET_TARGET_PROPERTY(DFTABLES_EXE dftables LOCATION)
-
-ADD_CUSTOM_COMMAND(
-	COMMENT "Generating character tables (pcre_chartables.c) for current locale"
-	DEPENDS dftables
-	COMMAND ${DFTABLES_EXE}
-	ARGS	${CMAKE_BINARY_DIR}/pcre_chartables.c
-	OUTPUT	${CMAKE_BINARY_DIR}/pcre_chartables.c
-)
+if(CMAKE_CROSSCOMPILING)
+  configure_file(pcre_chartables.c.dist pcre_chartables.c COPYONLY)
+else()
+  add_executable(dftables dftables.c)
+  add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/pcre_chartables.c
+    COMMAND dftables ${CMAKE_CURRENT_BINARY_DIR}/pcre_chartables.c
+    DEPENDS dftables)
+endif()
 
 # Source code
 
-SET(PCRE_HEADERS ${CMAKE_BINARY_DIR}/pcre.h)
+SET(PCRE_HEADERS ${CMAKE_CURRENT_BINARY_DIR}/pcre.h)
 
 SET(PCRE_SOURCES
-	${CMAKE_BINARY_DIR}/pcre_chartables.c
+	${CMAKE_CURRENT_BINARY_DIR}/pcre_chartables.c
 	pcre_compile.c
 	pcre_config.c
 	pcre_dfa_exec.c
@@ -216,8 +213,8 @@ SET(PCREPOSIX_SOURCES pcreposix.c)
 SET(PCRECPP_HEADERS
 	pcrecpp.h
 	pcre_scanner.h
-	${CMAKE_BINARY_DIR}/pcrecpparg.h
-	${CMAKE_BINARY_DIR}/pcre_stringpiece.h
+	${CMAKE_CURRENT_BINARY_DIR}/pcrecpparg.h
+	${CMAKE_CURRENT_BINARY_DIR}/pcre_stringpiece.h
 )
 
 SET(PCRECPP_SOURCES
@@ -241,6 +238,10 @@ SET(CMAKE_INCLUDE_CURRENT_DIR 1)
 # Libraries
 
 ADD_LIBRARY(pcre ${PCRE_HEADERS} ${PCRE_SOURCES})
+
+if(CMAKE_SYSTEM_NAME STREQUAL "XboxOG")
+  return()
+endif()
 
 ADD_LIBRARY(pcreposix ${PCREPOSIX_HEADERS} ${PCREPOSIX_SOURCES})
 TARGET_LINK_LIBRARIES(pcreposix pcre)
@@ -286,7 +287,7 @@ GET_TARGET_PROPERTY(PCRETEST_EXE pcretest DEBUG_LOCATION)
 # Write out a CTest configuration file that sets some needed environment
 # variables for the test scripts.
 #
-FILE(WRITE ${CMAKE_BINARY_DIR}/CTestCustom.ctest
+FILE(WRITE ${CMAKE_CURRENT_BINARY_DIR}/CTestCustom.ctest
 "# This is a generated file.
 SET(ENV{srcdir} ${CMAKE_SOURCE_DIR})
 SET(ENV{pcregrep} ${PCREGREP_EXE})

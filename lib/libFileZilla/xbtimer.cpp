@@ -21,7 +21,7 @@
 ///////////////////////////////////////////////////////////////
 // Timer
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "xbtimer.h"
 
 

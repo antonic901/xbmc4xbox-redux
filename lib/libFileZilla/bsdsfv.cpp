@@ -123,7 +123,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 *************************************************************************/
 
-#include "stdafx.h"
+#include "StdAfx.h"
 
 #include "bsdsfv.h"
 #include "utils/StringUtils.h"
@@ -199,18 +199,12 @@ int CSfvFile::SetSfvDir(LPCTSTR dirname)
   HANDLE handle = FindFirstFile(dirstr.c_str(), &finddata);
   if (handle != INVALID_HANDLE_VALUE)
   {
-    TCHAR drive[_MAX_DRIVE];
-    TCHAR dir[_MAX_DIR];
-    TCHAR fname[_MAX_FNAME];
-    TCHAR ext[_MAX_EXT];
-
     do
     {
-      _tsplitpath(finddata.cFileName, drive, dir, fname, ext);
-      if (_tcscmp(ext, _T(".sfv")) == 0)
+      const char* extension = strrchr(finddata.cFileName, '.');
+      if (extension && strcmp(extension, ".sfv") == 0)
       {
-        newsfvname += fname;
-        newsfvname += ext;
+        newsfvname += finddata.cFileName;
 
         SetSfvFile(newsfvname.c_str());
         break;
@@ -227,15 +221,10 @@ int CSfvFile::SetSfvDir(LPCTSTR dirname)
 
 int CSfvFile::CheckFile(LPCTSTR filename, unsigned long& returnCrc)
 {
-  TCHAR drive[_MAX_DRIVE];
-  TCHAR dir[_MAX_DIR];
-  TCHAR fname[_MAX_FNAME];
-  TCHAR ext[_MAX_EXT];
-  _tsplitpath(filename, drive, dir, fname, ext);
-  std::string sfvdir = drive;
-  sfvdir += dir;
-  std::string filestr = fname;
-  filestr += ext;
+  std::string path(filename);
+  size_t split = path.find_last_of("\\/:") + 1;
+  std::string sfvdir = path.substr(0, split);
+  std::string filestr = path.substr(split);
 
   if (StringUtils::CompareNoCase(sfvdir, mSfvDir) != 0)
     SetSfvDir(sfvdir.c_str());
@@ -246,8 +235,7 @@ int CSfvFile::CheckFile(LPCTSTR filename, unsigned long& returnCrc)
   returnCrc = 0;
 
 
-  std::string name = fname;
-  name += ext;
+  const std::string& name = filestr;
   int index = 0;
     for (index = 0; index < mNrEntries; index++)
         if (strncmp (filestr.c_str(), mSfvTable[index].filename, strlen (name.c_str())) == 0)

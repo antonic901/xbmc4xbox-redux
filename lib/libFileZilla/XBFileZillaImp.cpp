@@ -21,15 +21,15 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "XBFileZillaImp.h"
 
 #include "xbserver.h"
 #include "xbnetwork.h"
 #include "Options.h"
 #include "Permissions.h"
-#include "misc\md5.h"
-#include "misc\MarkupSTL.h"
+#include "misc/md5.h"
+#include "misc/MarkupSTL.h"
 
 #include "bsdsfv.h"
 #include "utils/StringUtils.h"
@@ -399,7 +399,8 @@ std::string CXBFileZillaImp::ConvertToDrivename(LPCTSTR Dirname)
 void CXBFileZillaImp::SetFreeSpace(LPCTSTR Drivename, bool DisplayAtPrompt)
 {
   std::string drive = ConvertToDrivename(Drivename);
-  for (int i = 0; i < mFreeSpaceDrives.size(); i++)
+  size_t i;
+  for (i = 0; i < mFreeSpaceDrives.size(); i++)
     if (!StringUtils::CompareNoCase(mFreeSpaceDrives[i].mDrive, drive))
     {
       mFreeSpaceDrives[i].mDisplay = DisplayAtPrompt;

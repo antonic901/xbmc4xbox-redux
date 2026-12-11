@@ -47,7 +47,7 @@ NPT_System::GetMachineName(NPT_String& name)
     return NPT_GetEnvironment("COMPUTERNAME", name);
 }
 
-#if defined(_WIN32_WCE)
+#if defined(_WIN32_WCE) || defined(__PICOLIBC__)
 /*----------------------------------------------------------------------
 |   NPT_System::GetCurrentTimeStamp
 +---------------------------------------------------------------------*/
@@ -65,8 +65,7 @@ NPT_System::GetCurrentTimeStamp(NPT_TimeStamp& now)
     time64 -= 116444736000000000; /* convert from the Windows epoch (Jan. 1, 1601) to the 
                                    * Unix epoch (Jan. 1, 1970) */
     
-    now.m_Seconds = (NPT_Int32)(time64/10000000);
-    now.m_NanoSeconds = 100*(NPT_Int32)(time64-((unsigned __int64)now.m_Seconds*10000000));
+    now.SetNanos(time64 * 100);
 
     return NPT_SUCCESS;
 }

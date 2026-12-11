@@ -70,7 +70,12 @@
 /* ================================================================ */
 
 /* Use Win32 threads (CreateThread / CRITICAL_SECTION) */
+#ifdef __PICOLIBC__
+#define MHD_USE_POSIX_THREADS 1
+#define HAVE_PTHREAD_H 1
+#else
 #define MHD_USE_W32_THREADS 1
+#endif
 /* #undef MHD_USE_POSIX_THREADS */
 /* #undef HAVE_PTHREAD_H */
 

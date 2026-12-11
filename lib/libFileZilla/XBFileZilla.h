@@ -275,7 +275,7 @@ public:
   // Free space reporting at ftp prompt 
   // if enabled, 
   // drivename must be a valid directory path, it will be shortened to the root dir
-  // e.g. f:\media\movies will become f:\ 
+  // e.g. f:\media\movies will become the root of drive f.
   void SetFreeSpace(LPCTSTR Drivename, bool DisplayAtPrompt);
   XFSTATUS GetFreeSpace(LPCTSTR Drivename, bool& DisplayAtPrompt);
 };

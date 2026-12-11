@@ -19,12 +19,12 @@
 // TransferSocket.cpp: Implementierungsdatei
 //
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "TransferSocket.h"
 #include "ControlSocket.h"
-#include "options.h"
+#include "Options.h"
 #if defined(_XBOX)
-#include "util.h"
+#include "Util.h"
 #include "FTPSettings.h"
 #endif
 #include "ServerThread.h"

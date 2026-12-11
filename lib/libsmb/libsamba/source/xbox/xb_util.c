@@ -3,10 +3,13 @@
 
 #include <xtl.h>
 #include <stdio.h>
+#ifndef __PICOLIBC__
 #include <io.h>
+#endif
 
 static char smb_current_dir[MAX_PATH];
 
+#ifndef __PICOLIBC__
 int ftruncate(int fd, long size)
 {
 	return chsize(fd,size);
@@ -16,6 +19,8 @@ int putenv(const char* val)
 {
 	return 0;
 }
+
+#endif
 
 void SMB_Output(const char* pszFormat, ...)
 {
@@ -36,7 +41,11 @@ void SMB_Output(const char* pszFormat, ...)
  */
 #define EPOCHFILETIME (116444736000000000i64)
 
+#ifdef __PICOLIBC__
+int smb_gettimeofday(struct timeval *tv, void *tz)
+#else
 int gettimeofday(struct timeval *tv, struct timezone *tz)
+#endif
 {
   FILETIME        ft;
   LARGE_INTEGER   li;
@@ -73,6 +82,7 @@ int smb_chdir(const char *path) {
 	return 0;
 }
 
+#ifndef __PICOLIBC__
 int strcasecmp(const char *s1, const char *s2)
 {
   while (*s1 && *s2 && (tolower(*s1)==tolower(*s2)))
@@ -82,6 +92,8 @@ int strcasecmp(const char *s1, const char *s2)
   }
   return (tolower(*s1) - tolower(*s2));
 }
+
+#endif
 
 int smb_getgid()
 {
@@ -101,6 +113,7 @@ int smb_getpid()
 void smb_setgid(int id){}
 void smb_setuid(int id){}
 
+#ifndef __PICOLIBC__
 int waitpid(int pid,int *status, int options)
 {
 	return 0;
@@ -111,6 +124,8 @@ int fork()
 	return 1;
 }
 
+#endif
+
 struct group *getgrent(void)
 {
 	return NULL;
@@ -120,6 +135,7 @@ void setgrent(void){}
 
 void endgrent(void){}
 
+#ifndef __PICOLIBC__
 int getgroups(int size, int list[])
 {
 	return -1;
@@ -138,6 +154,7 @@ struct passwd *getpwent(void)
 void setpwent(void) {}
 
 void endpwent(void) {}
+#endif
 
 struct passwd *getpwnam(const char * name)
 {
@@ -149,6 +166,7 @@ struct passwd *getpwuid(uid_t uid)
 	return NULL;
 }
 
+#ifndef __PICOLIBC__
 struct group *getgrnam(const char *name)
 {
 	return NULL;
@@ -165,6 +183,8 @@ int random()
 	XNetRandom(&nr, 31);
 	return nr;
 }
+
+#endif
 
 void charset_CP437_init(void)
 {

@@ -41,7 +41,7 @@
 /*----------------------------------------------------------------------
 |   Win32 adaptation
 +---------------------------------------------------------------------*/
-#if defined(_WIN32) || defined(_XBOX)
+#if defined(_WIN32) || (defined(_XBOX) && !defined(__PICOLIBC__))
 extern int NPT_stat_utf8(const char* path, NPT_stat_struct* info);
 extern char* NPT_getcwd_utf8(char* path, unsigned int path_size);
 #define getcwd NPT_getcwd_utf8

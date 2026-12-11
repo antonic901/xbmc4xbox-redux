@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include "xbfilezilla.h"
+#include "XBFileZilla.h"
 #include "Server.h"
 #include "AdminSocket.h"
 

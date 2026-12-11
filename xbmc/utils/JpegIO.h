@@ -21,12 +21,6 @@
 #ifndef GUILIB_JPEGIO_H
 #define GUILIB_JPEGIO_H
 
-#ifdef _XBOX
-#pragma comment(lib, "lib/libjpeg-turbo/lib/libturbojpeg.lib")
-#else
-#pragma comment(lib, "../../lib/libjpeg-turbo/lib/libturbojpeg.lib")
-#endif
-
 #define XMD_H
 #include <jpeglib.h>
 //#include <DllTurboJpeg.h>

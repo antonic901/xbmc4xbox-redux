@@ -36,13 +36,6 @@
 
 #define USE_RELEASE_LIBS
 
-// our free type library (debug)
-#if defined(_DEBUG) && !defined(USE_RELEASE_LIBS)
-  #pragma comment (lib,"lib/freetype/libs/freetype2410_D.lib")
-#else
-  #pragma comment (lib,"lib/freetype/libs/freetype2410.lib")
-#endif
-
 namespace
 {
 const int VERTEX_PER_GLYPH = 4; // number of vertex for each glyph

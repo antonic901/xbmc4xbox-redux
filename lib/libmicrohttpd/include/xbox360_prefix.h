@@ -162,12 +162,14 @@ static __inline BOOL Xbox360_InitCS(CRITICAL_SECTION* cs, DWORD spin) {
 #define InitializeCriticalSectionAndSpinCount(cs, spin) Xbox360_InitCS((cs), (spin))
 
 /* Provide timespec if needed (Xbox 360 XDK doesn't have it) */
-#ifndef _TIMESPEC_DEFINED
+#if !defined(_TIMESPEC_DEFINED) && !defined(__PICOLIBC__)
 #define _TIMESPEC_DEFINED
 struct timespec {
     long tv_sec;
     long tv_nsec;
 };
 #endif
+
+ULONGLONG GetTickCount64(void);
 
 #endif /* XBOX360_PREFIX_H */

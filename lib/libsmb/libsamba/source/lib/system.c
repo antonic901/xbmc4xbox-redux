@@ -279,7 +279,7 @@ int sys_lstat(const char *fname,SMB_STRUCT_STAT *sbuf)
 	ret = lstat64(fname, sbuf);
 #elif _XBOX
 	// xbox doesn't have symbolic links, just use stat
-	ret = _stat64(fname, sbuf);
+	ret = stat64(fname, sbuf);
 #else
 	ret = lstat(fname, sbuf);
 #endif
@@ -831,7 +831,11 @@ int groups_max(void)
 
 int sys_getgroups(int setlen, gid_t *gidset)
 {
-#if !defined(HAVE_BROKEN_GETGROUPS)
+#if defined(_XBOX) && defined(__PICOLIBC__)
+	/* The Xbox runtime has no supplementary group list. */
+	errno = ENOSYS;
+	return -1;
+#elif !defined(HAVE_BROKEN_GETGROUPS)
 	return getgroups(setlen, gidset);
 #else
 
