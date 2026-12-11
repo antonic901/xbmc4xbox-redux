@@ -926,7 +926,7 @@ bool XBTimeZone::SetTimeZoneInfo(const MINI_TZI * tzi)
     usersettings->TimeZoneDltName = 0;
   usersettings->TimeZoneDltDate = tzi->DaylightDate;
 
-  return ExSaveNonVolatileSetting(XC_USER_SETTINGS, (PULONG) REG_BINARY, &eepromdata, size) >= 0;
+  return ExSaveNonVolatileSetting(XC_USER_SETTINGS, REG_BINARY, &eepromdata, size) >= 0;
 #else
   return false;
 #endif
@@ -963,7 +963,7 @@ void XBTimeZone::SetDST(BOOL bEnable)
   else
     flags |= XC_DISABLE_DST_FLAG; // DST Flag used by xboxdash
 
-  ExSaveNonVolatileSetting(XC_DST_SETTING, (PULONG) REG_DWORD, &flags, sizeof(flags));
+  ExSaveNonVolatileSetting(XC_DST_SETTING, REG_DWORD, &flags, sizeof(flags));
 #endif
 }
 

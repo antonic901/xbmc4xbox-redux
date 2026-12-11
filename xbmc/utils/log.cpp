@@ -142,7 +142,7 @@ bool CLog::Init(const char* path)
     std::string strLogFile = StringUtils::Format("%sxodi.log", path);
     std::string strLogFileOld = StringUtils::Format("%sxodi.old.log", path);
 
-    struct stat64 info;
+    struct stat info;
     if (stat64_utf8(strLogFileOld.c_str(),&info) == 0 &&
         remove_utf8(strLogFileOld.c_str()) != 0)
       return false;

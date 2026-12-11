@@ -25,8 +25,10 @@
 
 using namespace MUSIC_INFO;
 
+#if 0
 //  From EMUmsvcrt.cpp to open a file for a dll
 extern "C" FILE * dll_fopen (const char * filename, const char * mode);
+#endif
 
 COggTag::COggTag()
 {
@@ -39,6 +41,7 @@ COggTag::~COggTag()
 
 bool COggTag::Read(const std::string& strFile1)
 {
+#if 0
   if (!m_dll.Load())
     return false;
 
@@ -92,10 +95,13 @@ bool COggTag::Read(const std::string& strFile1)
   }
   m_dll.ov_clear(&vf);
   return true;
+#endif
+  return false;
 }
 
 int COggTag::GetStreamCount(const std::string& strFile)
 {
+#if 0
   if (!m_dll.Load())
     return 0;
 
@@ -113,5 +119,7 @@ int COggTag::GetStreamCount(const std::string& strFile)
   m_dll.ov_clear(&vf);
 
   return iStreams;
+#endif
+  return 0;
 }
 

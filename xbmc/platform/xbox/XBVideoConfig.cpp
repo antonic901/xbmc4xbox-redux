@@ -424,7 +424,7 @@ void XBVideoConfig::Save()
   eepVideoFlags &= ~(0x5F << 16);
   eepVideoFlags |= ((m_dwVideoFlags & 0x5F) << 16);
 
-  ExSaveNonVolatileSetting(XC_VIDEO_FLAGS, &type, (PULONG)&eepVideoFlags, 4);
+  ExSaveNonVolatileSetting(XC_VIDEO_FLAGS, type, (PULONG)&eepVideoFlags, 4);
 
   // check that we updated correctly
   if (m_dwVideoFlags != XGetVideoFlags())

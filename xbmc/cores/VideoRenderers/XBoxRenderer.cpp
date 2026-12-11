@@ -1459,7 +1459,8 @@ bool CXBoxRenderer::CreateYV12Texture(int index)
   im.plane[p] = (BYTE*)dwTextureSize;
                    XGSetTextureHeader(im.width             , im.height>>1             , 1, 0, D3DFMT_LIN_L8, 0, fields[2][p], dwTextureSize + stride, stride<<1);
                    XGSetTextureHeader(im.width             , im.height>>1             , 1, 0, D3DFMT_LIN_L8, 0, fields[1][p], dwTextureSize,          stride<<1);
-  dwTextureSize += XGSetTextureHeader(im.width             , im.height                , 1, 0, D3DFMT_LIN_L8, 0, fields[0][p], dwTextureSize,          stride);
+                   XGSetTextureHeader(im.width             , im.height                , 1, 0, D3DFMT_LIN_L8, 0, fields[0][p], dwTextureSize,          stride);
+  dwTextureSize += stride * im.height;
 
   /* U */
   p = 1;
@@ -1467,7 +1468,8 @@ bool CXBoxRenderer::CreateYV12Texture(int index)
   im.plane[p] = (BYTE*)dwTextureSize;
                    XGSetTextureHeader(im.width>>im.cshift_x, im.height>>im.cshift_y>>1, 1, 0, D3DFMT_LIN_L8, 0, fields[2][p], dwTextureSize + stride, stride<<1);
                    XGSetTextureHeader(im.width>>im.cshift_x, im.height>>im.cshift_y>>1, 1, 0, D3DFMT_LIN_L8, 0, fields[1][p], dwTextureSize,          stride<<1);
-  dwTextureSize += XGSetTextureHeader(im.width>>im.cshift_x, im.height>>im.cshift_y,    1, 0, D3DFMT_LIN_L8, 0, fields[0][p], dwTextureSize,          stride);
+                   XGSetTextureHeader(im.width>>im.cshift_x, im.height>>im.cshift_y,    1, 0, D3DFMT_LIN_L8, 0, fields[0][p], dwTextureSize,          stride);
+  dwTextureSize += stride * (im.height >> im.cshift_y);
 
   /* V */
   p = 2;
@@ -1475,7 +1477,8 @@ bool CXBoxRenderer::CreateYV12Texture(int index)
   im.plane[p] = (BYTE*)dwTextureSize;
                    XGSetTextureHeader(im.width>>im.cshift_x, im.height>>im.cshift_y>>1, 1, 0, D3DFMT_LIN_L8, 0, fields[2][p], dwTextureSize + stride, stride<<1);
                    XGSetTextureHeader(im.width>>im.cshift_x, im.height>>im.cshift_y>>1, 1, 0, D3DFMT_LIN_L8, 0, fields[1][p], dwTextureSize,          stride<<1);
-  dwTextureSize += XGSetTextureHeader(im.width>>im.cshift_x, im.height>>im.cshift_y,    1, 0, D3DFMT_LIN_L8, 0, fields[0][p], dwTextureSize,          stride);
+                   XGSetTextureHeader(im.width>>im.cshift_x, im.height>>im.cshift_y,    1, 0, D3DFMT_LIN_L8, 0, fields[0][p], dwTextureSize,          stride);
+  dwTextureSize += stride * (im.height >> im.cshift_y);
 
   BYTE* data = (BYTE*)XPhysicalAlloc(dwTextureSize, MAXULONG_PTR, D3DTEXTURE_ALIGNMENT, memflags);
 

@@ -228,7 +228,14 @@ boost::movelib::unique_ptr<CEncoder> CCDDARipJob::SetupEncoder(CFile& reader)
 
 std::string CCDDARipJob::SetupTempFile()
 {
-  return tempnam(CSpecialProtocol::TranslatePath("special://temp/").c_str(), "");
+  char tmp[MAX_PATH + 1];
+  int fd;
+  strncpy(tmp, CSpecialProtocol::TranslatePath("special://temp/riptrackXXXXXX").c_str(), MAX_PATH);
+  if ((fd = mkstemp(tmp)) == -1)
+    tmp[0] = '\0';
+  if (fd != -1)
+    close(fd);
+  return tmp;
 }
 
 bool CCDDARipJob::operator==(const CJob* job) const

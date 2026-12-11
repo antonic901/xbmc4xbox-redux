@@ -20,10 +20,9 @@
  */
 
 #include "stat_utf8.h"
-#include <sys/stat.h>
 
-int stat64_utf8(const char* __file, struct stat64* __buf)
+int stat64_utf8(const char* path, struct stat* buffer)
 {
-  return _stat64(__file, __buf);
+  return stat(path, buffer);
 }
 

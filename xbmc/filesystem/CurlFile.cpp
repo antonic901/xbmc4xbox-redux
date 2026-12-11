@@ -38,8 +38,10 @@ using namespace XCURL;
 #define FITS_INT(a) (((a) <= INT_MAX) && ((a) >= INT_MIN))
 
 #ifdef _XBOX
+#if 0
 extern "C" int __stdcall dllselect(int ntfs, fd_set *readfds, fd_set *writefds, fd_set *errorfds, const timeval *timeout);
 #define select dllselect
+#endif
 #endif
 
 long proxyType2CUrlProxyType[] = {
@@ -1885,7 +1887,11 @@ int8_t CCurlFile::CReadState::FillBuffer(unsigned int want)
           {
             unsigned int time_left = endTime.MillisLeft();
             struct timeval wait = { (int)time_left / 1000, ((int)time_left % 1000) * 1000 };
+#if 0
             rc = select(maxfd + 1, &fdread, &fdwrite, &fdexcep, &wait);
+#else
+            rc = -1;
+#endif
           }
 #if defined(TARGET_WINDOWS) || defined(_XBOX)
         } while(rc == SOCKET_ERROR && WSAGetLastError() == WSAEINTR);

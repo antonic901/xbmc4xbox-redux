@@ -1755,17 +1755,17 @@ void CVideoInfoTag::SetUserrating(int userrating)
   m_iUserRating = userrating;
 }
 
-std::string CVideoInfoTag::Trim(std::string &value)
+std::string CVideoInfoTag::Trim(std::string &&value)
 {
   return StringUtils::Trim(value);
 }
 
-void TrimString(std::string& str) { str = StringUtils::Trim(str); }
-
-std::vector<std::string> CVideoInfoTag::Trim(std::vector<std::string>& items)
+std::vector<std::string> CVideoInfoTag::Trim(std::vector<std::string>&& items)
 {
-  std::for_each(items.begin(), items.end(), TrimString);
-  return boost::move(items);
+  std::for_each(items.begin(), items.end(), [](std::string &str){
+    str = StringUtils::Trim(str);
+  });
+  return std::move(items);
 }
 
 int CVideoInfoTag::GetPlayCount() const

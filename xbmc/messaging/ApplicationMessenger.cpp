@@ -82,7 +82,7 @@ void CApplicationMessenger::Cleanup()
   }
 }
 
-int CApplicationMessenger::SendMsg(ThreadMessage& message, bool wait)
+int CApplicationMessenger::SendMsg(ThreadMessage&& message, bool wait)
 {
   boost::shared_ptr<CEvent> waitEvent;
   boost::shared_ptr<int> result;
@@ -267,7 +267,7 @@ void CApplicationMessenger::SendGUIMessage(const CGUIMessage &message, int windo
   ThreadMessage tMsg(TMSG_GUI_MESSAGE);
   tMsg.param1 = windowID == WINDOW_INVALID ? 0 : windowID;
   tMsg.lpVoid = new CGUIMessage(message);
-  SendMsg(tMsg, waitResult);
+  SendMsg(std::move(tMsg), waitResult);
 }
 
 void CApplicationMessenger::RegisterReceiver(IMessageTarget* target)

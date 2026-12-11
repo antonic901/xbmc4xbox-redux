@@ -155,8 +155,8 @@ void CJobQueue::QueueNextJob()
 void CJobQueue::CancelJobs()
 {
   CSingleLock lock(m_section);
-  for_each(m_processing.begin(), m_processing.end(), std::mem_fun_ref(&CJobPointer::CancelJob));
-  for_each(m_jobQueue.begin(), m_jobQueue.end(), std::mem_fun_ref(&CJobPointer::FreeJob));
+  for_each(m_processing.begin(), m_processing.end(), std::mem_fn(&CJobPointer::CancelJob));
+  for_each(m_jobQueue.begin(), m_jobQueue.end(), std::mem_fn(&CJobPointer::FreeJob));
   m_jobQueue.clear();
   m_processing.clear();
 }

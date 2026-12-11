@@ -36,7 +36,7 @@ namespace dbiplus
 }
 
 #ifndef my_offsetof
-#ifndef TARGET_POSIX
+#if !defined(TARGET_POSIX) && !defined(_XBOX)
 #define my_offsetof(TYPE, MEMBER) offsetof(TYPE, MEMBER)
 #else
 /*

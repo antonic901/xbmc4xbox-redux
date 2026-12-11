@@ -23,7 +23,9 @@
 
 void win32_exception::install_handler()
 {
+#if 0
     _set_se_translator(win32_exception::translate);
+#endif
 }
 
 void win32_exception::translate(unsigned code, EXCEPTION_POINTERS* info)

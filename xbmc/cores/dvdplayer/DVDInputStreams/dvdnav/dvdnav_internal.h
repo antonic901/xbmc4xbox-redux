@@ -31,7 +31,7 @@
 #include <limits.h>
 #include <string.h>
 
-#ifdef WIN32
+#if defined(WIN32) && !defined(_XBOX)
 
 /* pthread_mutex_* wrapper for win32 */
 #ifndef _LINUX

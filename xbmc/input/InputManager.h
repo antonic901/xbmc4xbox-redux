@@ -11,7 +11,7 @@
 #include "input/actions/Action.h"
 #include "input/keyboard/Key.h"
 
-#include "XBInput.h"
+#include "xbinput.h"
 #include "XBInputEx.h"
 #include "input/Keyboard.h"
 #include "utils/DelayController.h"

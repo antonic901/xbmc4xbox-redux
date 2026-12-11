@@ -430,8 +430,8 @@ private:
   std::string m_strDefaultRating;
   std::string m_strDefaultUniqueID;
   std::map<std::string, std::string> m_uniqueIDs;
-  std::string Trim(std::string &value);
-  std::vector<std::string> Trim(std::vector<std::string> &items);
+  std::string Trim(std::string &&value);
+  std::vector<std::string> Trim(std::vector<std::string> &&items);
 
   int m_playCount;
   CBookmark m_resumePoint;

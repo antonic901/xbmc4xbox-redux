@@ -15,7 +15,9 @@
 
 #if defined(_WIN_32) || defined(_EMX)
 
+#ifndef LITTLE_ENDIAN
 #define LITTLE_ENDIAN
+#endif
 #define NM  1024
 
 #if defined(_XBOX)

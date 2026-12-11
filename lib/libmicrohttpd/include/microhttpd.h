@@ -120,7 +120,7 @@ MHD_C_DECLRATIONS_START_HERE_
 #include <stdarg.h>
 #include <stdint.h>
 #include <sys/types.h>
-#if ! defined(_WIN32) || defined(__CYGWIN__)
+#if (! defined(_WIN32) && ! defined(_XBOX)) || defined(__CYGWIN__)
 #include <unistd.h>
 #include <sys/time.h>
 #include <sys/socket.h>

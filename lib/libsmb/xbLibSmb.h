@@ -1,6 +1,13 @@
 #ifndef XB_LIB_SMB_H
 #define XB_LIB_SMB_H
 
+#ifdef __PICOLIBC__
+#include <stdint.h>
+#include <sys/types.h>
+#include <sys/stat.h>
+#define SMB_OFF_T uint64_t
+#define SMB_STRUCT_STAT struct stat
+#else
 #define uint u_int
 #define mode_t int
 #define ssize_t int
@@ -8,6 +15,7 @@
 #define gid_t int
 #define SMB_STRUCT_STAT struct __stat64
 #define SMB_OFF_T UINT64
+#endif
 
 #define NT_STATUS_INVALID_COMPUTER_NAME long(0xC0000000 | 0x0122)
 #define ENETUNREACH WSAENETUNREACH

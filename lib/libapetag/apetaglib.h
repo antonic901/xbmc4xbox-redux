@@ -40,7 +40,9 @@
 #ifdef __WIN32__
 #define USE_CHSIZE
 #define strcasecmp(a,b) stricmp(a,b)
+#if 0
 #define index(a,b) strchr(a,b)
+#endif
 #define S_IRGRP S_IRUSR
 #define S_IWGRP S_IWUSR
 #endif

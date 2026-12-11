@@ -57,11 +57,13 @@ extern "C" FILE *fopen_utf8(const char *_Filename, const char *_Mode);
 using namespace XFILE;
 using namespace KODI::MESSAGING;
 
+#if 0
 extern "C"
 {
   int xbp_chdir(const char *dirname);
   char* dll_getenv(const char* szKey);
 }
+#endif
 
 #define PythonModulesSize sizeof(PythonModules) / sizeof(PythonModule)
 
@@ -281,8 +283,10 @@ bool CPythonInvoker::execute(const std::string &script, const std::vector<std::s
   PyThreadState_Swap(m_threadState);
 
 #ifdef _XBOX
+#if 0
   // without this os.getcwd() will return empty string
   xbp_chdir(scriptDir.c_str());
+#endif
 #endif
 
   bool failed = false;

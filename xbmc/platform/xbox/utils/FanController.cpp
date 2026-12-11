@@ -70,7 +70,7 @@ CFanController::CFanController() : CThread("CFanController")
   currentFanSpeed = systemFanSpeed;
   calculatedFanSpeed = systemFanSpeed;
   unsigned long iDummy;
-  bIs16Box = (HalReadSMBusValue(XCALIBUR_ADDRESS, 0, 0, (LPBYTE)&iDummy) == 0);
+  bIs16Box = (HalReadSMBusValue(XCALIBUR_ADDRESS, 0, 0, &iDummy) == 0);
   cpuTempCount = 0;
   m_minFanspeed = 1;
 }
@@ -219,7 +219,7 @@ int CFanController::GetFanSpeed()
 
 void CFanController::GetFanSpeedInternal()
 {
-  HalReadSMBusValue(PIC_ADDRESS, FAN_READBACK, 0, (LPBYTE)&currentFanSpeed);
+  HalReadSMBusValue(PIC_ADDRESS, FAN_READBACK, 0, &currentFanSpeed);
 }
 
 void CFanController::SetFanSpeed(const int fanspeed, const bool force)
@@ -256,7 +256,7 @@ const CTemperature& CFanController::GetGPUTemp()
 void CFanController::GetGPUTempInternal()
 {
   unsigned long temp;
-  HalReadSMBusValue(PIC_ADDRESS, GPU_TEMP, 0, (LPBYTE)&temp);
+  HalReadSMBusValue(PIC_ADDRESS, GPU_TEMP, 0, &temp);
 
   gpuTemp = CTemperature::CreateFromCelsius((double)temp);
   // The XBOX v1.6 shows the temp to high! Let's recalc it! It will only do ~minus 10 degress

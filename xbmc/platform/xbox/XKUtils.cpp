@@ -73,24 +73,24 @@ XKUtils::~XKUtils()
 }
 LONG XKUtils::MountDevice(LPSTR sSymbolicLinkName, LPSTR sDeviceName)
 {
-  UNICODE_STRING  deviceName;
+  OBJECT_STRING  deviceName;
   deviceName.Buffer  = sDeviceName;
   deviceName.Length = (USHORT)strlen(sDeviceName);
-  deviceName.MaximumLength = (USHORT)strlen(sDeviceName) + 1;
+  deviceName.MaximumLength = deviceName.Length + 1;
 
-  UNICODE_STRING  symbolicLinkName;
+  OBJECT_STRING  symbolicLinkName;
   symbolicLinkName.Buffer  = sSymbolicLinkName;
   symbolicLinkName.Length = (USHORT)strlen(sSymbolicLinkName);
-  symbolicLinkName.MaximumLength = (USHORT)strlen(sSymbolicLinkName) + 1;
+  symbolicLinkName.MaximumLength = symbolicLinkName.Length + 1;
 
   return IoCreateSymbolicLink(&symbolicLinkName, &deviceName);
 }
 LONG XKUtils::UnMountDevice(LPSTR sSymbolicLinkName)
 {
-  UNICODE_STRING  symbolicLinkName;
+  OBJECT_STRING  symbolicLinkName;
   symbolicLinkName.Buffer  = sSymbolicLinkName;
   symbolicLinkName.Length = (USHORT)strlen(sSymbolicLinkName);
-  symbolicLinkName.MaximumLength = (USHORT)strlen(sSymbolicLinkName) + 1;
+  symbolicLinkName.MaximumLength = symbolicLinkName.Length + 1;
 
   return IoDeleteSymbolicLink(&symbolicLinkName);
 }
@@ -135,7 +135,7 @@ void XKUtils::WriteEEPROMToXBOX(LPBYTE EEPROMDATA)
 {
   DWORD type = 3, size = 256;
   OUTPUT_DEBUG_STRING( "XKUtils: Writing EEPROM to XBOX...\n" );
-  ExSaveNonVolatileSetting(0xFFFF, &type, &EEPROMDATA, size);
+  ExSaveNonVolatileSetting(0xFFFF, type, &EEPROMDATA, size);
 }
 bool XKUtils::ReadEEPROMFromXBOX(LPBYTE EEPROMDATA)
 {

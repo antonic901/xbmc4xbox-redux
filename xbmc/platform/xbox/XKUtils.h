@@ -80,19 +80,6 @@ public:
     SMBDEV_EEPROM                  = 0xA8
   };
 
-  // AV Pack Type definitions
-  enum AV_PACK
-  {
-    AV_PACK_SCART         = 0x00,
-    AV_PACK_HDTV          = 0x01,
-    AV_PACK_VGA           = 0x02,
-    AV_PACK_RFU           = 0x03,
-    AV_PACK_SVideo        = 0x04,
-    AV_PACK_Undefined     = 0x05,
-    AV_PACK_Standard      = 0x06,
-    AV_PACK_Missing       = 0x07
-  };
-
   //Commands that can be sent to the PIC
   enum PIC16L_CMD
   {

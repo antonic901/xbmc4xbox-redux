@@ -98,7 +98,7 @@
 #include "programs/launchers/ProgramLauncher.h"
 #include "utils/XTimeUtils.h"
 
-#include "xbresource.h"
+#include <xbresource.h>
 #include "platform/xbox/Undocumented.h"
 #include "platform/xbox/filesystem/MemoryUnitManager.h"
 #include "platform/xbox/storage/IoSupport.h"
@@ -1722,7 +1722,7 @@ void CUtil::StatToStatI64(struct _stati64 *result, struct stat *stat)
   result->st_rdev = stat->st_rdev;
   result->st_size = (__int64)stat->st_size;
 
-#ifndef _LINUX
+#if defined(_LINUX) && !defined(_XBOX)
   result->st_atime = (long)(stat->st_atime & 0xFFFFFFFF);
   result->st_mtime = (long)(stat->st_mtime & 0xFFFFFFFF);
   result->st_ctime = (long)(stat->st_ctime & 0xFFFFFFFF);
@@ -1743,7 +1743,7 @@ void CUtil::Stat64ToStatI64(struct _stati64 *result, struct __stat64 *stat)
   result->st_gid = stat->st_gid;
   result->st_rdev = stat->st_rdev;
   result->st_size = stat->st_size;
-#ifndef _LINUX
+#if defined(_LINUX) && !defined(_XBOX)
   result->st_atime = (long)(stat->st_atime & 0xFFFFFFFF);
   result->st_mtime = (long)(stat->st_mtime & 0xFFFFFFFF);
   result->st_ctime = (long)(stat->st_ctime & 0xFFFFFFFF);
@@ -1764,7 +1764,7 @@ void CUtil::StatI64ToStat64(struct __stat64 *result, struct _stati64 *stat)
   result->st_gid = stat->st_gid;
   result->st_rdev = stat->st_rdev;
   result->st_size = stat->st_size;
-#ifndef _LINUX
+#if defined(_LINUX) && !defined(_XBOX)
   result->st_atime = stat->st_atime;
   result->st_mtime = stat->st_mtime;
   result->st_ctime = stat->st_ctime;
@@ -1775,7 +1775,7 @@ void CUtil::StatI64ToStat64(struct __stat64 *result, struct _stati64 *stat)
 #endif
 }
 
-void CUtil::Stat64ToStat(struct _stat *result, struct __stat64 *stat)
+void CUtil::Stat64ToStat(struct stat *result, struct __stat64 *stat)
 {
   result->st_dev = stat->st_dev;
   result->st_ino = stat->st_ino;
@@ -1784,7 +1784,7 @@ void CUtil::Stat64ToStat(struct _stat *result, struct __stat64 *stat)
   result->st_uid = stat->st_uid;
   result->st_gid = stat->st_gid;
   result->st_rdev = stat->st_rdev;
-#ifndef _LINUX
+#if defined(_LINUX) && !defined(_XBOX)
   if (stat->st_size <= LONG_MAX)
     result->st_size = (_off_t)stat->st_size;
 #else

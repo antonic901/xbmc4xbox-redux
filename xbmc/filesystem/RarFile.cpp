@@ -38,7 +38,7 @@
 #include "messaging/helpers/DialogOKHelper.h"
 #include "utils/XTimeUtils.h"
 
-#ifndef TARGET_POSIX
+#if defined(TARGET_POSIX) && !defined(_XBOX)
 #include <process.h>
 #endif
 

@@ -50,7 +50,7 @@ extern "C" {
   __RCSID("$NetBSD: strptime.c,v 1.25 2005/11/29 03:12:00 christos Exp $");
   #endif
 
-  #if !defined(_WIN32)
+  #if !defined(_WIN32) && !defined(_XBOX)
   #include "namespace.h"
   #include <sys/localedef.h>
   #else
@@ -61,7 +61,7 @@ extern "C" {
   #include <locale.h>
   #include <string.h>
   #include <time.h>
-  #if !defined(_WIN32)
+  #if !defined(_WIN32) && !defined(_XBOX)
   #include <tzfile.h>
   #endif
 
@@ -69,7 +69,7 @@ extern "C" {
   __weak_alias(strptime,_strptime)
   #endif
 
-  #if !defined(_WIN32)
+  #if !defined(_WIN32) && !defined(_XBOX)
   #define  _ctloc(x)    (_CurrentTimeLocale->x)
   #else
   #define _ctloc(x)   (x)
@@ -386,7 +386,7 @@ extern "C" {
     for (; n1 != NULL; n1 = n2, n2 = NULL) {
       for (i = 0; i < c; i++, n1++) {
         len = strlen(*n1);
-        if (strnicmp(*n1, (const char *)bp, len) == 0) {
+        if (strncmp(*n1, (const char *)bp, len) == 0) {
           *tgt = i;
           return bp + len;
         }
