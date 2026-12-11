@@ -495,11 +495,15 @@ static size_t ucs2hex_push(void *cd, const char **inbuf, size_t *inbytesleft,
 static size_t iconv_swab(void *cd, const char **inbuf, size_t *inbytesleft,
 			 char **outbuf, size_t *outbytesleft)
 {
-	int n;
+	int n, i;
 
 	n = MIN(*inbytesleft, *outbytesleft);
 
-	swab(*inbuf, *outbuf, (n&~1));
+	for (i = 0; i + 1 < n; i += 2) {
+		char first = (*inbuf)[i];
+		(*outbuf)[i] = (*inbuf)[i + 1];
+		(*outbuf)[i + 1] = first;
+	}
 	if (n&1) {
 		(*outbuf)[n-1] = 0;
 	}

@@ -31,6 +31,7 @@
 */
 #ifdef _XBOX
 #include <xtl.h>
+#include <winsockx.h>
 #else
 #include <unistd.h>
 #include <stdio.h>

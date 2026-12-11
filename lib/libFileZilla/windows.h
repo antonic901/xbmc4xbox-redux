@@ -21,6 +21,7 @@
 #define __WINDOWS_H__
 
 #include <xtl.h>
+#include <winsockx.h>
 
 /*
   It is assumed that this file is the first file included in stdafx.h
@@ -52,7 +53,7 @@ protected:
 
 #include "xbwindows.h"
 #include "xbtimer.h"
-#include "xbfilezillaimp.h"
+#include "XBFileZillaImp.h"
 //
 //  Time Flags for GetTimeFormat.
 //

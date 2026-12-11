@@ -34,17 +34,24 @@ typedef struct guid_info
 } uuid;
 */
 
+#ifdef __PICOLIBC__
+#include <stdint.h>
+#include <sys/types.h>
+#else
 #define uint64_t unsigned __int64
 #define uint32_t unsigned __int32
 #define uint16_t unsigned __int16
 #define uint8_t unsigned __int8
+#endif
 #define uint_t unsigned int
 
 #define uint64 unsigned __int64
 #define uint32 unsigned __int32
 #define uint16 unsigned __int16
 #define uint8 unsigned __int8
+#ifndef __PICOLIBC__
 #define uint unsigned int
+#endif
 
 struct group {
 	char *gr_name;
@@ -111,9 +118,17 @@ typedef struct protoent {
 #define ETIMEDOUT WSAETIMEDOUT
 #define ENOTSUP WSAEOPNOTSUPP
 
+#ifdef __PICOLIBC__
+#define stat64 stat
+#define fstat64 fstat
+#define fseek64 fseeko
+#define lseek64 lseek
+#else
 #define stat64(fname, sbuf) _stat64(fname, sbuf)
 #define fstat64(fd, sbuf) _fstat64(fd, sbuf)
 #define fseek64(fp, offset, whence) _fseek64(fp, offset, whence)
 #define lseek64(fp, offset, whence) _lseeki64(fp, offset, whence)
+
+#endif
 
 #endif //XBOX_SMB__DEFINES_H

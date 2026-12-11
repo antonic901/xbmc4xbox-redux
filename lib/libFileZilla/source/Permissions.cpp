@@ -20,11 +20,11 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
-#include "misc\md5.h"
+#include "StdAfx.h"
+#include "misc/md5.h"
 #include "Permissions.h"
-#include "misc\MarkupSTL.h"
-#include "options.h"
+#include "misc/MarkupSTL.h"
+#include "Options.h"
 #include "FTPSettings.h"
 #include "Util.h"
 #include "utils/StringUtils.h"
@@ -202,7 +202,7 @@ int CPermissions::GetDirectoryListing(LPCTSTR user, std::string dir, t_dirlistin
     HANDLE hFind;
     TIME_ZONE_INFORMATION tzInfo;
     int tzRes = GetTimeZoneInformation(&tzInfo);
-    _int64 offset = tzInfo.Bias+((tzRes==TIME_ZONE_ID_DAYLIGHT)?tzInfo.DaylightBias:tzInfo.StandardBias);
+    _int64 offset = tzInfo.Bias+((tzRes==KODI::TIME::KODI_TIME_ZONE_ID_DAYLIGHT)?tzInfo.DaylightBias:tzInfo.StandardBias);
     offset *= 60 * 10000000;
 
     t_dirlisting *pDir = new t_dirlisting;

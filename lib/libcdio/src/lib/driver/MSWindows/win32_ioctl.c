@@ -32,8 +32,10 @@ static const char _rcsid[] = "$Id: win32_ioctl.c,v 1.8 2005/01/27 11:08:55 rocky
 
 #if defined (_XBOX) || defined (WIN32)
 #include "inttypes.h"
-#include "NtScsi.h"
-#include "undocumented.h"
+#include "NTScsi.h"
+#ifndef __PICOLIBC__
+#include "Undocumented.h"
+#endif
 #define FORMAT_ERROR(i_err, psz_msg) \
    psz_msg=(char *)LocalAlloc(LMEM_ZEROINIT, 255); \
    sprintf(psz_msg, "error file %s: line %d %d\n", \
@@ -48,7 +50,7 @@ static const char _rcsid[] = "$Id: win32_ioctl.c,v 1.8 2005/01/27 11:08:55 rocky
 		 (LPSTR) psz_msg, 0, NULL)
 #endif
 
-#ifdef WIN32
+#if defined(WIN32) && !defined(_XBOX)
 #include <windows.h>
 #endif
 
@@ -69,6 +71,15 @@ static const char _rcsid[] = "$Id: win32_ioctl.c,v 1.8 2005/01/27 11:08:55 rocky
 /***** FIXME: #include ntddcdrm.h from Wine, but probably need to 
    modify it a little.
 */
+
+#ifdef __PICOLIBC__
+#ifndef FILE_DEVICE_CD_ROM
+#define FILE_DEVICE_CD_ROM 0x00000002
+#endif
+#ifndef FILE_OPEN
+#define FILE_OPEN 1
+#endif
+#endif
 
 #ifndef IOCTL_CDROM_BASE
 #    define IOCTL_CDROM_BASE FILE_DEVICE_CD_ROM
@@ -425,7 +436,7 @@ read_raw_sector (const _img_private_t *p_env, void *p_buf, lsn_t lsn)
 	DWORD dwSectorSize = CDIO_CD_FRAMESIZE;
 	LARGE_INTEGER Displacement;
 
-	Displacement.QuadPart = ((INT64)lsn) * dwSectorSize;
+	Displacement.QuadPart = ((int64_t)lsn) * dwSectorSize;
 
 	dwPtrLow=SetFilePointer(p_env->h_device_handle, Displacement.LowPart, &Displacement.HighPart, FILE_BEGIN);
 	if (dwPtrLow == INVALID_SET_FILE_POINTER && (dwError = GetLastError()) != NO_ERROR )
@@ -507,7 +518,7 @@ read_mode1_sector_win32ioctl (const _img_private_t *env, void *data,
 bool
 init_win32ioctl (_img_private_t *env)
 {
-#ifdef WIN32
+#if defined(WIN32) && !defined(_XBOX)
   OSVERSIONINFO ov;
 #endif
 
@@ -525,7 +536,7 @@ init_win32ioctl (_img_private_t *env)
   
   cdio_debug("using winNT/2K/XP ioctl layer");
 
-#ifdef WIN32
+#if defined(WIN32) && !defined(_XBOX)
   memset(&ov,0,sizeof(OSVERSIONINFO));
   ov.dwOSVersionInfoSize=sizeof(OSVERSIONINFO);
   GetVersionEx(&ov);

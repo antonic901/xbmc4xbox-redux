@@ -41,13 +41,21 @@
 #undef PRIVILEGE_SET
 #undef GENERIC_MAPPING
 
+#ifdef __PICOLIBC__
+#include <unistd.h>
+#include <winsockx.h>
+#include <sys/stat.h>
+#include <errno.h>
+#include <signal.h>
+#else
 #include <io.h>
+#endif
 #include <fcntl.h>
 
 #include "xb_defines.h"
 #include "xb_socketutil.h"
 #include "xb_util.h"
-#include "dirent.h"
+#include <dirent.h>
 
 #undef ERROR_INVALID_PARAMETER
 #undef ERROR_INSUFFICIENT_BUFFER
@@ -822,7 +830,11 @@ typedef int socklen_t;
 
 #ifndef SMB_STRUCT_STAT
 #  if defined(HAVE_EXPLICIT_LARGEFILE_SUPPORT) && defined(HAVE_STAT64) && defined(HAVE_OFF64_T)
-#    define SMB_STRUCT_STAT struct __stat64
+#    ifdef __PICOLIBC__
+#      define SMB_STRUCT_STAT struct stat
+#    else
+#      define SMB_STRUCT_STAT struct __stat64
+#    endif
 #  else
 #    define SMB_STRUCT_STAT struct stat
 #  endif

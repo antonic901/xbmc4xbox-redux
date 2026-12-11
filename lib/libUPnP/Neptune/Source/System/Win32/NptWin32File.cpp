@@ -181,11 +181,13 @@ NPT_fopen_utf8(const char* path, const char* mode)
 /*----------------------------------------------------------------------
 |   NPT_stat_utf8
 +---------------------------------------------------------------------*/
+#ifndef __PICOLIBC__
 int
 NPT_stat_utf8(const char* path, struct __stat64* info)
 {
     return _stat64(path, info);
 }
+#endif
 
 /*----------------------------------------------------------------------
 |   NPT_getcwd_utf8
@@ -203,7 +205,11 @@ FILE*
 NPT_fsopen_utf8(const char* path, const char* mode, int sh_flags)
 {
     NPT_WIN32_USE_CHAR_CONVERSION;
+#ifdef __PICOLIBC__
+    return fopen(path, mode);
+#else
     return _fsopen(path, mode, sh_flags);
+#endif
 }
 #else
 #include <sys/stat.h>

@@ -32,7 +32,11 @@
 
 #pragma warning (disable : 4786)
 
+#ifdef _XBOX
+#include "../windows.h"
+#else
 #include <windows.h>
+#endif
 #include <crtdbg.h>
 #include <stddef.h>
 #ifdef _XBOX

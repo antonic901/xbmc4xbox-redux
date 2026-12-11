@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "xbserver.h"
 #include "ServerThread.h"
 #include "Options.h"

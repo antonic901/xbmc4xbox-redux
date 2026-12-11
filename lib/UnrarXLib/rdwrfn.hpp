@@ -4,7 +4,9 @@
 class CmdAdd;
 class Unpack;
 
+#ifndef __PICOLIBC__
 #include <process.h>
+#endif
 #include "threads/Event.h"
 
 typedef bool (*progress_callback)(void*, int, const char*);

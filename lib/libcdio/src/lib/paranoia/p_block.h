@@ -98,7 +98,7 @@ extern void i_cblock_destructor(c_block_t *c);
 extern c_block_t *new_c_block(cdrom_paranoia_t *p);
 
 typedef struct v_fragment{
-  c_block_t *one;
+  c_block_t *block;
 
   long begin;
   long size;
@@ -114,7 +114,7 @@ typedef struct v_fragment{
 } v_fragment;
 
 extern void free_v_fragment(v_fragment *c);
-extern v_fragment *new_v_fragment(cdrom_paranoia_t *p, c_block_t *one,
+extern v_fragment *new_v_fragment(cdrom_paranoia_t *p, c_block_t *block,
 				  long int begin, long int end, 
 				  int lastsector);
 extern int16_t *v_buffer(v_fragment *v);

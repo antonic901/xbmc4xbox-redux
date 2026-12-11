@@ -33,6 +33,16 @@
 
 #include "xbdefines.h"
 
+#ifdef __PICOLIBC__
+typedef HANDLE HICON;
+typedef HANDLE HCURSOR;
+typedef HANDLE HBRUSH;
+typedef HANDLE HMENU;
+typedef DWORD LCID;
+#define _ttoi64(value) strtoll(value, NULL, 10)
+#define LOCALE_USER_DEFAULT 0x0400
+#endif
+
 
 typedef LRESULT (CALLBACK WindowProcCallback)( HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam );
 typedef WindowProcCallback* WNDPROC;

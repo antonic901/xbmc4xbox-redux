@@ -38,19 +38,23 @@
 #endif /*HAVE_FTRUNCATE*/
 
 #if !defined(HAVE_SNPRINTF)
-# if defined ( MSVC )
+# if defined(MSVC) && !defined(__PICOLIBC__)
 #  define snprintf _snprintf
 # endif
 #endif /*HAVE_SNPRINTF*/
 
 #if !defined(HAVE_VSNPRINTF)
-# if defined ( MSVC )
+# if defined(MSVC) && !defined(__PICOLIBC__)
 #  define vsnprintf _vsnprintf
 # endif
 #endif /*HAVE_SNPRINTF*/
 
 #ifdef MSVC
-# include <io.h>
+# ifdef __PICOLIBC__
+#  include <unistd.h>
+# else
+#  include <io.h>
+# endif
 
 # ifndef S_ISBLK
 #  define _S_IFBLK        0060000  /* Block Special */

@@ -20,11 +20,11 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "AdminSocket.h"
 #include "AdminInterface.h"
 #include "OptionTypes.h"
-#include "misc\md5.h"
+#include "misc/md5.h"
 #include "Options.h"
 #include "version.h"
 

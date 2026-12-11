@@ -28,12 +28,12 @@
 #include <limits.h>
 #include <assert.h>
 #include <math.h>
-#if !defined(__BORLANDC__) && !defined(_MSC_VER)
+#if !defined(__BORLANDC__) && (!defined(_MSC_VER) || defined(__PICOLIBC__))
 #    include <unistd.h>
 #endif
 #include "file_io.h"
 
-#ifdef _MSC_VER
+#if defined(_MSC_VER) && !defined(__PICOLIBC__)
 #pragma warning(disable: 4996)
 #define strcasecmp stricmp
 #define snprintf _snprintf

@@ -37,7 +37,7 @@
 #define index(a,b) strchr(a,b)
 #endif
 
-#ifdef __WIN32__
+#if defined(__WIN32__) && !defined(__PICOLIBC__)
 #define USE_CHSIZE
 #define strcasecmp(a,b) stricmp(a,b)
 #if 0

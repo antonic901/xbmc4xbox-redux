@@ -22,6 +22,9 @@
 */
 
 #ifdef _XBOX
+#include <errno.h>
+#include <ctype.h>
+#include <sys/types.h>
 	#include <xtl.h>
 	#include <wchar.h>
 	#include "config.h"

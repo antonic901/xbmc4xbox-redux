@@ -31,7 +31,7 @@
 */
 
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "version.h"
 
 #include "utils/StringUtils.h"

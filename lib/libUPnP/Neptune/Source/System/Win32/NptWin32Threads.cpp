@@ -501,7 +501,7 @@ NPT_Result
 NPT_Win32Thread::GetThreadPriority(HANDLE thread, int& priority)
 {
     int win32_priority = ::GetThreadPriority(thread);
-	if (win32_priority == THREAD_PRIORITY_ERROR_RETURN) {
+	if (win32_priority == 0x7fffffff) {
 		NPT_LOG_WARNING_1("GetThreadPriority failed (%x)", GetLastError());
 		return NPT_FAILURE;
 	}
@@ -525,6 +525,7 @@ NPT_Win32Thread::EntryPoint(void* argument)
     NPT_System::GetCurrentTimeStamp(now);
     NPT_System::SetRandomSeed((NPT_UInt32)(now.ToNanos()) + ::GetCurrentThreadId());
 
+#ifndef __PICOLIBC__
     // set a default name
     #pragma pack(push,8)
     struct THREADNAME_INFO
@@ -546,6 +547,8 @@ NPT_Win32Thread::EntryPoint(void* argument)
     __except(EXCEPTION_EXECUTE_HANDLER)
     {
     }
+
+#endif
 
     thread->m_ThreadId = (DWORD)::GetCurrentThreadId();
 

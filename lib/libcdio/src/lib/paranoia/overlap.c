@@ -146,10 +146,10 @@ offset_adjust_settings(cdrom_paranoia_t *p,
 	c_block_t *c=c_first(p);
 	v_fragment *v=v_first(p);
 
-	while(v && v->one){
+	while(v && v->block){
 	  /* safeguard beginning bounds case with a hammer */
-	  if(fb(v)<av || cb(v->one)<av){
-	    v->one=NULL;
+	  if(fb(v)<av || cb(v->block)<av){
+	    v->block=NULL;
 	  }else{
 	    fb(v)-=av;
 	  }

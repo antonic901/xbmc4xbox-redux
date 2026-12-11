@@ -158,7 +158,7 @@ void free_c_block(c_block_t *c)
   
   while(v){
     v_fragment *next=v_next(v);
-    if(v->one==c)free_v_fragment(v);
+    if(v->block==c)free_v_fragment(v);
     v=next;
   }    
 
@@ -179,7 +179,7 @@ i_v_fragment_destructor(v_fragment *v)
 }
 
 v_fragment *
-new_v_fragment(cdrom_paranoia_t *p, c_block_t *one,
+new_v_fragment(cdrom_paranoia_t *p, c_block_t *block,
 	       long int begin, long int end, int last)
 {
   linked_element *e=new_elem(p->fragments);
@@ -188,9 +188,9 @@ new_v_fragment(cdrom_paranoia_t *p, c_block_t *one,
   b->e=e;
   b->p=p;
 
-  b->one=one;
+  b->block=block;
   b->begin=begin;
-  b->vector=one->vector+begin-one->begin;
+  b->vector=block->vector+begin-block->begin;
   b->size=end-begin;
   b->lastsector=last;
 
@@ -282,8 +282,8 @@ recover_cache(cdrom_paranoia_t *p)
 int16_t *
 v_buffer(v_fragment *v)
 {
-  if(!v->one)return(NULL);
-  if(!cv(v->one))return(NULL);
+  if(!v->block)return(NULL);
+  if(!cv(v->block))return(NULL);
   return(v->vector);
 }
 

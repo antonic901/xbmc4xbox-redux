@@ -19,7 +19,7 @@
 // ListenSocket.cpp: Implementierungsdatei
 //
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "ListenSocket.h"
 #include "ServerThread.h"
 #include "Server.h"

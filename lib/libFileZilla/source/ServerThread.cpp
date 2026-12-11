@@ -19,10 +19,10 @@
 // ServerThread.cpp: Implementierungsdatei
 //
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "ServerThread.h"
 #include "ControlSocket.h"
-#include "transfersocket.h"
+#include "TransferSocket.h"
 #include "Options.h"
 #include "version.h"
 #include "Permissions.h"

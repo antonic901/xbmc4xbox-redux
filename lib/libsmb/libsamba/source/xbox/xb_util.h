@@ -1,7 +1,16 @@
 #ifndef XBOX_SMB_UTIL_H
 #define XBOX_SMB_UTIL_H
 
+#ifdef __PICOLIBC__
+#include <sys/types.h>
+#include <unistd.h>
+#include <xtl.h>
+#include <winsockx.h>
+int smb_gettimeofday(struct timeval *tv, void *tz);
+#define gettimeofday smb_gettimeofday
+#else
 int ftruncate(int fd, long size);
+#endif
 #define getcwd(buf, size) smb_getcwd(buf, size)
 #define chdir(path) smb_chdir(path)
 #define getpid() smb_getpid()
@@ -13,7 +22,9 @@ int ftruncate(int fd, long size);
 #define setuid(int) smb_setuid(int)
 
 
+#ifndef __PICOLIBC__
 int gettimeofday(struct timeval *tp, void *tzp);
+#endif
 
 char *smb_getcwd(char *buf, int size);
 int smb_chdir(const char *path);
@@ -26,15 +37,23 @@ void smb_setgid(int id);
 void smb_setuid(int id);
 
 int smb_getpid();
+#ifndef __PICOLIBC__
 int waitpid(int,int*, int);
 int fork();
+#else
+pid_t waitpid(pid_t pid, int *status, int options);
+#endif
 
 struct group *getgrent(void);
 void setgrent(void);
 void endgrent(void);
 
+#ifndef __PICOLIBC__
 int getgroups(int size, gid_t list[]);
+#endif
+#ifndef __PICOLIBC__
 int setgroups(size_t size, const gid_t *list);
+#endif
 
 //#define __setpwent() setpwent()
 //#define __getpwent() getpwent()
@@ -53,7 +72,9 @@ struct passwd *getpwuid(uid_t uid);
 struct group *getgrnam(const char *name);
 struct group *getgrgid(gid_t gid);
 
+#ifndef __PICOLIBC__
 int random();
+#endif
 
 #define HAVE_PWD_H 1
 #define	_PATH_PASSWD		"/etc/passwd"

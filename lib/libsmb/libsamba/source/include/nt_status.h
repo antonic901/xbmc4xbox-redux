@@ -39,7 +39,9 @@ typedef struct {uint32 v;} NTSTATUS;
 #define NT_STATUS(x) ((NTSTATUS) { x })
 #define NT_STATUS_V(x) ((x).v)
 #else
+#ifndef __PICOLIBC__
 typedef uint32 NTSTATUS;
+#endif
 #define NT_STATUS(x) (x)
 #define NT_STATUS_V(x) (x)
 #endif

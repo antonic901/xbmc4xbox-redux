@@ -616,7 +616,7 @@ i_stage2_each(root_block *root, v_fragment *v,
   cdrom_paranoia_t *p=v->p;
   long dynoverlap=p->dynoverlap/2*2;
   
-  if(!v || !v->one)return(0);
+  if(!v || !v->block)return(0);
 
   if(!rv(root)){
     return(0);
@@ -944,7 +944,7 @@ i_stage2(cdrom_paranoia_t *p, long int beginword, long int endword,
 
       for(count=0;count<active;count++){
 	first=list[count];
-	if(first->one){
+	if(first->block){
 	  if(rv(root)==NULL){
 	    if(i_init_root(&(p->root),first,beginword,callback)){
 	      free_v_fragment(first);
@@ -967,7 +967,7 @@ i_stage2(cdrom_paranoia_t *p, long int beginword, long int endword,
       if(!flag && p->root.silenceflag){
 	for(count=0;count<active;count++){
 	  first=list[count];
-	  if(first->one){
+	  if(first->block){
 	    if(rv(root)!=NULL){
 	      if(i_silence_match(root,first,callback)){
 		ret++;

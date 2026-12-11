@@ -74,14 +74,16 @@ static const char _rcsid[] = "$Id: win32.c,v 1.14 2005/01/27 11:08:55 rocky Exp 
 #include "aspi32.h"
 #endif
 
-#ifdef WIN32
+#if defined(WIN32) && !defined(_XBOX)
 #include <windows.h>
 #include <winioctl.h>
 #endif
 
 #ifdef _XBOX
 #include <xtl.h>
+#ifndef __PICOLIBC__
 #include "Undocumented.h"
+#endif
 #define WIN_NT 1
 #else
 #define WIN_NT               ( GetVersion() < 0x80000000 )

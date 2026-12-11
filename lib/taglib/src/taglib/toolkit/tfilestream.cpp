@@ -27,7 +27,7 @@
 #include "tstring.h"
 #include "tdebug.h"
 
-#ifdef _XBOX
+#if defined(_XBOX) && defined(_WIN32)
 # include <xtl.h>
 #elif defined(_WIN32)
 # include <windows.h>

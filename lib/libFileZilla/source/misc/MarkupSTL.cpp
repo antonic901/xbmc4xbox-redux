@@ -6,7 +6,7 @@
  *  See LICENSES/README.md for more information.
  */
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "MarkupSTL.h"
 
 CMarkupSTL::CMarkupSTL()

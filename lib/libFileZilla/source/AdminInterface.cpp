@@ -20,7 +20,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "AdminInterface.h"
 #include "AdminSocket.h"
 #include "Server.h"

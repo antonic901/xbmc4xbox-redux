@@ -1,3 +1,8 @@
+if(CMAKE_SYSTEM_NAME STREQUAL "XboxOG")
+  include(xbox.cmake)
+  return()
+endif()
+
 set(SOURCES Platinum/Source/Core/PltAction.cpp
             Platinum/Source/Core/PltArgument.cpp
             Platinum/Source/Core/PltConstants.cpp

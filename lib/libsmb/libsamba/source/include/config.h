@@ -2310,7 +2310,9 @@
 /* #undef const */
 
 /* Define to `int' if <sys/types.h> doesn't define. */
+#ifndef __PICOLIBC__
 #define gid_t int
+#endif
 
 /* Whether to build idmap_ad as shared module */
 /* #undef idmap_ad_init */
@@ -2340,7 +2342,9 @@
 #define loff_t UINT64
 
 /* Define to `int' if <sys/types.h> does not define. */
+#ifndef __PICOLIBC__
 #define mode_t int
+#endif
 
 /* Define to `long' if <sys/types.h> does not define. */
 /* #undef off_t */
@@ -2358,7 +2362,9 @@
 /* #undef pdb_tdbsam_init */
 
 /* Define to `int' if <sys/types.h> does not define. */
+#ifndef __PICOLIBC__
 #define pid_t int
+#endif
 
 /* Whether to build rpc_echo as shared module */
 /* #undef rpc_echo_init */
@@ -2400,11 +2406,15 @@
 /* #undef rpc_wks_init */
 
 /* Define to `unsigned' if <sys/types.h> does not define. */
+#ifndef __PICOLIBC__
 #define size_t unsigned
 #define _SIZE_T_DEFINED
+#endif
 
 /* Define to `int' if <sys/types.h> does not define. */
+#ifndef __PICOLIBC__
 #define ssize_t int
+#endif
 
 /* Decl of Static init functions */
 #define static_decl_auth extern NTSTATUS auth_sam_init(void); extern NTSTATUS auth_unix_init(void); extern NTSTATUS auth_winbind_init(void); extern NTSTATUS auth_server_init(void); extern NTSTATUS auth_domain_init(void); extern NTSTATUS auth_builtin_init(void); extern NTSTATUS auth_script_init(void);
@@ -2443,7 +2453,9 @@
 #define static_init_vfs {  vfs_recycle_init();  vfs_audit_init();  vfs_extd_audit_init();  vfs_full_audit_init();  vfs_netatalk_init();  vfs_fake_perms_init();  vfs_default_quota_init();  vfs_readonly_init();  vfs_cap_init();  vfs_expand_msdfs_init();  vfs_shadow_copy_init();}
 
 /* Define to `int' if <sys/types.h> doesn't define. */
+#ifndef __PICOLIBC__
 #define uid_t int
+#endif
 
 /* Whether to build vfs_afsacl as shared module */
 /* #undef vfs_afsacl_init */

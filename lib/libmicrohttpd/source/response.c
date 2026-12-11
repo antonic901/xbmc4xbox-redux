@@ -54,7 +54,9 @@
 #endif /* !WIN32_LEAN_AND_MEAN */
 #include <windows.h>
 #endif /* MHD_W32_MUTEX_ */
-#if defined(_WIN32)
+#if defined(__PICOLIBC__)
+#include <unistd.h>
+#elif defined(_WIN32)
 #include <io.h> /* for lseek(), read() */
 #endif /* _WIN32 */
 
@@ -1089,7 +1091,7 @@ file_reader (void *cls,
              size_t max)
 {
   struct MHD_Response *response = cls;
-#if ! defined(_WIN32) || defined(__CYGWIN__)
+#if ! defined(_WIN32) || defined(__CYGWIN__) || defined(__PICOLIBC__)
   ssize_t n;
 #else  /* _WIN32 && !__CYGWIN__ */
   const HANDLE fh = (HANDLE) (uintptr_t) _get_osfhandle (response->fd);
@@ -1099,7 +1101,7 @@ file_reader (void *cls,
   if (offset64 < 0)
     return MHD_CONTENT_READER_END_WITH_ERROR; /* seek to required position is not possible */
 
-#if ! defined(_WIN32) || defined(__CYGWIN__)
+#if ! defined(_WIN32) || defined(__CYGWIN__) || defined(__PICOLIBC__)
   if (max > SSIZE_MAX)
     max = SSIZE_MAX; /* Clamp to maximum return value. */
 

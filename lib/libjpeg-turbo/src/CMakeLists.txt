@@ -7,7 +7,9 @@ cmake_minimum_required(VERSION 2.6)
 project(libjpeg-turbo C)
 set(VERSION 1.2.0)
 
-if(MINGW OR CYGWIN)
+if(CMAKE_SYSTEM_NAME STREQUAL "XboxOG")
+  string(TIMESTAMP BUILD "%Y%m%d" UTC)
+elseif(MINGW OR CYGWIN)
   execute_process(COMMAND "date" "+%Y%m%d" OUTPUT_VARIABLE BUILD)
   string(REGEX REPLACE "\n" "" BUILD ${BUILD})
 elseif(WIN32)
@@ -106,7 +108,7 @@ endif()
 configure_file(win/jconfig.h.in jconfig.h)
 configure_file(win/config.h.in config.h)
 
-include_directories(${CMAKE_CURRENT_BINARY_DIR} ${CMAKE_SOURCE_DIR})
+include_directories(${CMAKE_CURRENT_BINARY_DIR} ${CMAKE_CURRENT_SOURCE_DIR})
 
 if(WITH_JAVA)
   find_package(Java)
@@ -158,6 +160,11 @@ endif()
 
 if(WITH_JAVA)
   add_subdirectory(java)
+endif()
+
+if(CMAKE_SYSTEM_NAME STREQUAL "XboxOG")
+  add_library(turbojpeg-static STATIC ${JPEG_SOURCES} turbojpeg.c transupp.c jdatadst-tj.c jdatasrc-tj.c)
+  return()
 endif()
 
 add_subdirectory(sharedlib)

@@ -46,7 +46,7 @@
 #  include <stddef.h>
 #endif
 
-#if defined(__TURBOC__) || defined(_MSC_VER) || defined(_WIN32)
+#if defined(__TURBOC__) || ((defined(_MSC_VER) || defined(_WIN32)) && !defined(__PICOLIBC__))
 #  include <io.h>
 #  include <sys/stat.h>
 #endif

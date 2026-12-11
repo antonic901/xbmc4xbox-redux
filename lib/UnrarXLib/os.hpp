@@ -51,15 +51,19 @@
 #ifndef _WIN_CE
 #include <sys/types.h>
 #include <sys/stat.h>
+#ifndef __PICOLIBC__
 #include <dos.h>
 #endif
+#endif
 
-#if !defined(_EMX) && !defined(_MSC_VER) && !defined(_WIN_CE)
+#if !defined(_EMX) && !defined(_MSC_VER) && !defined(_WIN_CE) && !defined(__PICOLIBC__)
   #define ENABLE_MKTEMP
   #include <dir.h>
 #endif
 #ifdef _MSC_VER
+  #ifndef __clang__
   #define for if (0) ; else for
+  #endif
 #ifndef _WIN_CE
   #include <direct.h>
 #endif
@@ -72,7 +76,11 @@
 #endif
 
 #if defined(ENABLE_BAD_ALLOC) && !defined(_WIN_CE)
-  #include <new.h>
+  #ifdef __PICOLIBC__
+    #include <new>
+  #else
+    #include <new.h>
+  #endif
 #endif
 
 #ifdef _EMX
@@ -88,7 +96,7 @@
     #include <emx/syscalls.h>
   #endif
 #else
-  #if defined(_MSC_VER) || defined(__MINGW32__)
+  #if defined(_MSC_VER) || defined(__MINGW32__) || defined(__PICOLIBC__)
       #include <exception>
   #else
     #include <except.h>
@@ -102,8 +110,12 @@
 #include <ctype.h>
 #ifndef _WIN_CE
   #include <fcntl.h>
-  #include <dos.h>
-  #include <io.h>
+  #ifdef __PICOLIBC__
+    #include <unistd.h>
+  #else
+    #include <dos.h>
+    #include <io.h>
+  #endif
   #include <time.h>
   #include <signal.h>
 #endif
