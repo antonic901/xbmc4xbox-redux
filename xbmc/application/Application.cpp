@@ -153,6 +153,24 @@ using namespace XbmcThreads;
 // Atm this saves you 7 mb of memory
 #define USE_RELEASE_LIBS
 
+#ifndef XODI_CMAKE_BUILD
+#pragma comment(lib, "build/lib/UnrarXLib/unrar.lib")
+#pragma comment(lib, "build/lib/freetype/freetype.lib")
+#pragma comment(lib, "build/lib/libFileZilla/filezilla.lib")
+#pragma comment(lib, "build/lib/libUPnP/upnp.lib")
+#pragma comment(lib, "build/lib/libapetag/apetag.lib")
+#pragma comment(lib, "build/lib/libcdio/cdio.lib")
+#pragma comment(lib, "build/lib/libfribidi/fribidi.lib")
+#pragma comment(lib, "build/lib/libiconv/iconv.lib")
+#pragma comment(lib, "build/lib/libjpeg-turbo/src/turbojpeg-static.lib")
+#pragma comment(lib, "build/lib/liblzo/lzo.lib")
+#pragma comment(lib, "build/lib/libmicrohttpd/microhttpd.lib")
+#pragma comment(lib, "build/lib/libpcre/src/pcre.lib")
+#pragma comment(lib, "build/lib/libsmb/smb.lib")
+#pragma comment(lib, "build/lib/sqLite/sqlite3.lib")
+#pragma comment(lib, "build/lib/taglib/src/taglib/tag.lib")
+#endif
+
 CApplication::CApplication(void)
   :
 #ifdef HAS_OPTICAL_DRIVE
