@@ -13,8 +13,11 @@ if(NOT CMAKE_CONFIGURATION_TYPES AND NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
 endif()
 
+option(BUILD_STATIC_LIBRARIES_ONLY "Build only the static libraries required by Xodi" OFF)
+
 get_filename_component(RXDK_SAMPLE_COMMON "${RXDK_CLI}/../../samples/RxdkSamples/Common" ABSOLUTE)
 
+if(NOT BUILD_STATIC_LIBRARIES_ONLY)
 add_executable(xbmc
   "${RXDK_SAMPLE_COMMON}/Src/xbresource.cpp"
   "${RXDK_SAMPLE_COMMON}/Src/xbutil.cpp"
@@ -1019,34 +1022,28 @@ target_link_libraries(xbmc PRIVATE
   libcpp
   libcompat
 )
+endif()
 
 # Bring in libmicrohttpd library
 add_subdirectory(lib/libmicrohttpd)
-target_link_libraries(xbmc PUBLIC microhttpd)
 
 # Bring in SMB library
 add_subdirectory(lib/libsmb)
-target_link_libraries(xbmc PUBLIC smb)
 
 # Bring in SQLite library
 add_subdirectory(lib/sqLite)
-target_link_libraries(xbmc PUBLIC sqlite3)
 
 # Bring in libcdio library
 add_subdirectory(lib/libcdio)
-target_link_libraries(xbmc PUBLIC cdio)
 
 # Bring in libiconv library
 add_subdirectory(lib/libiconv)
-target_link_libraries(xbmc PUBLIC iconv)
 
 # Bring in FriBidi library
 add_subdirectory(lib/libfribidi)
-target_link_libraries(xbmc PUBLIC fribidi)
 
 # Bring in FreeType library
 add_subdirectory(lib/freetype)
-target_link_libraries(xbmc PUBLIC freetype)
 
 # Bring in FileZilla library
 add_subdirectory(lib/libFileZilla)
@@ -1054,41 +1051,33 @@ target_link_libraries(xbmc PUBLIC filezilla)
 
 # Bring in UnRAR library
 add_subdirectory(lib/UnrarXLib)
-target_link_libraries(xbmc PUBLIC unrar)
 
 # Bring in libapetag library
 add_subdirectory(lib/libapetag)
-target_link_libraries(xbmc PUBLIC apetag)
 
 # Bring in UPnP library
 add_subdirectory(lib/libUPnP)
-target_link_libraries(xbmc PUBLIC upnp)
 
 # Bring in LZO library
 add_subdirectory(lib/liblzo)
-target_link_libraries(xbmc PUBLIC lzo)
 
 # Bring in PCRE library
 set(PCRE_BUILD_PCRECPP OFF CACHE BOOL "")
 set(PCRE_SUPPORT_UTF8 ON CACHE BOOL "")
 set(PCRE_SUPPORT_UNICODE_PROPERTIES ON CACHE BOOL "")
 add_subdirectory(lib/libpcre/src EXCLUDE_FROM_ALL)
-target_link_libraries(xbmc PUBLIC pcre)
 
 # Bring in libjpeg-turbo library
 set(WITH_JPEG8 ON CACHE BOOL "")
 set(WITH_SIMD OFF CACHE BOOL "")
 add_subdirectory(lib/libjpeg-turbo/src EXCLUDE_FROM_ALL)
-target_link_libraries(xbmc PUBLIC turbojpeg-static)
 
 # Bring in TagLib library
 set(ZLIB_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/lib/zlib/zlib")
 set(BUILD_BINDINGS OFF CACHE BOOL "")
 add_subdirectory(lib/taglib/src EXCLUDE_FROM_ALL)
-target_link_libraries(xbmc PUBLIC tag)
 
-# Build the archives even when xbmc is an object-only target.
-add_custom_target(xbmc_libraries ALL DEPENDS
+set(XODI_LIBRARIES
   microhttpd
   smb
   sqlite3
@@ -1105,6 +1094,14 @@ add_custom_target(xbmc_libraries ALL DEPENDS
   turbojpeg-static
   tag
 )
+
+if(BUILD_STATIC_LIBRARIES_ONLY)
+  add_custom_target(xbmc_libraries ALL DEPENDS ${XODI_LIBRARIES})
+  return()
+endif()
+
+# Link static libraries with Xodi
+target_link_libraries(xbmc PUBLIC ${XODI_LIBRARIES})
 
 set(xbe_options "${CMAKE_CURRENT_BINARY_DIR}/image-build-$<CONFIG>.json")
 file(GENERATE OUTPUT "${xbe_options}" CONTENT
