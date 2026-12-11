@@ -961,6 +961,7 @@ target_include_directories(xbmc PRIVATE
 )
 
 target_compile_definitions(xbmc PRIVATE
+  XODI_CMAKE_BUILD
   _XBMC
   HAS_CDDA_RIPPER
   HAS_EVENT_SERVER
