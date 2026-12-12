@@ -1,12 +1,30 @@
 # Original Xbox - RXDK Build Guide
-Xodi can be build in two ways. You can use RXDK CLI or CMake tool.
+Xodi can be build on GNU/Linux or Windows operating systems.
 
 First run you need to generate svn_rev.h:
 ```bash
 chmod +x update_svn_rev.sh && ./update_svn_rev.sh
 ```
 
-## RXDK CLI
+## Windows
+
+### Visual Studio
+We need to build static libraries first. Run cmake in order to download and configure needed libraries:
+```powershell
+cmake -S . -B build -G Ninja -DXODI_LIBRARIES_ONLY=ON -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE="$env:ProgramData/RXDK/tools/cmake/RxdkToolchain.cmake"
+```
+Now compile static libraries:
+```powershell
+cmake --build build --parallel
+```
+
+Open `xbmc.sln`, select **Release | Xbox**, and choose
+**Build Solution**. If everything went well, you should see executable inside `Xbox\Release\xbmc.xbe`.
+
+## Linux
+Xodi can be build in two ways. You can use RXDK CLI or CMake tool.
+
+### RXDK CLI
 Link the installed sample directory for the CLI project, then build from the repository root:
 ```bash
 mkdir build
@@ -20,7 +38,7 @@ Finally, compile Xodi with:
 CCC_OVERRIDE_OPTIONS='# +-Wno-register' "$HOME/.local/share/rxdk/tools/Rxdk.Cli" build --project-root "$PWD" --configuration Debug
 ```
 
-## CMake
+### CMake
 Create and enter build folder:
 ```bash
 mkdir build && cd build

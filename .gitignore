@@ -18,5 +18,10 @@ saveimage.xpr
 titleimage.h
 titleimage.xbx
 titleimage.xpr
+
+# Visual Studio files
+*.vcxproj.user
+.vs/
+
 *.ncb
 *.suo
