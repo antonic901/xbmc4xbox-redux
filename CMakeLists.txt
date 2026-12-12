@@ -1005,6 +1005,10 @@ target_compile_definitions(xbmc PRIVATE
 target_compile_options(xbmc PRIVATE
   $<$<COMPILE_LANGUAGE:CXX>:-Wno-register>
 )
+if(CMAKE_HOST_WIN32)
+  # Quoted LangInfo.h must resolve before the SDK's POSIX langinfo.h.
+  target_compile_options(xbmc PRIVATE "-iquote${CMAKE_CURRENT_SOURCE_DIR}/xbmc")
+endif()
 
 # Bring in RXDK libraries
 target_link_libraries(xbmc PRIVATE
@@ -1047,7 +1051,9 @@ add_subdirectory(lib/freetype)
 
 # Bring in FileZilla library
 add_subdirectory(lib/libFileZilla)
-target_link_libraries(xbmc PUBLIC filezilla)
+if(CMAKE_HOST_WIN32)
+  target_compile_options(filezilla PRIVATE "-iquote${CMAKE_CURRENT_SOURCE_DIR}/xbmc")
+endif()
 
 # Bring in UnRAR library
 add_subdirectory(lib/UnrarXLib)
