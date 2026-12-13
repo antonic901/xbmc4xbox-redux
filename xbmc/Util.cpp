@@ -18,7 +18,6 @@
  *
  */
 
-#include "network/Network.h"
 #include "system.h"
 #include "application/Application.h"
 #include "application/ApplicationComponents.h"
@@ -65,6 +64,7 @@
 #ifdef _XBOX
 #include <xbdm.h>
 #endif
+#include "network/DiscordPresence.h"
 #include "network/Network.h"
 #include "GUIPassword.h"
 #include "music/MusicInfoLoader.h"
@@ -3172,6 +3172,12 @@ void CUtil::RunXBE(const char* szPath1, char* szParameters, F_VIDEO ForceVideo, 
     if (!g_passwordManager.IsMasterLockUnlocked(true))
       return;
 
+  char szPath[1024];
+  strcpy(szPath, CSpecialProtocol::TranslatePath(szPath1).c_str());
+
+  // Discord Rich Presence: tell the PC what we're launching executable
+  CDiscordPresence::OnLaunchXBE(szPath);
+
   /// \brief Runs an executable file
   /// \param szPath1 Path of executeable to run
   /// \param szParameters Any parameters to pass to the executeable being run
@@ -3179,9 +3185,6 @@ void CUtil::RunXBE(const char* szPath1, char* szParameters, F_VIDEO ForceVideo, 
   const boost::shared_ptr<CApplicationXbox> appXbox = components.GetComponent<CApplicationXbox>();
   appXbox->PrintXBETitleToLCD(szPath1); //write to LCD
   KODI::TIME::Sleep(600);        //and wait a little bit to execute
-
-  char szPath[1024];
-  strcpy(szPath, CSpecialProtocol::TranslatePath(szPath1).c_str());
 
   std::string szNewPath;
   if (RunFFPatchedXBE(szPath, szNewPath))
