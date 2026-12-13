@@ -26,6 +26,7 @@
 #include "karaoke/CdgParser.h"
 #include "music/tags/MusicInfoTag.h"
 #include "music/tags/MusicInfoTagLoaderFactory.h"
+#include "network/DiscordPresence.h"
 #include "network/Network.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/Settings.h"
@@ -286,6 +287,8 @@ void CApplicationXbox::OnInitialize()
   m_updaterTimer.StartZero();
   if (CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(CSettings::SETTING_UPDATER_AUTOUPDATE) == AUTO_UPDATER_NOTIFY)
     CServiceBroker::GetJobManager()->AddJob(new CUpdaterJob(true), NULL);
+
+  CDiscordPresence::SendIdle();
 }
 
 float CApplicationXbox::GetCPUUsage()
