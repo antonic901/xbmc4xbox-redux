@@ -1716,6 +1716,9 @@ std::string CSysInfo::GetHddSpaceInfo(int& percent, int drive, bool shortText)
       case SYSTEM_TOTAL_SPACE_E:
       case SYSTEM_TOTAL_SPACE_F:
       case SYSTEM_TOTAL_SPACE_G:
+      case SYSTEM_TOTAL_SPACE_X:
+      case SYSTEM_TOTAL_SPACE_Y:
+      case SYSTEM_TOTAL_SPACE_Z:
         if (strDrive.empty())
           strRet = StringUtils::Format("%i MB %s", total, g_localizeStrings.Get(20161).c_str());
         else

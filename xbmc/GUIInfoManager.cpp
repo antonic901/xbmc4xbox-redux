@@ -1264,6 +1264,132 @@ const infomap weather[] =        {{ "isfetched",        WEATHER_IS_FETCHED },
                                   { "conditionsicon",   WEATHER_CONDITIONS_ICON }};
 
 /// \page modules__infolabels_boolean_conditions
+/// \subsection modules__infolabels_boolean_conditions_LCD LCD
+/// \table_start
+///   \table_h3{ Labels, Type, Description }
+///   \table_row3{   <b>`LCD.PlayIcon`</b>,
+///                  \anchor LCD_PlayIcon
+///                  _string_,
+///     @return The LCD playback symbol for play\, pause\, rewind or fast-forward.
+///     Rewind and fast-forward also show the playback speed.
+///     <p>
+///   }
+///   \table_row3{   <b>`LCD.ProgressBar`</b>,
+///                  \anchor LCD_ProgressBar
+///                  _string_,
+///     @return A bar showing playback progress across the LCD.
+///     <p>
+///   }
+///   \table_row3{   <b>`LCD.CPUTemperature`</b>,
+///                  \anchor LCD_CPUTemperature
+///                  _string_,
+///     @return The CPU temperature in the configured temperature unit.
+///     <p>
+///   }
+///   \table_row3{   <b>`LCD.GPUTemperature`</b>,
+///                  \anchor LCD_GPUTemperature
+///                  _string_,
+///     @return The GPU temperature in the configured temperature unit.
+///     <p>
+///   }
+///   \table_row3{   <b>`LCD.HDDTemperature`</b>,
+///                  \anchor LCD_HDDTemperature
+///                  _string_,
+///     @return The hard drive temperature in the configured temperature unit.
+///     <p>
+///   }
+///   \table_row3{   <b>`LCD.FanSpeed`</b>,
+///                  \anchor LCD_FanSpeed
+///                  _string_,
+///     @return The fan speed as a percentage.
+///     <p>
+///   }
+///   \table_row3{   <b>`LCD.Date`</b>,
+///                  \anchor LCD_Date
+///                  _string_,
+///     @return The current date in the localized short date format.
+///     <p>
+///   }
+///   \table_row3{   <b>`LCD.FreeSpace(drive)`</b>,
+///                  \anchor LCD_FreeSpace
+///                  _string_,
+///     @return The free space on the selected partition in megabytes.
+///     @param drive - The partition letter (C\, E\, F or G).
+///     @note **Example:** `LCD.FreeSpace(E)` returns a value such as `512MB`.
+///     <p>
+///   }
+///   \table_row3{   <b>`LCD.Time21`</b>,
+///                  \anchor LCD_Time21
+///                  _string_,
+///     @return The first row of the small two-line clock.
+///     <p>
+///   }
+///   \table_row3{   <b>`LCD.Time22`</b>,
+///                  \anchor LCD_Time22
+///                  _string_,
+///     @return The second row of the small two-line clock.
+///     <p>
+///   }
+///   \table_row3{   <b>`LCD.TimeWide21`</b>,
+///                  \anchor LCD_TimeWide21
+///                  _string_,
+///     @return The first row of the wide two-line clock.
+///     <p>
+///   }
+///   \table_row3{   <b>`LCD.TimeWide22`</b>,
+///                  \anchor LCD_TimeWide22
+///                  _string_,
+///     @return The second row of the wide two-line clock.
+///     <p>
+///   }
+///   \table_row3{   <b>`LCD.Time41`</b>,
+///                  \anchor LCD_Time41
+///                  _string_,
+///     @return The first row of the large four-line clock.
+///     <p>
+///   }
+///   \table_row3{   <b>`LCD.Time42`</b>,
+///                  \anchor LCD_Time42
+///                  _string_,
+///     @return The second row of the large four-line clock.
+///     <p>
+///   }
+///   \table_row3{   <b>`LCD.Time43`</b>,
+///                  \anchor LCD_Time43
+///                  _string_,
+///     @return The third row of the large four-line clock.
+///     <p>
+///   }
+///   \table_row3{   <b>`LCD.Time44`</b>,
+///                  \anchor LCD_Time44
+///                  _string_,
+///     @return The fourth row of the large four-line clock.
+///     <p>
+///   }
+/// \table_end
+///
+/// -----------------------------------------------------------------------------
+#ifdef HAS_XBOX_HARDWARE
+const infomap lcd_labels[] = {
+    {"playicon", LCD_PLAY_ICON},
+    {"progressbar", LCD_PROGRESS_BAR},
+    {"cputemperature", LCD_CPU_TEMPERATURE},
+    {"gputemperature", LCD_GPU_TEMPERATURE},
+    {"hddtemperature", LCD_HDD_TEMPERATURE},
+    {"fanspeed", LCD_FAN_SPEED},
+    {"date", LCD_DATE},
+    {"time21", LCD_TIME_21},
+    {"time22", LCD_TIME_22},
+    {"timewide21", LCD_TIME_W21},
+    {"timewide22", LCD_TIME_W22},
+    {"time41", LCD_TIME_41},
+    {"time42", LCD_TIME_42},
+    {"time43", LCD_TIME_43},
+    {"time44", LCD_TIME_44},
+};
+#endif
+
+/// \page modules__infolabels_boolean_conditions
 /// \subsection modules__infolabels_boolean_conditions_System System
 /// @todo some values are hardcoded in the middle of the code  - refactor to make it easier to track
 /// \table_start
@@ -1960,6 +2086,28 @@ const infomap system_labels[] = {
     {"isfullscreen", SYSTEM_ISFULLSCREEN},
     {"isstandalone", SYSTEM_ISSTANDALONE},
     {"loggedon", SYSTEM_LOGGEDON},
+#ifdef HAS_XBOX_HARDWARE
+    {"hddbootdate", SYSTEM_HDD_BOOTDATE},
+    {"hddcyclecount", SYSTEM_HDD_CYCLECOUNT},
+    {"dvdinfomodel", SYSTEM_DVD_MODEL},
+    {"dvdinfofirmware", SYSTEM_DVD_FIRMWARE},
+    {"xboxversion", SYSTEM_XBOX_VERSION},
+    {"xboxproduceinfo", SYSTEM_XBOX_PRODUCE_INFO},
+    {"xboxserial", SYSTEM_XBOX_SERIAL},
+    {"xberegion", SYSTEM_XBE_REGION},
+    {"dvdzone", SYSTEM_DVD_ZONE},
+    {"bios", SYSTEM_XBOX_BIOS},
+    {"modchip", SYSTEM_XBOX_MODCHIP},
+    {"avpackinfo", SYSTEM_AV_PACK_INFO},
+    {"dvdtraystate", SYSTEM_DVD_TRAY_STATE},
+    {"hddmodel", SYSTEM_HDD_MODEL},
+    {"hddserial", SYSTEM_HDD_SERIAL},
+    {"hddfirmware", SYSTEM_HDD_FIRMWARE},
+    {"hddpassword", SYSTEM_HDD_PASSWORD},
+    {"hddlockstate", SYSTEM_HDD_LOCKSTATE},
+    {"hddlockkey", SYSTEM_HDD_LOCKKEY},
+    {"hddtemperature", SYSTEM_HDD_TEMPERATURE},
+#endif
     {"showexitbutton", SYSTEM_SHOW_EXIT_BUTTON},
     {"canpowerdown", SYSTEM_CAN_POWERDOWN},
     {"cansuspend", SYSTEM_CAN_SUSPEND},
@@ -8800,6 +8948,31 @@ int CGUIInfoManager::TranslateSingleString(const std::string &strCondition, bool
           return musicpartymode[i].val;
       }
     }
+#ifdef HAS_XBOX_HARDWARE
+    else if (cat.name == "lcd")
+    {
+      for (size_t i = 0; i < sizeof(lcd_labels) / sizeof(infomap); ++i)
+      {
+        if (prop.name == lcd_labels[i].str)
+          return lcd_labels[i].val;
+      }
+      if (prop.num_params() == 1)
+      {
+        if (prop.name != "freespace")
+          return 0;
+
+        const std::string &param = StringUtils::ToLower(prop.param());
+        if (param == "c")
+          return LCD_FREE_SPACE_C;
+        if (param == "e")
+          return LCD_FREE_SPACE_E;
+        if (param == "f")
+          return LCD_FREE_SPACE_F;
+        if (param == "g")
+          return LCD_FREE_SPACE_G;
+      }
+    }
+#endif
     else if (cat.name == "system")
     {
       for (size_t i = 0; i < sizeof(system_labels) / sizeof(infomap); ++i)
@@ -8811,6 +8984,20 @@ int CGUIInfoManager::TranslateSingleString(const std::string &strCondition, bool
       if (prop.num_params() == 1)
       {
         const std::string &param = prop.param();
+#ifdef HAS_XBOX_HARDWARE
+        if (prop.name == "controllerport")
+        {
+          if (param == "1")
+            return SYSTEM_CONTROLLER_PORT_1;
+          if (param == "2")
+            return SYSTEM_CONTROLLER_PORT_2;
+          if (param == "3")
+            return SYSTEM_CONTROLLER_PORT_3;
+          if (param == "4")
+            return SYSTEM_CONTROLLER_PORT_4;
+          return 0;
+        }
+#endif
         if (prop.name == "getbool")
         {
           std::string paramCopy = param;
