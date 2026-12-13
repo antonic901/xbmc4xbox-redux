@@ -172,7 +172,7 @@ std::string ILCD::GetProgressBar(double tCurrent, double tTotal)
   int iBigBlock = 5;      // a big block is a combination of 5 small blocks
   int m_iColumns = CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_lcdColumns - 2;
 
-  if (m_iColumns > 0)
+  if (m_iColumns > 0 && tTotal > 0.0)
   {
     dBlockSize = tTotal * 0.99 / m_iColumns / iBigBlock; // mult with 0.99 to show the last bar
     dBlockSizeRest = (tCurrent - ((int)(tCurrent / dBlockSize) * dBlockSize));

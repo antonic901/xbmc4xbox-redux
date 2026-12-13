@@ -11,6 +11,7 @@
 #include "application/Application.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPowerHandling.h"
+#include "application/ApplicationPlayer.h"
 #include "application/ApplicationXbox.h"
 #include "FileItem.h"
 #include "GUIPassword.h"
@@ -43,6 +44,7 @@
 #include "windows/GUIMediaWindow.h"
 
 #include "platform/xbox/PlatformDefs.h"
+#include "platform/xbox/lcd/LCD.h"
 
 using namespace KODI::GUILIB;
 using namespace KODI::GUILIB::GUIINFO;
@@ -121,6 +123,105 @@ bool CSystemGUIInfo::GetLabel(std::string& value, const CFileItem *item, int con
         value = CDateTime::GetCurrentDateTime().GetAsLocalizedDate(info.GetData3());
       return true;
 #ifdef HAS_XBOX_HARDWARE
+    case LCD_DATE:
+      value = CDateTime::GetCurrentDateTime().GetAsLocalizedDate(false);
+      return true;
+    case LCD_PLAY_ICON:
+    {
+      const boost::shared_ptr<CApplicationPlayer> player =
+          CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+      const int speed = player->GetPlaySpeed();
+      if (player->IsPaused())
+        value = "\7";
+      else if (speed < 1)
+        value = StringUtils::Format("\3:%ix", speed);
+      else if (speed > 1)
+        value = StringUtils::Format("\4:%ix", speed);
+      else
+        value = "\5";
+      return true;
+    }
+    case LCD_PROGRESS_BAR:
+    case LCD_TIME_21:
+    case LCD_TIME_22:
+    case LCD_TIME_W21:
+    case LCD_TIME_W22:
+    case LCD_TIME_41:
+    case LCD_TIME_42:
+    case LCD_TIME_43:
+    case LCD_TIME_44:
+    {
+      if (!CServiceBroker::GetAppComponents().GetComponent<CApplicationXbox>()->HasLCD())
+      {
+        value = "";
+        return false;
+      }
+
+      ILCD* lcd = CServiceBroker::GetAppComponents().GetComponent<CApplicationXbox>()->GetLCD();
+      if (info.m_info == LCD_PROGRESS_BAR)
+      {
+        value = lcd->GetProgressBar(g_application.GetTime(), g_application.GetTotalTime());
+        return true;
+      }
+
+      unsigned int charset = ILCD::CUSTOM_CHARSET_SMALLCHAR;
+      int line = info.m_info - LCD_TIME_21;
+      const char* separator = ".";
+      if (info.m_info >= LCD_TIME_41)
+      {
+        charset = ILCD::CUSTOM_CHARSET_BIGCHAR;
+        line = info.m_info - LCD_TIME_41;
+        separator = (line == 1 || line == 2) ? "o" : " ";
+      }
+      else if (info.m_info >= LCD_TIME_W21)
+      {
+        charset = ILCD::CUSTOM_CHARSET_MEDIUMCHAR;
+        line = info.m_info - LCD_TIME_W21;
+      }
+      const CDateTime time = CDateTime::GetCurrentDateTime();
+      value = lcd->GetBigDigit(charset, time.GetHour(), line, 2, 2, true) + separator;
+      value += lcd->GetBigDigit(charset, time.GetMinute(), line, 2, 2, false) + separator;
+      value += lcd->GetBigDigit(charset, time.GetSecond(), line, 2, 2, false);
+
+      return true;
+    }
+    case LCD_CPU_TEMPERATURE:
+      value = GetSystemHeatInfo(SYSTEM_CPU_TEMPERATURE);
+      return true;
+    case LCD_GPU_TEMPERATURE:
+      value = GetSystemHeatInfo(SYSTEM_GPU_TEMPERATURE);
+      return true;
+    case LCD_FAN_SPEED:
+      value = GetSystemHeatInfo(SYSTEM_FAN_SPEED);
+      return true;
+    case LCD_FREE_SPACE_C:
+    case LCD_FREE_SPACE_E:
+    case LCD_FREE_SPACE_F:
+    case LCD_FREE_SPACE_G:
+      value = g_sysinfo.GetHddSpaceInfo(info.m_info, true);
+      return true;
+    case SYSTEM_USED_SPACE_C:
+    case SYSTEM_TOTAL_SPACE_C:
+    case SYSTEM_USED_SPACE_PERCENT_C:
+    case SYSTEM_FREE_SPACE_PERCENT_C:
+    case SYSTEM_USED_SPACE_E:
+    case SYSTEM_TOTAL_SPACE_E:
+    case SYSTEM_USED_SPACE_PERCENT_E:
+    case SYSTEM_FREE_SPACE_PERCENT_E:
+    case SYSTEM_USED_SPACE_F:
+    case SYSTEM_TOTAL_SPACE_F:
+    case SYSTEM_USED_SPACE_PERCENT_F:
+    case SYSTEM_FREE_SPACE_PERCENT_F:
+    case SYSTEM_USED_SPACE_G:
+    case SYSTEM_TOTAL_SPACE_G:
+    case SYSTEM_USED_SPACE_PERCENT_G:
+    case SYSTEM_FREE_SPACE_PERCENT_G:
+    case SYSTEM_USED_SPACE_X:
+    case SYSTEM_TOTAL_SPACE_X:
+    case SYSTEM_USED_SPACE_Y:
+    case SYSTEM_TOTAL_SPACE_Y:
+    case SYSTEM_USED_SPACE_Z:
+    case SYSTEM_TOTAL_SPACE_Z:
     case SYSTEM_FREE_SPACE_C:
     case SYSTEM_FREE_SPACE_E:
     case SYSTEM_FREE_SPACE_F:

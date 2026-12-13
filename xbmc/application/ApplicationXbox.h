@@ -58,6 +58,7 @@ public:
   void ProcessKaraoke();
   VOICE_MASK GetKaraokeVoiceMask(int iPort) const { return m_karaokeVoiceMask[iPort]; }
 
+  ILCD* GetLCD() const { return g_lcd; }
   bool HasLCD() const { return g_lcd != NULL; }
   void DimLCDOnPlayback(bool dim);
   void PrintXBETitleToLCD(const std::string& strXbePath);

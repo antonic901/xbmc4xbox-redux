@@ -429,7 +429,7 @@
 #define SYSTEM_DPMS_ACTIVE          719
 
 #ifdef HAS_XBOX_HARDWARE
-#define LCD_PLAY_ICON               160
+#define LCD_PLAY_ICON               168
 #define LCD_PROGRESS_BAR            161
 #define LCD_CPU_TEMPERATURE         162
 #define LCD_GPU_TEMPERATURE         163
@@ -490,7 +490,7 @@
 #define SYSTEM_DVD_TRAY_STATE       700
 #define SYSTEM_TOTAL_SPACE_X        701
 #define SYSTEM_TOTAL_SPACE_Y        702
-#define SYSTEM_TOTAL_SPACE_Z        703
+#define SYSTEM_TOTAL_SPACE_Z        666
 #endif
 
 #define LIBRARY_HAS_MUSIC           720
