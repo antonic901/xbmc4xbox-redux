@@ -6584,6 +6584,15 @@ bundler xbelogo\saveimage.rdf -o xbelogo\saveimage.xbx
 					RelativePath=".\xbmc\guilib\IGUIContainer.h">
 				</File>
 				<File
+					RelativePath=".\xbmc\guilib\iimage.h">
+				</File>
+				<File
+					RelativePath=".\xbmc\guilib\imagefactory.cpp">
+				</File>
+				<File
+					RelativePath=".\xbmc\guilib\imagefactory.h">
+				</File>
+				<File
 					RelativePath=".\xbmc\guilib\IMsgTargetCallback.h">
 				</File>
 				<File
