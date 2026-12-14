@@ -916,26 +916,6 @@ bundler xbelogo\saveimage.rdf -o xbelogo\saveimage.xbx
 				</File>
 			</Filter>
 			<Filter
-				Name="infoTagReaders"
-				Filter="">
-				<Filter
-					Name="Pictures"
-					Filter="">
-					<File
-						RelativePath=".\xbmc\pictures\PictureInfoLoader.cpp">
-					</File>
-					<File
-						RelativePath=".\xbmc\pictures\PictureInfoLoader.h">
-					</File>
-					<File
-						RelativePath=".\xbmc\pictures\PictureInfoTag.cpp">
-					</File>
-					<File
-						RelativePath=".\xbmc\pictures\PictureInfoTag.h">
-					</File>
-				</Filter>
-			</Filter>
-			<Filter
 				Name="Database"
 				Filter="">
 				<File
@@ -1021,12 +1001,6 @@ bundler xbelogo\saveimage.rdf -o xbelogo\saveimage.xbx
 					RelativePath=".\xbmc\dialogs\GUIDialogOK.cpp">
 				</File>
 				<File
-					RelativePath=".\xbmc\pictures\GUIDialogPictureInfo.cpp">
-				</File>
-				<File
-					RelativePath=".\xbmc\pictures\GUIDialogPictureInfo.h">
-				</File>
-				<File
 					RelativePath=".\xbmc\dialogs\GUIDialogPlayerControls.cpp">
 				</File>
 				<File
@@ -1082,12 +1056,6 @@ bundler xbelogo\saveimage.rdf -o xbelogo\saveimage.xbx
 					RelativePath=".\xbmc\windows\GUIMediaWindow.h">
 				</File>
 				<File
-					RelativePath=".\xbmc\pictures\GUIViewStatePictures.cpp">
-				</File>
-				<File
-					RelativePath=".\xbmc\pictures\GUIViewStatePictures.h">
-				</File>
-				<File
 					RelativePath=".\xbmc\windows\GUIWindowDebugInfo.cpp">
 				</File>
 				<File
@@ -1106,9 +1074,6 @@ bundler xbelogo\saveimage.rdf -o xbelogo\saveimage.xbx
 					RelativePath=".\xbmc\windows\GUIWindowLoginScreen.h">
 				</File>
 				<File
-					RelativePath=".\xbmc\pictures\GUIWindowPictures.cpp">
-				</File>
-				<File
 					RelativePath=".\xbmc\windows\GUIWindowScreensaver.cpp">
 				</File>
 				<File
@@ -1116,9 +1081,6 @@ bundler xbelogo\saveimage.rdf -o xbelogo\saveimage.xbx
 				</File>
 				<File
 					RelativePath=".\xbmc\windows\GUIWindowScreensaverDim.h">
-				</File>
-				<File
-					RelativePath=".\xbmc\pictures\GUIWindowSlideShow.cpp">
 				</File>
 				<File
 					RelativePath=".\xbmc\windows\GUIWindowSplash.cpp">
@@ -1135,12 +1097,6 @@ bundler xbelogo\saveimage.rdf -o xbelogo\saveimage.xbx
 				<File
 					RelativePath=".\xbmc\windows\GUIWindowSystemInfo.cpp">
 				</File>
-				<File
-					RelativePath=".\xbmc\pictures\SlideShowPicture.cpp">
-				</File>
-				<File
-					RelativePath=".\xbmc\pictures\SlideShowPicture.h">
-				</File>
 			</Filter>
 			<Filter
 				Name="BackgroundLoaders"
@@ -1150,12 +1106,6 @@ bundler xbelogo\saveimage.rdf -o xbelogo\saveimage.xbx
 				</File>
 				<File
 					RelativePath=".\xbmc\BackgroundInfoLoader.h">
-				</File>
-				<File
-					RelativePath=".\xbmc\pictures\PictureThumbLoader.cpp">
-				</File>
-				<File
-					RelativePath=".\xbmc\pictures\PictureThumbLoader.h">
 				</File>
 				<File
 					RelativePath=".\xbmc\ThumbLoader.cpp">
@@ -2526,6 +2476,12 @@ bundler xbelogo\saveimage.rdf -o xbelogo\saveimage.xbx
 					</File>
 					<File
 						RelativePath=".\xbmc\interfaces\legacy\InfoTagMusic.h">
+					</File>
+					<File
+						RelativePath=".\xbmc\interfaces\legacy\InfoTagPicture.cpp">
+					</File>
+					<File
+						RelativePath=".\xbmc\interfaces\legacy\InfoTagPicture.h">
 					</File>
 					<File
 						RelativePath=".\xbmc\interfaces\legacy\InfoTagVideo.cpp">
@@ -5524,6 +5480,57 @@ bundler xbelogo\saveimage.rdf -o xbelogo\saveimage.xbx
 				Name="pictures"
 				Filter="">
 				<File
+					RelativePath=".\xbmc\pictures\DllImageLib.h">
+				</File>
+				<File
+					RelativePath=".\xbmc\pictures\ExifParse.cpp">
+				</File>
+				<File
+					RelativePath=".\xbmc\pictures\ExifParse.h">
+				</File>
+				<File
+					RelativePath=".\xbmc\pictures\GUIDialogPictureInfo.cpp">
+				</File>
+				<File
+					RelativePath=".\xbmc\pictures\GUIDialogPictureInfo.h">
+				</File>
+				<File
+					RelativePath=".\xbmc\pictures\GUIViewStatePictures.cpp">
+				</File>
+				<File
+					RelativePath=".\xbmc\pictures\GUIViewStatePictures.h">
+				</File>
+				<File
+					RelativePath=".\xbmc\pictures\GUIWindowPictures.cpp">
+				</File>
+				<File
+					RelativePath=".\xbmc\pictures\GUIWindowPictures.h">
+				</File>
+				<File
+					RelativePath=".\xbmc\pictures\GUIWindowSlideShow.cpp">
+				</File>
+				<File
+					RelativePath=".\xbmc\pictures\GUIWindowSlideShow.h">
+				</File>
+				<File
+					RelativePath=".\xbmc\pictures\IptcParse.cpp">
+				</File>
+				<File
+					RelativePath=".\xbmc\pictures\IptcParse.h">
+				</File>
+				<File
+					RelativePath=".\xbmc\pictures\JpegParse.cpp">
+				</File>
+				<File
+					RelativePath=".\xbmc\pictures\JpegParse.h">
+				</File>
+				<File
+					RelativePath=".\xbmc\pictures\libexif.cpp">
+				</File>
+				<File
+					RelativePath=".\xbmc\pictures\libexif.h">
+				</File>
+				<File
 					RelativePath=".\xbmc\pictures\Picture.cpp">
 				</File>
 				<File
@@ -5535,6 +5542,55 @@ bundler xbelogo\saveimage.rdf -o xbelogo\saveimage.xbx
 				<File
 					RelativePath=".\xbmc\pictures\PictureFolderImageFileLoader.h">
 				</File>
+				<File
+					RelativePath=".\xbmc\pictures\PictureInfoLoader.cpp">
+				</File>
+				<File
+					RelativePath=".\xbmc\pictures\PictureInfoLoader.h">
+				</File>
+				<File
+					RelativePath=".\xbmc\pictures\PictureInfoTag.cpp">
+				</File>
+				<File
+					RelativePath=".\xbmc\pictures\PictureInfoTag.h">
+				</File>
+				<File
+					RelativePath=".\xbmc\pictures\PictureScalingAlgorithm.cpp">
+				</File>
+				<File
+					RelativePath=".\xbmc\pictures\PictureScalingAlgorithm.h">
+				</File>
+				<File
+					RelativePath=".\xbmc\pictures\PictureThumbLoader.cpp">
+				</File>
+				<File
+					RelativePath=".\xbmc\pictures\PictureThumbLoader.h">
+				</File>
+				<File
+					RelativePath=".\xbmc\pictures\SlideShowDelegator.cpp">
+				</File>
+				<File
+					RelativePath=".\xbmc\pictures\SlideShowDelegator.h">
+				</File>
+				<File
+					RelativePath=".\xbmc\pictures\SlideShowPicture.cpp">
+				</File>
+				<File
+					RelativePath=".\xbmc\pictures\SlideShowPicture.h">
+				</File>
+				<File
+					RelativePath=".\xbmc\pictures\SlideShowPictureDX.cpp">
+				</File>
+				<File
+					RelativePath=".\xbmc\pictures\SlideShowPictureDX.h">
+				</File>
+				<Filter
+					Name="interfaces"
+					Filter="">
+					<File
+						RelativePath=".\xbmc\pictures\interfaces\ISlideShowDelegate.h">
+					</File>
+				</Filter>
 			</Filter>
 			<Filter
 				Name="weather"
@@ -6792,9 +6848,6 @@ bundler xbelogo\saveimage.rdf -o xbelogo\saveimage.xbx
 				RelativePath=".\xbmc\FileSystem\DirectoryHistory.h">
 			</File>
 			<File
-				RelativePath=".\xbmc\pictures\DllImageLib.h">
-			</File>
-			<File
 				RelativePath=".\xbmc\FileSystem\File.h">
 			</File>
 			<File
@@ -6840,13 +6893,7 @@ bundler xbelogo\saveimage.rdf -o xbelogo\saveimage.xbx
 				RelativePath=".\xbmc\windows\GUIWindowHome.h">
 			</File>
 			<File
-				RelativePath=".\xbmc\pictures\GUIWindowPictures.h">
-			</File>
-			<File
 				RelativePath=".\xbmc\windows\GUIWindowScreensaver.h">
-			</File>
-			<File
-				RelativePath=".\xbmc\pictures\GUIWindowSlideShow.h">
 			</File>
 			<File
 				RelativePath=".\xbmc\windows\GUIWindowSystemInfo.h">
