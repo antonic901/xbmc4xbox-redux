@@ -1,35 +1,30 @@
 /*
- *      Copyright (C) 2005-2013 Team XBMC
- *      http://xbmc.org
+ *  Copyright (C) 2005-2018 Team Kodi
+ *  This file is part of Kodi - https://kodi.tv
  *
- *  This Program is free software; you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation; either version 2, or (at your option)
- *  any later version.
- *
- *  This Program is distributed in the hope that it will be useful,
- *  but WITHOUT ANY WARRANTY; without even the implied warranty of
- *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- *  GNU General Public License for more details.
- *
- *  You should have received a copy of the GNU General Public License
- *  along with XBMC; see the file COPYING.  If not, see
- *  <http://www.gnu.org/licenses/>.
- *
+ *  SPDX-License-Identifier: GPL-2.0-or-later
+ *  See LICENSES/README.md for more information.
  */
 
 #include "SlideShowPicture.h"
-#include "system.h"
-#include "windowing/GraphicContext.h"
+
+#include "ServiceBroker.h"
 #include "guilib/Texture.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
-#include "threads/SingleLock.h"
+#include "windowing/GraphicContext.h"
+#include "windowing/WinSystem.h"
 
-#define M_PI       3.14159265358979323846
+#include <mutex>
 
-#define IMMEDIATE_TRANSISTION_TIME          20
+#ifndef _USE_MATH_DEFINES
+#define _USE_MATH_DEFINES
+#endif
+#include <cstddef>
+#include <math.h>
+
+#define IMMEDIATE_TRANSITION_TIME          20
 
 #define PICTURE_MOVE_AMOUNT              0.02f
 #define PICTURE_MOVE_AMOUNT_ANALOG       0.01f
@@ -40,13 +35,12 @@
 
 static float zoomamount[10] = { 1.0f, 1.2f, 1.5f, 2.0f, 2.8f, 4.0f, 6.0f, 9.0f, 13.5f, 20.0f };
 
-CSlideShowPic::CSlideShowPic() : m_alpha(0)
+CSlideShowPic::CSlideShowPic() : m_pImage(nullptr)
 {
-  m_pImage = NULL;
   m_bIsLoaded = false;
   m_bIsFinished = false;
   m_bDrawNextImage = false;
-  m_bTransistionImmediately = false;
+  m_bTransitionImmediately = false;
 
   m_bCanMoveHorizontally = false;
   m_bCanMoveVertically = false;
@@ -59,21 +53,21 @@ CSlideShowPic::~CSlideShowPic()
 
 void CSlideShowPic::Close()
 {
-  CSingleLock lock(m_textureAccess);
+  std::unique_lock<CCriticalSection> lock(m_textureAccess);
   m_pImage.reset();
   m_bIsLoaded = false;
   m_bIsFinished = false;
   m_bDrawNextImage = false;
-  m_bTransistionImmediately = false;
+  m_bTransitionImmediately = false;
   m_bIsDirty = true;
   m_alpha = 0;
 }
 
-void CSlideShowPic::Reset(DISPLAY_EFFECT dispEffect, TRANSISTION_EFFECT transEffect)
+void CSlideShowPic::Reset(DISPLAY_EFFECT dispEffect, TRANSITION_EFFECT transEffect)
 {
-  CSingleLock lock(m_textureAccess);
+  std::unique_lock<CCriticalSection> lock(m_textureAccess);
   if (m_pImage)
-    SetTexture_Internal(m_iSlideNumber, boost::move(m_pImage), dispEffect, transEffect);
+    SetTexture_Internal(m_iSlideNumber, std::move(m_pImage), dispEffect, transEffect);
   else
     Close();
 }
@@ -87,35 +81,45 @@ bool CSlideShowPic::DisplayEffectNeedChange(DISPLAY_EFFECT newDispEffect) const
   return true;
 }
 
-void CSlideShowPic::SetTexture(int iSlideNumber, boost::movelib::unique_ptr<CTexture> pTexture, DISPLAY_EFFECT dispEffect, TRANSISTION_EFFECT transEffect)
+void CSlideShowPic::SetTexture(int iSlideNumber,
+                               std::unique_ptr<CTexture> pTexture,
+                               DISPLAY_EFFECT dispEffect,
+                               TRANSITION_EFFECT transEffect)
 {
-  CSingleLock lock(m_textureAccess);
+  std::unique_lock<CCriticalSection> lock(m_textureAccess);
   Close();
-  SetTexture_Internal(iSlideNumber, boost::move(pTexture), dispEffect, transEffect);
+  SetTexture_Internal(iSlideNumber, std::move(pTexture), dispEffect, transEffect);
 }
 
-void CSlideShowPic::SetTexture_Internal(int iSlideNumber, boost::movelib::unique_ptr<CTexture> pTexture, DISPLAY_EFFECT dispEffect, TRANSISTION_EFFECT transEffect)
+void CSlideShowPic::SetTexture_Internal(int iSlideNumber,
+                                        std::unique_ptr<CTexture> pTexture,
+                                        DISPLAY_EFFECT dispEffect,
+                                        TRANSITION_EFFECT transEffect)
 {
-  CSingleLock lock(m_textureAccess);
+  std::unique_lock<CCriticalSection> lock(m_textureAccess);
   m_bPause = false;
   m_bNoEffect = false;
-  m_bTransistionImmediately = false;
+  m_bTransitionImmediately = false;
   m_iSlideNumber = iSlideNumber;
 
   m_bIsDirty = true;
-  m_pImage = boost::move(pTexture);
+  m_pImage = std::move(pTexture);
   m_fWidth = static_cast<float>(m_pImage->GetWidth());
   m_fHeight = static_cast<float>(m_pImage->GetHeight());
+  if (CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(CSettings::SETTING_SLIDESHOW_HIGHQUALITYDOWNSCALING))
+  { // activate mipmapping when high quality downscaling is 'on'
+    m_pImage->SetMipmapping();
+  }
   // reset our counter
   m_iCounter = 0;
-  // initialize our transistion effect
-  m_transistionStart.type = transEffect;
-  m_transistionStart.start = 0;
+  // initialize our transition effect
+  m_transitionStart.type = transEffect;
+  m_transitionStart.start = 0;
 
   // initialize our display effect
   if (dispEffect == EFFECT_RANDOM)
   {
-    if (((m_fWidth / m_fHeight) > 1.9) || ((m_fHeight / m_fWidth) > 1.9))
+    if (((m_fWidth / m_fHeight) > 1.9f) || ((m_fHeight / m_fWidth) > 1.9f))
       m_displayEffect = EFFECT_PANORAMA;
     else
       m_displayEffect = (DISPLAY_EFFECT)((rand() % (EFFECT_RANDOM - 1)) + 1);
@@ -126,13 +130,13 @@ void CSlideShowPic::SetTexture_Internal(int iSlideNumber, boost::movelib::unique
   // the +1's make sure it actually occurs
   float fadeTime = 0.2f;
   if (m_displayEffect != EFFECT_NO_TIMEOUT)
-    fadeTime = std::min(0.2f*CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt("slideshow.staytime"), 3.0f);
-  m_transistionStart.length = (int)(CServiceBroker::GetWinSystem()->GetGfxContext().GetFPS() * fadeTime); // transition time in frames
-  m_transistionEnd.type = transEffect;
-  m_transistionEnd.length = m_transistionStart.length;
-  m_transistionTemp.type = TRANSISTION_NONE;
-  m_fTransistionAngle = 0;
-  m_fTransistionZoom = 0;
+    fadeTime = std::min(0.2f*CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(CSettings::SETTING_SLIDESHOW_STAYTIME), 3.0f);
+  m_transitionStart.length = (int)(CServiceBroker::GetWinSystem()->GetGfxContext().GetFPS() * fadeTime); // transition time in frames
+  m_transitionEnd.type = transEffect;
+  m_transitionEnd.length = m_transitionStart.length;
+  m_transitionTemp.type = TRANSITION_NONE;
+  m_fTransitionAngle = 0;
+  m_fTransitionZoom = 0;
   m_fAngle = 0.0f;
   if (m_pImage->GetOrientation() == 7)
   { // rotate to 270 degrees
@@ -152,7 +156,7 @@ void CSlideShowPic::SetTexture_Internal(int iSlideNumber, boost::movelib::unique
   m_fPosX = m_fPosY = 0.0f;
   m_fPosZ = 1.0f;
   m_fVelocityX = m_fVelocityY = m_fVelocityZ = 0.0f;
-  int iFrames = std::max((int)(CServiceBroker::GetWinSystem()->GetGfxContext().GetFPS() * CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt("slideshow.staytime")), 1);
+  int iFrames = std::max((int)(CServiceBroker::GetWinSystem()->GetGfxContext().GetFPS() * CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(CSettings::SETTING_SLIDESHOW_STAYTIME)), 1);
   if (m_displayEffect == EFFECT_PANORAMA)
   {
     RESOLUTION_INFO res = CServiceBroker::GetWinSystem()->GetGfxContext().GetResInfo();
@@ -162,7 +166,7 @@ void CSlideShowPic::SetTexture_Internal(int iSlideNumber, boost::movelib::unique
     if (m_fWidth > m_fHeight)
     {
       iFrames = (int)(iFrames * (m_fWidth - m_fHeight) / m_fHeight);
-      m_iTotalFrames = m_transistionStart.length + m_transistionEnd.length + iFrames;
+      m_iTotalFrames = m_transitionStart.length + m_transitionEnd.length + iFrames;
 
       m_fPosX = 0.5f - (fScreenWidth / fScreenHeight) * (m_fHeight / m_fWidth) * 0.5f;
       if (rand() % 2)
@@ -172,7 +176,7 @@ void CSlideShowPic::SetTexture_Internal(int iSlideNumber, boost::movelib::unique
     else
     {
       iFrames = (int)(iFrames * (m_fHeight - (0.5f * m_fWidth)) / m_fWidth);
-      m_iTotalFrames = m_transistionStart.length + m_transistionEnd.length + iFrames;
+      m_iTotalFrames = m_transitionStart.length + m_transitionEnd.length + iFrames;
 
       m_fPosY = 0.5f - (fScreenHeight / fScreenWidth) * (m_fWidth / m_fHeight) * 0.5f;
       if (rand() % 2)
@@ -182,7 +186,7 @@ void CSlideShowPic::SetTexture_Internal(int iSlideNumber, boost::movelib::unique
   }
   else
   {
-    m_iTotalFrames = m_transistionStart.length + m_transistionEnd.length + iFrames;
+    m_iTotalFrames = m_transitionStart.length + m_transitionEnd.length + iFrames;
 
     if (m_displayEffect == EFFECT_FLOAT)
     {
@@ -201,12 +205,11 @@ void CSlideShowPic::SetTexture_Internal(int iSlideNumber, boost::movelib::unique
     }
   }
 
-  m_transistionEnd.start = m_transistionStart.length + iFrames;
+  m_transitionEnd.start = m_transitionStart.length + iFrames;
 
   m_bIsFinished = false;
   m_bDrawNextImage = false;
   m_bIsLoaded = true;
-  return ;
 }
 
 void CSlideShowPic::SetOriginalSize(int iOriginalWidth, int iOriginalHeight, bool bFullSize)
@@ -234,10 +237,10 @@ int CSlideShowPic::GetOriginalHeight()
     return m_iOriginalHeight;
 }
 
-void CSlideShowPic::UpdateTexture(boost::movelib::unique_ptr<CTexture> pTexture)
+void CSlideShowPic::UpdateTexture(std::unique_ptr<CTexture> pTexture)
 {
-  CSingleLock lock(m_textureAccess);
-  m_pImage = boost::move(pTexture);
+  std::unique_lock<CCriticalSection> lock(m_textureAccess);
+  m_pImage = std::move(pTexture);
   m_fWidth = static_cast<float>(m_pImage->GetWidth());
   m_fHeight = static_cast<float>(m_pImage->GetHeight());
   m_bIsDirty = true;
@@ -260,8 +263,8 @@ void CSlideShowPic::UpdateVertices(float cur_x[4], float cur_y[4], const float n
   || memcmp(cur_y, new_y, count)
   || m_bIsDirty)
   {
-    dirtyregions.push_back(CDirtyRegion(GetRectangle(cur_x, cur_y)));
-    dirtyregions.push_back(CDirtyRegion(GetRectangle(new_x, new_y)));
+    dirtyregions.emplace_back(GetRectangle(cur_x, cur_y));
+    dirtyregions.emplace_back(GetRectangle(new_x, new_y));
     memcpy(cur_x, new_x, count);
     memcpy(cur_y, new_y, count);
   }
@@ -271,37 +274,38 @@ void CSlideShowPic::Process(unsigned int currentTime, CDirtyRegionList &dirtyreg
 {
   if (!m_pImage || !m_bIsLoaded || m_bIsFinished) return ;
   UTILS::COLOR::Color alpha = m_alpha;
-  if (m_iCounter <= m_transistionStart.length)
-  { // do start transistion
-    if (m_transistionStart.type == CROSSFADE)
+  if (m_iCounter <= m_transitionStart.length)
+  { // do start transition
+    if (m_transitionStart.type == CROSSFADE)
     { // fade in at 1x speed
-      alpha = (UTILS::COLOR::Color)((float)m_iCounter / (float)m_transistionStart.length * 255.0f);
+      alpha = (UTILS::COLOR::Color)((float)m_iCounter / (float)m_transitionStart.length * 255.0f);
     }
-    else if (m_transistionStart.type == FADEIN_FADEOUT)
+    else if (m_transitionStart.type == FADEIN_FADEOUT)
     { // fade in at 2x speed, then keep solid
-      alpha = (UTILS::COLOR::Color)((float)m_iCounter / (float)m_transistionStart.length * 255.0f * 2);
+      alpha =
+          (UTILS::COLOR::Color)((float)m_iCounter / (float)m_transitionStart.length * 255.0f * 2);
       if (alpha > 255) alpha = 255;
     }
-    else // m_transistionEffect == TRANSISTION_NONE
+    else // m_transitionEffect == TRANSITION_NONE
     {
       alpha = 0xFF; // opaque
     }
   }
   bool bPaused = m_bPause | (m_fZoomAmount != 1.0f);
   // check if we're doing a temporary effect (such as rotate + zoom)
-  if (m_transistionTemp.type != TRANSISTION_NONE)
+  if (m_transitionTemp.type != TRANSITION_NONE)
   {
     bPaused = true;
-    if (m_iCounter >= m_transistionTemp.start)
+    if (m_iCounter >= m_transitionTemp.start)
     {
-      if (m_iCounter >= m_transistionTemp.start + m_transistionTemp.length)
-      { // we're finished this transistion
-        if (m_transistionTemp.type == TRANSISTION_ZOOM)
+      if (m_iCounter >= m_transitionTemp.start + m_transitionTemp.length)
+      { // we're finished this transition
+        if (m_transitionTemp.type == TRANSITION_ZOOM)
         { // correct for any introduced inaccuracies.
           int i;
           for (i = 0; i < 10; i++)
           {
-            if (fabs(m_fZoomAmount - zoomamount[i]) < 0.01*zoomamount[i])
+            if (fabs(m_fZoomAmount - zoomamount[i]) < 0.01f * zoomamount[i])
             {
               m_fZoomAmount = zoomamount[i];
               break;
@@ -309,14 +313,14 @@ void CSlideShowPic::Process(unsigned int currentTime, CDirtyRegionList &dirtyreg
           }
           m_bNoEffect = (m_fZoomAmount != 1.0f); // turn effect rendering back on.
         }
-        m_transistionTemp.type = TRANSISTION_NONE;
+        m_transitionTemp.type = TRANSITION_NONE;
       }
       else
       {
-        if (m_transistionTemp.type == TRANSISTION_ROTATE)
-          m_fAngle += m_fTransistionAngle;
-        if (m_transistionTemp.type == TRANSISTION_ZOOM)
-          m_fZoomAmount += m_fTransistionZoom;
+        if (m_transitionTemp.type == TRANSITION_ROTATE)
+          m_fAngle += m_fTransitionAngle;
+        if (m_transitionTemp.type == TRANSITION_ZOOM)
+          m_fZoomAmount += m_fTransitionZoom;
       }
     }
   }
@@ -369,24 +373,27 @@ void CSlideShowPic::Process(unsigned int currentTime, CDirtyRegionList &dirtyreg
       }*/
     }
   }
-  if (m_displayEffect != EFFECT_NO_TIMEOUT && bPaused && !m_bTransistionImmediately)
-  { // paused - increment the last transistion start time
-    m_transistionEnd.start++;
+  if (m_displayEffect != EFFECT_NO_TIMEOUT && bPaused && !m_bTransitionImmediately)
+  { // paused - increment the last transition start time
+    m_transitionEnd.start++;
   }
-  if (m_iCounter >= m_transistionEnd.start)
-  { // do end transistion
-//    CLog::Log(LOGDEBUG,"Transistioning");
+  if (m_iCounter >= m_transitionEnd.start)
+  { // do end transition
+//    CLog::Log(LOGDEBUG,"Transitioning");
     m_bDrawNextImage = true;
-    if (m_transistionEnd.type == CROSSFADE)
+    if (m_transitionEnd.type == CROSSFADE)
     { // fade out at 1x speed
-      alpha = 255 - (UTILS::COLOR::Color)((float)(m_iCounter - m_transistionEnd.start) / (float)m_transistionEnd.length * 255.0f);
+      alpha = 255 - (UTILS::COLOR::Color)((float)(m_iCounter - m_transitionEnd.start) /
+                                          (float)m_transitionEnd.length * 255.0f);
     }
-    else if (m_transistionEnd.type == FADEIN_FADEOUT)
+    else if (m_transitionEnd.type == FADEIN_FADEOUT)
     { // keep solid, then fade out at 2x speed
-      alpha = (UTILS::COLOR::Color)((float)(m_transistionEnd.length - m_iCounter + m_transistionEnd.start) / (float)m_transistionEnd.length * 255.0f * 2);
+      alpha = (UTILS::COLOR::Color)(
+          (float)(m_transitionEnd.length - m_iCounter + m_transitionEnd.start) /
+          (float)m_transitionEnd.length * 255.0f * 2);
       if (alpha > 255) alpha = 255;
     }
-    else // m_transistionEffect == TRANSISTION_NONE
+    else // m_transitionEffect == TRANSITION_NONE
     {
       alpha = 0xFF; // opaque
     }
@@ -396,15 +403,15 @@ void CSlideShowPic::Process(unsigned int currentTime, CDirtyRegionList &dirtyreg
     m_alpha = alpha;
     m_bIsDirty = true;
   }
-  if (m_displayEffect != EFFECT_NO_TIMEOUT || m_iCounter < m_transistionStart.length || m_iCounter >= m_transistionEnd.start || (m_iCounter >= m_transistionTemp.start && m_iCounter < m_transistionTemp.start + m_transistionTemp.length))
+  if (m_displayEffect != EFFECT_NO_TIMEOUT || m_iCounter < m_transitionStart.length || m_iCounter >= m_transitionEnd.start || (m_iCounter >= m_transitionTemp.start && m_iCounter < m_transitionTemp.start + m_transitionTemp.length))
   {
     /* this really annoying.  there's non-stop logging when viewing a pic outside of the slideshow
     if (m_displayEffect == EFFECT_NO_TIMEOUT)
-      CLog::Log(LOGDEBUG, "Incrementing counter (%i) while not in slideshow (startlength=%i,endstart=%i,endlength=%i)", m_iCounter, m_transistionStart.length, m_transistionEnd.start, m_transistionEnd.length);
+      CLog::Log(LOGDEBUG, "Incrementing counter ({}) while not in slideshow (startlength={},endstart={},endlength={})", m_iCounter, m_transitionStart.length, m_transitionEnd.start, m_transitionEnd.length);
     */
     m_iCounter++;
   }
-  if (m_iCounter > m_transistionEnd.start + m_transistionEnd.length)
+  if (m_iCounter > m_transitionEnd.start + m_transitionEnd.length)
     m_bIsFinished = true;
 
   RESOLUTION_INFO info = CServiceBroker::GetWinSystem()->GetGfxContext().GetResInfo();
@@ -420,8 +427,8 @@ void CSlideShowPic::Process(unsigned int currentTime, CDirtyRegionList &dirtyreg
   // Rotate the image as needed
   float x[4];
   float y[4];
-  float si = (float)sin(m_fAngle / 180.0f * M_PI);
-  float co = (float)cos(m_fAngle / 180.0f * M_PI);
+  float si = sin(m_fAngle / 180.0f * static_cast<float>(M_PI));
+  float co = cos(m_fAngle / 180.0f * static_cast<float>(M_PI));
   x[0] = -m_fWidth * co + m_fHeight * si;
   y[0] = -m_fWidth * si - m_fHeight * co;
   x[1] = m_fWidth * co + m_fHeight * si;
@@ -447,12 +454,12 @@ void CSlideShowPic::Process(unsigned int currentTime, CDirtyRegionList &dirtyreg
   // work out if we should be compensating the zoom to minimize blackbars
   // we should compute this based on the % of black bars on screen perhaps??
   //! @todo change m_displayEffect != EFFECT_NO_TIMEOUT to whether we're running the slideshow
-  if (m_displayEffect != EFFECT_NO_TIMEOUT && fScreenRatio < fSourceAR * fComp && fSourceAR < fScreenRatio * fComp)
+  if (m_displayEffect != EFFECT_NO_TIMEOUT && m_displayEffect != EFFECT_NONE && fScreenRatio < fSourceAR * fComp && fSourceAR < fScreenRatio * fComp)
     bFillScreen = true;
   if ((!bFillScreen && fScreenWidth*fPixelRatio > fScreenHeight*fSourceAR) || (bFillScreen && fScreenWidth*fPixelRatio < fScreenHeight*fSourceAR))
     fScaleNorm = fScreenHeight / (m_fHeight * fPixelRatio);
   bFillScreen = false;
-  if (m_displayEffect != EFFECT_NO_TIMEOUT && fScreenRatio < fSourceInvAR * fComp && fSourceInvAR < fScreenRatio * fComp)
+  if (m_displayEffect != EFFECT_NO_TIMEOUT && m_displayEffect != EFFECT_NONE && fScreenRatio < fSourceInvAR * fComp && fSourceInvAR < fScreenRatio * fComp)
     bFillScreen = true;
   if ((!bFillScreen && fScreenWidth*fPixelRatio > fScreenHeight*fSourceInvAR) || (bFillScreen && fScreenWidth*fPixelRatio < fScreenHeight*fSourceInvAR))
     fScaleInv = fScreenHeight / (m_fWidth * fPixelRatio);
@@ -506,8 +513,8 @@ void CSlideShowPic::Process(unsigned int currentTime, CDirtyRegionList &dirtyreg
         m_fZoomLeft = (fOffsetX - minx) / w;
       if (maxx + m_fZoomLeft*w < fOffsetX + fScreenWidth)
         m_fZoomLeft = (fScreenWidth + fOffsetX - maxx) / w;
-      for (int i = 0; i < 4; i++)
-        x[i] += w * m_fZoomLeft;
+      for (float& i : x)
+        i += w * m_fZoomLeft;
     }
     if (h >= fScreenHeight)
     { // must have no black bars
@@ -515,8 +522,8 @@ void CSlideShowPic::Process(unsigned int currentTime, CDirtyRegionList &dirtyreg
         m_fZoomTop = (fOffsetY - miny) / h;
       if (maxy + m_fZoomTop*h < fOffsetY + fScreenHeight)
         m_fZoomTop = (fScreenHeight + fOffsetY - maxy) / h;
-      for (int i = 0; i < 4; i++)
-        y[i] += m_fZoomTop * h;
+      for (float& i : y)
+        i += m_fZoomTop * h;
     }
   }
   // add offset from display effects
@@ -531,7 +538,7 @@ void CSlideShowPic::Process(unsigned int currentTime, CDirtyRegionList &dirtyreg
   // now render the image in the top right corner if we're zooming
   if (m_fZoomAmount == 1 || m_bIsComic)
   {
-    const float empty[4] = {0};
+    const float empty[4] = {};
     UpdateVertices(m_bx, m_by, empty, empty, dirtyregions);
     UpdateVertices(m_sx, m_sy, empty, empty, dirtyregions);
     UpdateVertices(m_ox, m_oy, empty, empty, dirtyregions);
@@ -623,16 +630,16 @@ void CSlideShowPic::Keep()
   // to wait for the next pic to load
   if (!m_bDrawNextImage) return ; // don't need to keep pic
   // hold off the start of the next frame
-  m_transistionEnd.start = m_iCounter;
+  m_transitionEnd.start = m_iCounter;
 }
 
-bool CSlideShowPic::StartTransistion()
+bool CSlideShowPic::StartTransition()
 {
-  // this is called if we need to start transistioning immediately to the new picture
-  if (m_bDrawNextImage) return false; // don't need to do anything as we are already transistioning
+  // this is called if we need to start transitioning immediately to the new picture
+  if (m_bDrawNextImage) return false; // don't need to do anything as we are already transitioning
   // decrease the number of display frame
-  m_transistionEnd.start = m_iCounter;
-  m_bTransistionImmediately = true;
+  m_transitionEnd.start = m_iCounter;
+  m_bTransitionImmediately = true;
   return true;
 }
 
@@ -648,26 +655,26 @@ void CSlideShowPic::SetInSlideshow(bool slideshow)
     m_displayEffect = EFFECT_NONE;
 }
 
-int CSlideShowPic::GetTransistionTime(int iType) const
+int CSlideShowPic::GetTransitionTime(int iType) const
 {
-  if (iType == 0) // start transistion
-    return m_transistionStart.length;
-  else // iType == 1 // end transistion
-    return m_transistionEnd.length;
+  if (iType == 0) // start transition
+    return m_transitionStart.length;
+  else // iType == 1 // end transition
+    return m_transitionEnd.length;
 }
 
-void CSlideShowPic::SetTransistionTime(int iType, int iTime)
+void CSlideShowPic::SetTransitionTime(int iType, int iTime)
 {
-  if (iType == 0) // start transistion
-    m_transistionStart.length = iTime;
-  else // iType == 1 // end transistion
-    m_transistionEnd.length = iTime;
+  if (iType == 0) // start transition
+    m_transitionStart.length = iTime;
+  else // iType == 1 // end transition
+    m_transitionEnd.length = iTime;
 }
 
 void CSlideShowPic::Rotate(float fRotateAngle, bool immediate /* = false */)
 {
   if (m_bDrawNextImage) return;
-  if (m_transistionTemp.type == TRANSISTION_ZOOM) return;
+  if (m_transitionTemp.type == TRANSITION_ZOOM) return;
   if (immediate)
   {
     m_fAngle += fRotateAngle;
@@ -676,36 +683,36 @@ void CSlideShowPic::Rotate(float fRotateAngle, bool immediate /* = false */)
 
   // if there is a rotation ongoing already
   // add the new angle to the old destination angle
-  if (m_transistionTemp.type == TRANSISTION_ROTATE &&
-      m_transistionTemp.start + m_transistionTemp.length > m_iCounter)
+  if (m_transitionTemp.type == TRANSITION_ROTATE &&
+      m_transitionTemp.start + m_transitionTemp.length > m_iCounter)
   {
-    int remainder = m_transistionTemp.start + m_transistionTemp.length - m_iCounter;
-    fRotateAngle += m_fTransistionAngle * remainder;
+    int remainder = m_transitionTemp.start + m_transitionTemp.length - m_iCounter;
+    fRotateAngle += m_fTransitionAngle * remainder;
   }
 
-  m_transistionTemp.type = TRANSISTION_ROTATE;
-  m_transistionTemp.start = m_iCounter;
-  m_transistionTemp.length = IMMEDIATE_TRANSISTION_TIME;
-  m_fTransistionAngle = (float)fRotateAngle / (float)m_transistionTemp.length;
+  m_transitionTemp.type = TRANSITION_ROTATE;
+  m_transitionTemp.start = m_iCounter;
+  m_transitionTemp.length = IMMEDIATE_TRANSITION_TIME;
+  m_fTransitionAngle = fRotateAngle / (float)m_transitionTemp.length;
   // reset the timer
-  m_transistionEnd.start = m_iCounter + m_transistionStart.length + (int)(CServiceBroker::GetWinSystem()->GetGfxContext().GetFPS() * CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt("slideshow.staytime"));
+  m_transitionEnd.start = m_iCounter + m_transitionStart.length + (int)(CServiceBroker::GetWinSystem()->GetGfxContext().GetFPS() * CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(CSettings::SETTING_SLIDESHOW_STAYTIME));
 }
 
 void CSlideShowPic::Zoom(float fZoom, bool immediate /* = false */)
 {
   if (m_bDrawNextImage) return;
-  if (m_transistionTemp.type == TRANSISTION_ROTATE) return;
+  if (m_transitionTemp.type == TRANSITION_ROTATE) return;
   if (immediate)
   {
     m_fZoomAmount = fZoom;
     return;
   }
-  m_transistionTemp.type = TRANSISTION_ZOOM;
-  m_transistionTemp.start = m_iCounter;
-  m_transistionTemp.length = IMMEDIATE_TRANSISTION_TIME;
-  m_fTransistionZoom = (fZoom - m_fZoomAmount) / (float)m_transistionTemp.length;
+  m_transitionTemp.type = TRANSITION_ZOOM;
+  m_transitionTemp.start = m_iCounter;
+  m_transitionTemp.length = IMMEDIATE_TRANSITION_TIME;
+  m_fTransitionZoom = (fZoom - m_fZoomAmount) / (float)m_transitionTemp.length;
   // reset the timer
-  m_transistionEnd.start = m_iCounter + m_transistionStart.length + (int)(CServiceBroker::GetWinSystem()->GetGfxContext().GetFPS() * CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt("slideshow.staytime"));
+  m_transitionEnd.start = m_iCounter + m_transitionStart.length + (int)(CServiceBroker::GetWinSystem()->GetGfxContext().GetFPS() * CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(CSettings::SETTING_SLIDESHOW_STAYTIME));
   // turn off the render effects until we're back down to normal zoom
   m_bNoEffect = true;
 }
@@ -715,12 +722,12 @@ void CSlideShowPic::Move(float fDeltaX, float fDeltaY)
   m_fZoomLeft += fDeltaX;
   m_fZoomTop += fDeltaY;
   // reset the timer
- // m_transistionEnd.start = m_iCounter + m_transistionStart.length + (int)(CServiceBroker::GetWinSystem()->GetGfxContext().GetFPS() * CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt("slideshow.staytime"));
+ // m_transitionEnd.start = m_iCounter + m_transitionStart.length + (int)(CServiceBroker::GetWinSystem()->GetGfxContext().GetFPS() * CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(CSettings::SETTING_SLIDESHOW_STAYTIME));
 }
 
 void CSlideShowPic::Render()
 {
-  CSingleLock lock(m_textureAccess);
+  std::unique_lock<CCriticalSection> lock(m_textureAccess);
 
   Render(m_ax, m_ay, m_pImage.get(), (m_alpha << 24) | 0xFFFFFF);
 
@@ -729,93 +736,5 @@ void CSlideShowPic::Render()
 
   Render(m_bx, m_by, NULL, PICTURE_VIEW_BOX_BACKGROUND);
   Render(m_sx, m_sy, m_pImage.get(), 0xFFFFFFFF);
-  Render(m_ox, m_oy, NULL, PICTURE_VIEW_BOX_COLOR, D3DFILL_WIREFRAME);
-}
-
-void CSlideShowPic::Render(float *x, float *y, CTexture* pTexture, UTILS::COLOR::Color color, _D3DFILLMODE fillmode)
-{
-  struct VERTEX
-  {
-    D3DXVECTOR4 p;
-    D3DCOLOR col;
-    FLOAT tu, tv;
-  };
-  static const DWORD FVF_VERTEX = D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1;
-
-  VERTEX vertex[5];
-
-  for (int i = 0; i < 4; i++)
-  {
-#ifdef HAS_XBOX_D3D
-    vertex[i].p = D3DXVECTOR4( x[i], y[i], 0, 0 );
-#else
-    vertex[i].p = D3DXVECTOR4( x[i], y[i], 0, 1.0f);
-#endif
-    vertex[i].tu = 0;
-    vertex[i].tv = 0;
-    vertex[i].col = color;
-  }
-
-#ifdef HAS_XBOX_D3D
-  vertex[1].tu = m_fWidth;
-  vertex[2].tu = m_fWidth;
-  vertex[2].tv = m_fHeight;
-  vertex[3].tv = m_fHeight;
-#else
-  vertex[1].tu = 1.0f;
-  vertex[2].tu = 1.0f;
-  vertex[2].tv = 1.0f;
-  vertex[3].tv = 1.0f;
-#endif
-
-  vertex[4] = vertex[0]; // Not used when pTexture != NULL
-
-  // Set state to render the image
-  if (pTexture)
-  {
-#ifdef HAS_XBOX_D3D
-    CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetTexture( 0, pTexture->GetTextureObject() );
-#else
-    pTexture->LoadToGPU();
-    pTexture->BindToUnit(0);
-#endif
-  }
-
-  CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetTextureStageState( 0, D3DTSS_COLOROP, D3DTOP_MODULATE );
-  CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetTextureStageState( 0, D3DTSS_COLORARG1, D3DTA_TEXTURE );
-  CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetTextureStageState( 0, D3DTSS_COLORARG2, D3DTA_DIFFUSE );
-  CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetTextureStageState( 0, D3DTSS_ALPHAOP, D3DTOP_MODULATE );
-  CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetTextureStageState( 0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE );
-  CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetTextureStageState( 0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE );
-  CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetTextureStageState( 1, D3DTSS_COLOROP, D3DTOP_DISABLE );
-  CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetTextureStageState( 1, D3DTSS_ALPHAOP, D3DTOP_DISABLE );
-  CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetTextureStageState( 0, D3DTSS_ADDRESSU, D3DTADDRESS_CLAMP );
-  CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetTextureStageState( 0, D3DTSS_ADDRESSV, D3DTADDRESS_CLAMP );
-  CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetTextureStageState( 0, D3DTSS_MAGFILTER, D3DTEXF_LINEAR /*g_settings.m_minFilter*/ );
-  CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetTextureStageState( 0, D3DTSS_MINFILTER, D3DTEXF_LINEAR /*g_settings.m_maxFilter*/ );
-  CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetRenderState( D3DRS_ZENABLE, FALSE );
-  CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetRenderState( D3DRS_FOGENABLE, FALSE );
-  CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetRenderState( D3DRS_FOGTABLEMODE, D3DFOG_NONE );
-  CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetRenderState( D3DRS_FILLMODE, fillmode );
-  CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetRenderState( D3DRS_CULLMODE, D3DCULL_CCW );
-  CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetRenderState( D3DRS_ALPHABLENDENABLE, TRUE );
-  CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetRenderState( D3DRS_SRCBLEND, D3DBLEND_SRCALPHA );
-  CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetRenderState( D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA );
-#ifdef HAS_XBOX_D3D
-  CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetRenderState( D3DRS_YUVENABLE, FALSE);
-#else
-  CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetRenderState(D3DRS_LIGHTING, FALSE);
-#endif
-  CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetVertexShader( FVF_VERTEX );
-  // Render the image
-  if (pTexture)
-  {
-#ifdef HAS_XBOX_D3D
-    CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->DrawPrimitiveUP( D3DPT_QUADLIST, 1, vertex, sizeof(VERTEX) );
-#else
-    CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->DrawPrimitiveUP( D3DPT_TRIANGLEFAN, 2, vertex, sizeof(VERTEX) );
-#endif
-    CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetTexture(0, NULL);
-  } else
-    CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->DrawPrimitiveUP( D3DPT_LINESTRIP, 4, vertex, sizeof(VERTEX) );
+  Render(m_ox, m_oy, NULL, PICTURE_VIEW_BOX_COLOR);
 }

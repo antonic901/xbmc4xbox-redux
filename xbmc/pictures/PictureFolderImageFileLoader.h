@@ -16,12 +16,12 @@
 class CPictureFolderImageFileLoader : public IMAGE_FILES::ISpecialImageFileLoader
 {
 public:
-  CPictureFolderImageFileLoader() {}
-  virtual ~CPictureFolderImageFileLoader() {}
+  CPictureFolderImageFileLoader() = default;
+  ~CPictureFolderImageFileLoader() override = default;
 
-  virtual bool CanLoad(const std::string& specialType) const;
-  virtual boost::movelib::unique_ptr<CTexture> Load(const std::string& specialType,
+  bool CanLoad(const std::string& specialType) const override;
+  std::unique_ptr<CTexture> Load(const std::string& specialType,
                                  const std::string& filePath,
                                  unsigned int preferredWidth,
-                                 unsigned int preferredHeight) const;
+                                 unsigned int preferredHeight) const override;
 };
