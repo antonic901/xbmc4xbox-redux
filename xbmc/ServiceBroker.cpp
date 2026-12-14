@@ -166,6 +166,11 @@ CDatabaseManager& CServiceBroker::GetDatabaseManager()
   return g_application.m_ServiceManager->GetDatabaseManager();
 }
 
+CSlideShowDelegator& CServiceBroker::GetSlideShowDelegator()
+{
+  return g_application.m_ServiceManager->GetSlideShowDelegator();
+}
+
 CMediaManager& CServiceBroker::GetMediaManager()
 {
   return g_application.m_ServiceManager->GetMediaManager();

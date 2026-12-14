@@ -34,6 +34,7 @@ class CNetwork;
 class CWinSystemBase;
 class CInsigniaManager;
 class CWeatherManager;
+class CSlideShowDelegator;
 
 class CInputManager;
 class CPlayerCoreFactory;
@@ -66,6 +67,7 @@ public:
   CContextMenuManager& GetContextMenuManager();
 
   PLAYLIST::CPlayListPlayer& GetPlaylistPlayer();
+  CSlideShowDelegator& GetSlideShowDelegator();
   int init_level;
 
   CFavouritesService& GetFavouritesService();
@@ -98,4 +100,5 @@ protected:
   boost::movelib::unique_ptr<CPlayerCoreFactory> m_playerCoreFactory;
   boost::movelib::unique_ptr<CDatabaseManager> m_databaseManager;
   boost::movelib::unique_ptr<CMediaManager> m_mediaManager;
+  boost::movelib::unique_ptr<CSlideShowDelegator> m_slideShowDelegator;
 };

@@ -255,6 +255,25 @@
 //! Used to queue an item to the next position in the playlist
 #define ACTION_QUEUE_ITEM_NEXT        251
 
+/*!
+ * @brief Other, non-gesture actions
+ */
+///@{
+
+//!< analog thumbstick move, horizontal axis, left; see ACTION_ANALOG_MOVE
+#define ACTION_ANALOG_MOVE_X_LEFT       601
+
+//!< analog thumbstick move, horizontal axis, right; see ACTION_ANALOG_MOVE
+#define ACTION_ANALOG_MOVE_X_RIGHT      602
+
+//!< analog thumbstick move, vertical axis, up; see ACTION_ANALOG_MOVE
+#define ACTION_ANALOG_MOVE_Y_UP         603
+
+//!< analog thumbstick move, vertical axis, down; see ACTION_ANALOG_MOVE
+#define ACTION_ANALOG_MOVE_Y_DOWN       604
+
+///@}
+
 // The NOOP action can be specified to disable an input event. This is
 // useful in user keyboard.xml etc to disable actions specified in the
 // system mappings. ERROR action is used to play an error sound

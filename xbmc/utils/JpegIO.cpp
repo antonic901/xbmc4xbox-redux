@@ -21,7 +21,6 @@
 */
 
 #include "ServiceBroker.h"
-#include "libexif/libexif.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "settings/AdvancedSettings.h"

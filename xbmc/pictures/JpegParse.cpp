@@ -1,22 +1,9 @@
 /*
- *      Copyright (C) 2005-2013 Team XBMC
- *      http://www.xbmc.org
+ *  Copyright (C) 2005-2018 Team Kodi
+ *  This file is part of Kodi - https://kodi.tv
  *
- *  This Program is free software; you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation; either version 2, or (at your option)
- *  any later version.
- *
- *  This Program is distributed in the hope that it will be useful,
- *  but WITHOUT ANY WARRANTY; without even the implied warranty of
- *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- *  GNU General Public License for more details.
- *
- *  You should have received a copy of the GNU General Public License
- *  along with XBMC; see the file COPYING.  If not, write to
- *  the Free Software Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.
- *  http://www.gnu.org/copyleft/gpl.html
- *
+ *  SPDX-License-Identifier: GPL-2.0-or-later
+ *  See LICENSES/README.md for more information.
  */
 
 //--------------------------------------------------------------------------
@@ -30,20 +17,27 @@
 // pairs (where both description and value fields are of CStdString types).
 //--------------------------------------------------------------------------
 
-#ifndef _LINUX
+#include "JpegParse.h"
+
+#include "filesystem/File.h"
+
+#ifdef TARGET_WINDOWS
 #include <windows.h>
 #else
 #include <memory.h>
-#define min(a,b) (a)>(b)?(b):(a)
-typedef char BYTE;
+#include <cstring>
+typedef unsigned char BYTE;
 #endif
-#include "JpegParse.h"
 
+#ifndef min
+#define min(a,b) (a)>(b)?(b):(a)
+#endif
 
+using namespace XFILE;
 
 //--------------------------------------------------------------------------
 #define JPEG_PARSE_STRING_ID_BASE       21500
-typedef enum {
+enum {
   ProcessUnknown = JPEG_PARSE_STRING_ID_BASE,
   ProcessSof0,
   ProcessSof1,
@@ -57,8 +51,8 @@ typedef enum {
   ProcessSof11,
   ProcessSof13,
   ProcessSof14,
-  ProcessSof15,
-} E_JpegParseStringId;
+  ProcessSof15
+};
 
 
 
@@ -66,7 +60,8 @@ typedef enum {
 //--------------------------------------------------------------------------
 // Constructor
 //--------------------------------------------------------------------------
-CJpegParse::CJpegParse()
+CJpegParse::CJpegParse():
+  m_SectionBuffer(NULL)
 {
   memset(&m_ExifInfo, 0, sizeof(m_ExifInfo));
   memset(&m_IPTCInfo, 0, sizeof(m_IPTCInfo));
@@ -75,14 +70,12 @@ CJpegParse::CJpegParse()
 //--------------------------------------------------------------------------
 // Process a SOFn marker.  This is useful for the image dimensions
 //--------------------------------------------------------------------------
-void CJpegParse::ProcessSOFn(const unsigned char *section, const unsigned short length)
+void CJpegParse::ProcessSOFn (void)
 {
-  if (length < 8)
-    return; // not enough space (section[7] is max we refer to)
-  m_ExifInfo.Height = CExifParse::Get16(section+3);
-  m_ExifInfo.Width  = CExifParse::Get16(section+5);
+  m_ExifInfo.Height = CExifParse::Get16(m_SectionBuffer+3);
+  m_ExifInfo.Width  = CExifParse::Get16(m_SectionBuffer+5);
 
-  unsigned char num_components = section[7];
+  unsigned char num_components = m_SectionBuffer[7];
   if (num_components != 3)
   {
     m_ExifInfo.IsColor = 0;
@@ -98,70 +91,70 @@ void CJpegParse::ProcessSOFn(const unsigned char *section, const unsigned short 
 // Read a section from a JPEG file. Note that this function allocates memory.
 // It must be called in pair with ReleaseSection
 //--------------------------------------------------------------------------
-unsigned char *CJpegParse::GetSection (FILE *infile, const unsigned short sectionLength)
+bool CJpegParse::GetSection (CFile& infile, const unsigned short sectionLength)
 {
   if (sectionLength < 2)
   {
     printf("JpgParse: invalid section length");
-    return NULL;
+    return false;
   }
 
-  unsigned char *sectionBuffer = new unsigned char[sectionLength];
-  if (sectionBuffer == NULL)
+  m_SectionBuffer = new unsigned char[sectionLength];
+  if (m_SectionBuffer == NULL)
   {
     printf("JpgParse: could not allocate memory");
-    return NULL;
+    return false;
   }
   // Store first two pre-read bytes.
-  sectionBuffer[0] = (unsigned char)(sectionLength >> 8);
-  sectionBuffer[1] = (unsigned char)(sectionLength && 0x00FF);
+  m_SectionBuffer[0] = (unsigned char)(sectionLength >> 8);
+  m_SectionBuffer[1] = (unsigned char)(sectionLength & 0x00FF);
 
   unsigned int len = (unsigned int)sectionLength;
 
-  size_t bytesRead = fread(sectionBuffer+sizeof(sectionLength), 1, len-sizeof(sectionLength), infile);
+  size_t bytesRead = infile.Read(m_SectionBuffer+sizeof(sectionLength), len-sizeof(sectionLength));
   if (bytesRead != sectionLength-sizeof(sectionLength))
   {
     printf("JpgParse: premature end of file?");
-    delete[] sectionBuffer;
-    return NULL;
+    ReleaseSection();
+    return false;
   }
-  return sectionBuffer;
+  return true;
 }
 
 //--------------------------------------------------------------------------
 // Deallocate memory allocated in GetSection. This function must always
-// be paired by a preceeding GetSection call.
+// be paired by a preceding GetSection call.
 //--------------------------------------------------------------------------
-void CJpegParse::ReleaseSection (unsigned char *sectionBuffer)
+void CJpegParse::ReleaseSection (void)
 {
-  if (sectionBuffer)
-    delete[] sectionBuffer;
+  delete[] m_SectionBuffer;
+  m_SectionBuffer = NULL;
 }
 
 //--------------------------------------------------------------------------
 // Parse the marker stream until SOS or EOI is seen; infile has already been
 // successfully open
 //--------------------------------------------------------------------------
-bool CJpegParse::ExtractInfo (FILE *infile)
+bool CJpegParse::ExtractInfo (CFile& infile)
 {
   // Get file marker (two bytes - must be 0xFFD8 for JPEG files
   BYTE a;
-  size_t bytesRead = fread(&a, 1, sizeof(BYTE), infile);
-  if ((bytesRead != sizeof(BYTE)) || (a != (BYTE)0xFF))
+  size_t bytesRead = infile.Read(&a, sizeof(BYTE));
+  if ((bytesRead != sizeof(BYTE)) || (a != 0xFF))
   {
     return false;
   }
-  bytesRead = fread(&a, 1, sizeof(BYTE), infile);
-  if ((bytesRead != sizeof(BYTE)) || (a != (BYTE)M_SOI))
+  bytesRead = infile.Read(&a, sizeof(BYTE));
+  if ((bytesRead != sizeof(BYTE)) || (a != M_SOI))
   {
     return false;
   }
 
   for(;;)
   {
-    int marker = 0;
+    BYTE marker = 0;
     for (a=0; a<7; a++) {
-      bytesRead = fread(&marker, 1, sizeof(char), infile);
+      bytesRead = infile.Read(&marker, sizeof(BYTE));
       if (marker != 0xFF)
         break;
 
@@ -173,16 +166,9 @@ bool CJpegParse::ExtractInfo (FILE *infile)
       marker = 0;
     }
 
-    if (marker == 0xff)
-    {
-      // 0xff is legal padding, but if we get that many, something's wrong.
-      printf("JpgParse: too many padding bytes");
-      return false;
-    }
-
     // Read the length of the section.
     unsigned short itemlen = 0;
-    bytesRead = fread(&itemlen, 1, sizeof(itemlen), infile);
+    bytesRead = infile.Read(&itemlen, sizeof(itemlen));
     itemlen = CExifParse::Get16(&itemlen);
 
     if ((bytesRead != sizeof(itemlen)) || (itemlen < sizeof(itemlen)))
@@ -202,16 +188,15 @@ bool CJpegParse::ExtractInfo (FILE *infile)
       break;
 
       case M_COM: // Comment section
-      {
-        unsigned char *section = GetSection(infile, itemlen);
-        if (NULL == section)
-          return false;
-
-        unsigned short length = min(itemlen - 2, MAX_COMMENT);
-        strncpy(m_ExifInfo.FileComment, (char *)&section[2], length);
-        m_ExifInfo.FileComment[length] = '\0';
-        ReleaseSection(section);
-      }
+        GetSection(infile, itemlen);
+        if (m_SectionBuffer != NULL)
+        {
+       //   CExifParse::FixComment(comment);          // Ensure comment is printable
+          unsigned short length = min(itemlen - 2, MAX_COMMENT);
+          strncpy(m_ExifInfo.FileComment, (char *)&m_SectionBuffer[2], length);
+          m_ExifInfo.FileComment[length] = '\0';
+            }
+        ReleaseSection();
       break;
 
       case M_SOF0:
@@ -227,54 +212,47 @@ bool CJpegParse::ExtractInfo (FILE *infile)
       case M_SOF13:
       case M_SOF14:
       case M_SOF15:
-      {
-        unsigned char *section = GetSection(infile, itemlen);
-        if (NULL == section)
-          return false;
-
-        ProcessSOFn(section, itemlen);
-        m_ExifInfo.Process = marker;
-        ReleaseSection(section);
-      }
+        GetSection(infile, itemlen);
+        if ((m_SectionBuffer != NULL) && (itemlen >= 7))
+        {
+          ProcessSOFn();
+          m_ExifInfo.Process = marker;
+        }
+        ReleaseSection();
       break;
 
       case M_IPTC:
-      {
-        unsigned char *section = GetSection(infile, itemlen);
-        if (NULL == section)
-          return false;
-        CIptcParse::Process(section, itemlen, &m_IPTCInfo);
-        ReleaseSection(section);
-      }
+        GetSection(infile, itemlen);
+        if (m_SectionBuffer != NULL)
+        {
+          CIptcParse::Process(m_SectionBuffer, itemlen, &m_IPTCInfo);
+        }
+        ReleaseSection();
       break;
 
       case M_EXIF:
-      {
         // Seen files from some 'U-lead' software with Vivitar scanner
         // that uses marker 31 for non exif stuff.  Thus make sure
         // it says 'Exif' in the section before treating it as exif.
-        unsigned char *section = GetSection(infile, itemlen);
-        if (NULL == section)
-          return false;
-        CExifParse exif;
-        exif.Process(section, itemlen, &m_ExifInfo);
-        ReleaseSection(section);
-      }
+        GetSection(infile, itemlen);
+        if (m_SectionBuffer != NULL)
+        {
+          CExifParse exif;
+          exif.Process(m_SectionBuffer, itemlen, &m_ExifInfo);
+        }
+        ReleaseSection();
       break;
 
       case M_JFIF:
         // Regular jpegs always have this tag, exif images have the exif
-        // marker instead, althogh ACDsee will write images with both markers.
+        // marker instead, although ACDsee will write images with both markers.
         // this program will re-create this marker on absence of exif marker.
         // hence no need to keep the copy from the file.
       // fall through to default case
       default:
-      { // Skip any other sections.
-        unsigned char *section = GetSection(infile, itemlen);
-        if (NULL == section)
-          return false;
-        ReleaseSection(section);
-      }
+        // Skip any other sections.
+        GetSection(infile, itemlen);
+        ReleaseSection();
       break;
     }
   }
@@ -286,10 +264,9 @@ bool CJpegParse::ExtractInfo (FILE *infile)
 //--------------------------------------------------------------------------
 bool CJpegParse::Process (const char *picFileName)
 {
-  FILE *file;
+  CFile file;
 
-  file = fopen(picFileName, "rb");
-  if (!file)
+  if (!file.Open(picFileName))
     return false;
 
   // File exists and successfully opened. Start processing
@@ -299,10 +276,10 @@ bool CJpegParse::Process (const char *picFileName)
   CStdString tmp, urlFName, path;
   CURL url(picFileName);
   url.GetURLWithoutUserDetails(urlFName);
-  URIUtils::Split(urlFName, path, tmp);
-  m_JpegInfo[SLIDE_FILE_NAME] = tmp;
+  CUtil::Split(urlFName, path, tmp);
+  m_JpegInfo[SLIDESHOW_FILE_NAME] = tmp;
   // ...then path...
-  m_JpegInfo[SLIDE_FILE_PATH] = path;
+  m_JpegInfo[SLIDESHOW_FILE_PATH] = path;
 
   // ...then size...
   __stat64 fileStat;
@@ -325,17 +302,15 @@ bool CJpegParse::Process (const char *picFileName)
     tmp = "GB";
   }
   tmp.Format("%.2f %s", fileSize, tmp);
-  m_JpegInfo[SLIDE_FILE_SIZE] = tmp;
+  m_JpegInfo[SLIDESHOW_FILE_SIZE] = tmp;
 
   // ...then date and time...
   CDateTime date((time_t)fileStat.st_mtime);
   tmp.Format("%s %s", date.GetAsLocalizedDate(), date.GetAsLocalizedTime());
-  m_JpegInfo[SLIDE_FILE_DATE] = tmp;*/
+  m_JpegInfo[SLIDESHOW_FILE_DATE] = tmp;*/
 
   bool result = ExtractInfo(file);
-  fclose(file);
-  if (result == false)
-    printf("JpgParse: Not a JPEG file %s", picFileName);
+  file.Close();
   return result;
 }
 

@@ -1,32 +1,15 @@
-#ifndef HAS_LIBEXIF_H
-#define HAS_LIBEXIF_H
-
-/*
- *      Copyright (C) 2005-2013 Team XBMC
- *      http://xbmc.org
- *
- *  This Program is free software; you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation; either version 2, or (at your option)
- *  any later version.
- *
- *  This Program is distributed in the hope that it will be useful,
- *  but WITHOUT ANY WARRANTY; without even the implied warranty of
- *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- *  GNU General Public License for more details.
- *
- *  You should have received a copy of the GNU General Public License
- *  along with XBMC; see the file COPYING.  If not, see
- *  <http://www.gnu.org/licenses/>.
- *
- */
+#pragma once
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 #ifdef _DLL
+#ifdef WIN32
 #define EXIF_EXPORT __declspec(dllexport)
+#else
+#define EXIF_EXPORT
+#endif
 #else
 #define EXIF_EXPORT
 #endif
@@ -101,9 +84,9 @@ typedef struct {
 #define MAX_DATE_COPIES 10
 
 typedef struct {
-    char  CameraMake   [32];
-    char  CameraModel  [40];
-    char  DateTime     [20];
+    char  CameraMake   [33];
+    char  CameraModel  [41];
+    char  DateTime     [21];
     int   Height, Width;
     int   Orientation;
     int   IsColor;
@@ -151,7 +134,5 @@ EXIF_EXPORT bool process_jpeg(const char *filename, ExifInfo_t *exifInfo, IPTCIn
 
 #ifdef __cplusplus
 }
-#endif
-
 #endif
 

@@ -17,7 +17,7 @@
 #include "input/actions/Action.h"
 #include "input/actions/ActionIDs.h"
 #include "messaging/ApplicationMessenger.h"
-#include "pictures/GUIWindowSlideShow.h"
+#include "pictures/SlideShowDelegator.h"
 #include "pictures/PictureInfoTag.h"
 #include "utils/Variant.h"
 
@@ -75,8 +75,8 @@ JSONRPC_STATUS CPlaylistOperations::GetItems(const std::string &method, ITranspo
       break;
 
     case PLAYLIST::TYPE_PICTURE:
-      CGUIWindowSlideShow* slideShow = CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIWindowSlideShow>(WINDOW_SLIDESHOW);
-      slideShow->GetSlideShowContents(list);
+      CSlideShowDelegator& slideShow = CServiceBroker::GetSlideShowDelegator();
+      slideShow.GetSlideShowContents(list);
       break;
   }
 
@@ -122,7 +122,7 @@ JSONRPC_STATUS CPlaylistOperations::Add(const std::string &method, ITransportLay
     }
     case PLAYLIST::TYPE_PICTURE:
     {
-      CGUIWindowSlideShow* slideShow = CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIWindowSlideShow>(WINDOW_SLIDESHOW);
+      CSlideShowDelegator& slideShow = CServiceBroker::GetSlideShowDelegator();
       for (int index = 0; index < list.Size(); index++)
       {
         CPictureInfoTag picture = CPictureInfoTag();
@@ -130,7 +130,7 @@ JSONRPC_STATUS CPlaylistOperations::Add(const std::string &method, ITransportLay
           continue;
 
         *list[index]->GetPictureInfoTag() = picture;
-        slideShow->Add(list[index].get());
+        slideShow.Add(list[index].get());
       }
       break;
     }
@@ -187,11 +187,11 @@ JSONRPC_STATUS CPlaylistOperations::Clear(const std::string &method, ITransportL
       break;
 
     case PLAYLIST::TYPE_PICTURE:
-      CGUIWindowSlideShow* slideShow = CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIWindowSlideShow>(WINDOW_SLIDESHOW);
+      CSlideShowDelegator& slideShow = CServiceBroker::GetSlideShowDelegator();
       //! @todo: Stop should be a delegator method to void GUI coupling! Same goes for other player controls.
       CServiceBroker::GetAppMessenger()->PostMsg(TMSG_GUI_ACTION, WINDOW_SLIDESHOW, -1,
                                                  static_cast<void*>(new CAction(ACTION_STOP)));
-      slideShow->Reset();
+      slideShow.Reset();
       break;
   }
 
@@ -262,8 +262,8 @@ JSONRPC_STATUS CPlaylistOperations::GetPropertyValue(PLAYLIST::Id playlistId,
       }
       case PLAYLIST::TYPE_PICTURE:
       {
-        CGUIWindowSlideShow* slideShow = CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIWindowSlideShow>(WINDOW_SLIDESHOW);
-        const int numSlides = slideShow->NumSlides();
+        CSlideShowDelegator& slideShow = CServiceBroker::GetSlideShowDelegator();
+        const int numSlides = slideShow.NumSlides();
         if (numSlides < 0)
           result = 0;
         else

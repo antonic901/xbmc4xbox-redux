@@ -262,6 +262,7 @@ void CAdvancedSettings::Initialize()
 
   m_fanartRes = 480;
   m_imageRes = 384;
+  m_imageScalingAlgorithm = CPictureScalingAlgorithm::Default;
   m_useDDSFanart = false;
 
   m_sambaclienttimeout = 30;
@@ -758,6 +759,8 @@ void CAdvancedSettings::ParseSettingsFile(const std::string &file)
 
   XMLUtils::GetUInt(pRootElement, "fanartres", m_fanartRes, 0, 9999);
   XMLUtils::GetUInt(pRootElement, "imageres", m_imageRes, 0, 9999);
+  if (XMLUtils::GetString(pRootElement, "imagescalingalgorithm", tmp))
+    m_imageScalingAlgorithm = CPictureScalingAlgorithm::FromString(tmp);
   XMLUtils::GetBoolean(pRootElement, "useddsfanart", m_useDDSFanart);
   XMLUtils::GetBoolean(pRootElement, "playlistasfolders", m_playlistAsFolders);
   XMLUtils::GetBoolean(pRootElement, "uselocalecollation", m_useLocaleCollation);

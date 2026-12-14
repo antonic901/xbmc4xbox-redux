@@ -48,6 +48,7 @@ using namespace xbmc;
 %include "interfaces/legacy/Player.h"
 
 %include "interfaces/legacy/InfoTagMusic.h"
+%include "interfaces/legacy/InfoTagPicture.h"
 %include "interfaces/legacy/InfoTagVideo.h"
 %include "interfaces/legacy/Keyboard.h"
 %include "interfaces/legacy/PlayList.h"

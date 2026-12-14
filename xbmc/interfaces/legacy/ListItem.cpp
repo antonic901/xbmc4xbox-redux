@@ -662,8 +662,13 @@ namespace XBMCAddon
               continue;
             }
 
-            int info = CPictureInfoTag::TranslateString(StringUtils::Mid(exifkey, 5));
-            item->GetPictureInfoTag()->SetInfo(info, value);
+            exifkey = StringUtils::Mid(exifkey, 5);
+            if (exifkey == "resolution")
+              xbmc::InfoTagPicture::setResolutionRaw(item->GetPictureInfoTag(), value);
+            else if (exifkey == "exiftime")
+              xbmc::InfoTagPicture::setDateTimeTakenRaw(item->GetPictureInfoTag(), value);
+            else
+              CLog::Log(LOGWARNING, "ListItem.setInfo: unknown pictures info key \"%s\"", key.c_str());
           }
         }
 

@@ -1,22 +1,9 @@
 /*
- *      Copyright (C) 2005-2013 Team XBMC
- *      http://www.xbmc.org
+ *  Copyright (C) 2005-2018 Team Kodi
+ *  This file is part of Kodi - https://kodi.tv
  *
- *  This Program is free software; you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation; either version 2, or (at your option)
- *  any later version.
- *
- *  This Program is distributed in the hope that it will be useful,
- *  but WITHOUT ANY WARRANTY; without even the implied warranty of
- *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- *  GNU General Public License for more details.
- *
- *  You should have received a copy of the GNU General Public License
- *  along with XBMC; see the file COPYING.  If not, write to
- *  the Free Software Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.
- *  http://www.gnu.org/copyleft/gpl.html
- *
+ *  SPDX-License-Identifier: GPL-2.0-or-later
+ *  See LICENSES/README.md for more information.
  */
 
 //--------------------------------------------------------------------------
@@ -28,22 +15,34 @@
 //--------------------------------------------------------------------------
 
 // Note: Jhead supports TAG_MAKER_NOTE exif field,
-//       but that is ommited for now - to make porting easier and addition smaller
-#ifndef _LINUX
+//       but that is omitted for now - to make porting easier and addition smaller
+
+#include "ExifParse.h"
+
+#ifdef TARGET_WINDOWS
 #include <windows.h>
 #else
 #include <memory.h>
+#include <cstring>
+#endif
+
+#include <math.h>
+#ifndef __STDC_LIMIT_MACROS
+#define __STDC_LIMIT_MACROS
+#endif
+#include <stdint.h>
+#include <stdio.h>
+
+#ifndef min
 #define min(a,b) (a)>(b)?(b):(a)
 #endif
-#include <math.h>
-#include <stdio.h>
-#include "ExifParse.h"
+#ifndef max
+#define max(a,b) (a)<(b)?(b):(a)
+#endif
 
 
-#include <algorithm>
-using namespace std;
 // Prototypes for exif utility functions.
-static void ErrNonfatal(const void* const msg, int a1, int a2);
+static void ErrNonfatal(const char* const msg, int a1, int a2);
 
 #define DIR_ENTRY_ADDR(Start, Entry) ((Start)+2+12*(Entry))
 
@@ -106,27 +105,32 @@ static void ErrNonfatal(const void* const msg, int a1, int a2);
 
 //--------------------------------------------------------------------------
 // Exif format descriptor stuff
-#define FMT_BYTE       1
-#define FMT_STRING     2
-#define FMT_USHORT     3
-#define FMT_ULONG      4
-#define FMT_URATIONAL  5
-#define FMT_SBYTE      6
-#define FMT_UNDEFINED  7
-#define FMT_SSHORT     8
-#define FMT_SLONG      9
-#define FMT_SRATIONAL 10
-#define FMT_SINGLE    11
-#define FMT_DOUBLE    12
+namespace
+{
+const int FMT_BYTE = 1;
+const int FMT_STRING = 2;
+const int FMT_USHORT = 3;
+const int FMT_ULONG = 4;
+const int FMT_URATIONAL = 5;
+const int FMT_SBYTE = 6;
+const int FMT_UNDEFINED = 7;
+const int FMT_SSHORT = 8;
+const int FMT_SLONG = 9;
+const int FMT_SRATIONAL = 10;
+const int FMT_SINGLE = 11;
+const int FMT_DOUBLE = 12;
 // NOTE: Remember to change NUM_FORMATS if you define a new format
-#define NUM_FORMATS   12
+const int NUM_FORMATS = 12;
+
+const unsigned int BytesPerFormat[NUM_FORMATS] = {1, 1, 2, 4, 8, 1, 1, 2, 4, 8, 4, 8};
+} // namespace
 
 //--------------------------------------------------------------------------
 // Internationalisation string IDs. The enum order must match that in the
-// language file (e.g. 'language/English/strings.xml', and EXIF_PARSE_STRING_ID_BASE
+// language file (e.g. 'language/resource.language.en_gb/strings.po', and EXIF_PARSE_STRING_ID_BASE
 // must match the ID of the first Exif string in that file.
 #define EXIF_PARSE_STRING_ID_BASE       21800
-typedef enum {
+enum {
 // Distance
   ExifStrDistanceInfinite = EXIF_PARSE_STRING_ID_BASE,
 // Whitebalance et.al.
@@ -178,11 +182,19 @@ typedef enum {
 // GPS latitude, longitude, altitude
   ExifStrGpsLatitude,
   ExifStrGpsLongitude,
-  ExifStrGpsAltitude,
-} E_ExifParseStringId;
+  ExifStrGpsAltitude
+};
 
-
-
+CExifParse::CExifParse()
+  : m_ExifInfo(NULL),
+    m_FocalPlaneXRes(0.0),
+    m_FocalPlaneUnits(0.0),
+    m_LargestExifOffset(0),
+    m_ExifImageWidth(0),
+    m_MotorolaOrder(false),
+    m_DateFound(false)
+{
+}
 
 //--------------------------------------------------------------------------
 // Report non fatal errors.  Now that microsoft.net modifies exif headers,
@@ -194,25 +206,15 @@ static void ErrNonfatal(const char* const msg, int a1, int a2)
 }
 
 //--------------------------------------------------------------------------
-// Constructor.
-//--------------------------------------------------------------------------
-CExifParse::CExifParse () : m_FocalPlaneXRes(0.0),
-        m_FocalPlaneUnits(0.0), m_ExifImageWidth(0), m_MotorolaOrder(false),
-        m_DateFound(false), m_LargestExifOffset(0), m_ExifInfo(NULL)
-{
-}
-
-//--------------------------------------------------------------------------
 // Convert a 16 bit unsigned value from file's native byte order
 //--------------------------------------------------------------------------
 int CExifParse::Get16(const void* const Short, const bool motorolaOrder)
 {
-    int retVal = *(unsigned short*)Short;
     if (motorolaOrder) {
-        retVal = ((retVal & 0x00FF) << 8) |
-                 ((retVal & 0xFF00) >> 8);
+        return (((const unsigned char *)Short)[0] << 8) | ((const unsigned char *)Short)[1];
+    } else {
+        return (((const unsigned char *)Short)[1] << 8) | ((const unsigned char *)Short)[0];
     }
-    return retVal;
 }
 
 //--------------------------------------------------------------------------
@@ -220,14 +222,13 @@ int CExifParse::Get16(const void* const Short, const bool motorolaOrder)
 //--------------------------------------------------------------------------
 int CExifParse::Get32(const void* const Long, const bool motorolaOrder)
 {
-    int retVal = *(unsigned long*)Long;
     if (motorolaOrder) {
-        retVal = ((retVal & 0x000000FF) << 24) |
-                 ((retVal & 0x0000FF00) << 8)  |
-                 ((retVal & 0x00FF0000) >> 8)  |
-                 ((retVal & 0xFF000000) >> 24);
+        return  (((const char *)Long)[0] << 24) | (((const unsigned char *)Long)[1] << 16)
+          | (((const unsigned char *)Long)[2] << 8 ) | (((const unsigned char *)Long)[3] << 0 );
+    } else {
+        return  (((const char *)Long)[3] << 24) | (((const unsigned char *)Long)[2] << 16)
+          | (((const unsigned char *)Long)[1] << 8 ) | (((const unsigned char *)Long)[0] << 0 );
     }
-    return retVal;
 }
 
 //--------------------------------------------------------------------------
@@ -258,18 +259,18 @@ double CExifParse::ConvertAnyFormat(const void* const ValuePtr, int Format)
 
   switch(Format)
   {
-    case FMT_SBYTE:     Value = *(  signed char*)ValuePtr;          break;
-    case FMT_BYTE:      Value = *(unsigned char*)ValuePtr;          break;
+    case FMT_SBYTE:     Value = *(const   signed char*)ValuePtr;          break;
+    case FMT_BYTE:      Value = *(const unsigned char*)ValuePtr;          break;
 
     case FMT_USHORT:    Value = Get16(ValuePtr, m_MotorolaOrder);   break;
-    case FMT_ULONG:     Value = Get32(ValuePtr, m_MotorolaOrder);   break;
+    case FMT_ULONG:     Value = (unsigned)Get32(ValuePtr, m_MotorolaOrder);   break;
 
     case FMT_URATIONAL:
     case FMT_SRATIONAL:
     {
       int Num,Den;
       Num = Get32(ValuePtr, m_MotorolaOrder);
-      Den = Get32(4+(char *)ValuePtr, m_MotorolaOrder);
+      Den = Get32(4+(const char *)ValuePtr, m_MotorolaOrder);
 
       if (Den == 0)    Value = 0;
       else             Value = (double)Num/Den;
@@ -280,8 +281,8 @@ double CExifParse::ConvertAnyFormat(const void* const ValuePtr, int Format)
     case FMT_SLONG:     Value = Get32(ValuePtr, m_MotorolaOrder);                  break;
 
     // Not sure if this is correct (never seen float used in Exif format)
-    case FMT_SINGLE:    Value = (double)*(float*)ValuePtr;          break;
-    case FMT_DOUBLE:    Value = *(double*)ValuePtr;                 break;
+    case FMT_SINGLE:    Value = (double)*(const float*)ValuePtr;          break;
+    case FMT_DOUBLE:    Value = *(const double*)ValuePtr;                 break;
 
     default:
       ErrNonfatal("Illegal format code %d",Format,0);
@@ -296,16 +297,16 @@ double CExifParse::ConvertAnyFormat(const void* const ValuePtr, int Format)
 //--------------------------------------------------------------------------
 /*void CExifParse::LocaliseDate (void)
 {
-    if (m_ExifInfo[SLIDE_EXIF_DATE_TIME][0] != ' ')
+    if (m_ExifInfo[SLIDESHOW_EXIF_DATE_TIME][0] != ' ')
     {
-        int year  = atoi(m_ExifInfo[SLIDE_EXIF_DATE_TIME].substr(0, 4).c_str());
-        int month = atoi(m_ExifInfo[SLIDE_EXIF_DATE_TIME].substr(5, 2).c_str());
-        int day   = atoi(m_ExifInfo[SLIDE_EXIF_DATE_TIME].substr(8, 2).c_str());
-        int hour  = atoi(m_ExifInfo[SLIDE_EXIF_DATE_TIME].substr(11,2).c_str());
-        int min   = atoi(m_ExifInfo[SLIDE_EXIF_DATE_TIME].substr(14,2).c_str());
-        int sec   = atoi(m_ExifInfo[SLIDE_EXIF_DATE_TIME].substr(17,2).c_str());
+        int year  = atoi(m_ExifInfo[SLIDESHOW_EXIF_DATE_TIME].substr(0, 4).c_str());
+        int month = atoi(m_ExifInfo[SLIDESHOW_EXIF_DATE_TIME].substr(5, 2).c_str());
+        int day   = atoi(m_ExifInfo[SLIDESHOW_EXIF_DATE_TIME].substr(8, 2).c_str());
+        int hour  = atoi(m_ExifInfo[SLIDESHOW_EXIF_DATE_TIME].substr(11,2).c_str());
+        int min   = atoi(m_ExifInfo[SLIDESHOW_EXIF_DATE_TIME].substr(14,2).c_str());
+        int sec   = atoi(m_ExifInfo[SLIDESHOW_EXIF_DATE_TIME].substr(17,2).c_str());
         CDateTime date(year, month, day, hour, min, sec);
-        m_ExifInfo[SLIDE_EXIF_DATE_TIME] = date.GetAsLocalizedDateTime();
+        m_ExifInfo[SLIDESHOW_EXIF_DATE_TIME] = date.GetAsLocalizedDateTime();
     }
 }*/
 
@@ -331,7 +332,7 @@ void CExifParse::ProcessDir(const unsigned char* const DirStart,
                             const unsigned ExifLength,
                             int NestingLevel)
 {
-  if (DirStart + 2 >= OffsetBase + ExifLength || NestingLevel > 4)
+  if (NestingLevel > 4)
   {
     ErrNonfatal("Maximum directory nesting exceeded (corrupt exif header)", 0,0);
     return;
@@ -341,8 +342,8 @@ void CExifParse::ProcessDir(const unsigned char* const DirStart,
   memset(IndentString, ' ', 25);
   IndentString[NestingLevel * 4] = '\0';
 
-  // need 2 bytes here
-  int NumDirEntries = Get16((void*)DirStart, m_MotorolaOrder);
+
+  int NumDirEntries = Get16((const void*)DirStart, m_MotorolaOrder);
 
   const unsigned char* const DirEnd = DIR_ENTRY_ADDR(DirStart, NumDirEntries);
   if (DirEnd+4 > (OffsetBase+ExifLength))
@@ -359,13 +360,6 @@ void CExifParse::ProcessDir(const unsigned char* const DirStart,
     }
   }
 
-  int     flashUsed       = -1;
-  int     isoEquivalent   = 0;
-  float   exposureTime    = 0.0;
-  float   apertureFNumber = 0.0;
-  const int BytesPerFormat[] = {0,1,1,2,4,8,1,1,2,4,8,4,8};
-
-
   for (int de=0;de<NumDirEntries;de++)
   {
     int Tag, Format, Components;
@@ -377,9 +371,8 @@ void CExifParse::ProcessDir(const unsigned char* const DirStart,
     Format = Get16(DirEntry+2, m_MotorolaOrder);
     Components = Get32(DirEntry+4, m_MotorolaOrder);
 
-    if ((Format-1) >= NUM_FORMATS)
+    if (Format <= 0 || Format > NUM_FORMATS)
     {
-      // (-1) catches illegal zero case as unsigned underflows to positive large.
       ErrNonfatal("Illegal number format %d for tag %04x", Format, Tag);
       continue;
     }
@@ -390,20 +383,20 @@ void CExifParse::ProcessDir(const unsigned char* const DirStart,
       continue;
     }
 
-    ByteCount = Components * BytesPerFormat[Format];
+    ByteCount = Components * BytesPerFormat[Format - 1];
 
     if (ByteCount > 4)
     {
       unsigned OffsetVal;
-      OffsetVal = Get32(DirEntry+8, m_MotorolaOrder);
+      OffsetVal = (unsigned)Get32(DirEntry+8, m_MotorolaOrder);
       // If its bigger than 4 bytes, the dir entry contains an offset.
-      if (OffsetVal+ByteCount > ExifLength)
+      if (OffsetVal > UINT32_MAX - ByteCount || OffsetVal + ByteCount > ExifLength)
       {
         // Bogus pointer offset and / or bytecount value
         ErrNonfatal("Illegal value pointer for tag %04x", Tag,0);
         continue;
       }
-      ValuePtr = (unsigned char*)(OffsetBase+OffsetVal);
+      ValuePtr = (unsigned char*)(const_cast<unsigned char*>(OffsetBase)+OffsetVal);
 
       if (OffsetVal > m_LargestExifOffset)
       {
@@ -413,7 +406,7 @@ void CExifParse::ProcessDir(const unsigned char* const DirStart,
     }
     else {
       // 4 bytes or less and value is in the dir entry itself
-      ValuePtr = (unsigned char*)(DirEntry+8);
+      ValuePtr = (unsigned char*)(const_cast<unsigned char*>(DirEntry)+8);
     }
 
 
@@ -428,8 +421,26 @@ void CExifParse::ProcessDir(const unsigned char* const DirStart,
         m_ExifInfo->Description[length] = '\0';
         break;
       }
-      case TAG_MAKE:              strncpy(m_ExifInfo->CameraMake, (char *)ValuePtr, 32);    break;
-      case TAG_MODEL:             strncpy(m_ExifInfo->CameraModel, (char *)ValuePtr, 40);    break;
+      case TAG_MAKE:
+      {
+        int space = sizeof(m_ExifInfo->CameraMake);
+        if (space > 0)
+        {
+          strncpy(m_ExifInfo->CameraMake, (char *)ValuePtr, space - 1);
+          m_ExifInfo->CameraMake[space - 1] = '\0';
+        }
+        break;
+      }
+      case TAG_MODEL:
+      {
+        int space = sizeof(m_ExifInfo->CameraModel);
+        if (space > 0)
+        {
+          strncpy(m_ExifInfo->CameraModel, (char *)ValuePtr, space - 1);
+          m_ExifInfo->CameraModel[space - 1] = '\0';
+        }
+        break;
+      }
 //      case TAG_SOFTWARE:          strncpy(m_ExifInfo->Software, ValuePtr, 5);    break;
       case TAG_FOCALPLANEXRES:    m_FocalPlaneXRes  = ConvertAnyFormat(ValuePtr, Format);               break;
       case TAG_THUMBNAIL_OFFSET:  m_ExifInfo->ThumbnailOffset = (unsigned)ConvertAnyFormat(ValuePtr, Format);     break;
@@ -440,22 +451,34 @@ void CExifParse::ProcessDir(const unsigned char* const DirStart,
       break;
 
       case TAG_DATETIME_ORIGINAL:
-        // If we get a DATETIME_ORIGINAL, we use that one.
-        strncpy(m_ExifInfo->DateTime, (char *)ValuePtr, 20);
-        m_DateFound = true;
-      break;
+      {
 
+        int space = sizeof(m_ExifInfo->DateTime);
+        if (space > 0)
+        {
+          strncpy(m_ExifInfo->DateTime, (char *)ValuePtr, space - 1);
+          m_ExifInfo->DateTime[space - 1] = '\0';
+          // If we get a DATETIME_ORIGINAL, we use that one.
+          m_DateFound = true;
+        }
+        break;
+      }
       case TAG_DATETIME_DIGITIZED:
       case TAG_DATETIME:
-        if (m_DateFound == false)
+      {
+        if (!m_DateFound)
         {
           // If we don't already have a DATETIME_ORIGINAL, use whatever
           // time fields we may have.
-          strncpy(m_ExifInfo->DateTime, (char *)ValuePtr, 20);
-//          LocaliseDate();
+          int space = sizeof(m_ExifInfo->DateTime);
+          if (space > 0)
+          {
+            strncpy(m_ExifInfo->DateTime, (char *)ValuePtr, space - 1);
+            m_ExifInfo->DateTime[space - 1] = '\0';
+          }
         }
-      break;
-
+        break;
+      }
       case TAG_USERCOMMENT:
       {
         // The UserComment allows comments without the charset limitations of ImageDescription.
@@ -525,10 +548,7 @@ void CExifParse::ProcessDir(const unsigned char* const DirStart,
         // Tends to be less accurate as distance increases.
         {
           float distance = (float)ConvertAnyFormat(ValuePtr, Format);
-          if (distance < 0)
-            m_ExifInfo->Distance = distance; // infinite
-          else             
-            m_ExifInfo->Distance = distance;
+          m_ExifInfo->Distance = distance;
         }
       break;
 
@@ -636,7 +656,7 @@ void CExifParse::ProcessDir(const unsigned char* const DirStart,
       case TAG_EXIF_OFFSET:
       case TAG_INTEROP_OFFSET:
       {
-        const unsigned char* const SubdirStart = OffsetBase + Get32(ValuePtr, m_MotorolaOrder);
+        const unsigned char* const SubdirStart = OffsetBase + (unsigned)Get32(ValuePtr, m_MotorolaOrder);
         if (SubdirStart < OffsetBase || SubdirStart > OffsetBase+ExifLength)
         {
           ErrNonfatal("Illegal exif or interop ofset directory link",0,0);
@@ -651,7 +671,7 @@ void CExifParse::ProcessDir(const unsigned char* const DirStart,
 
       case TAG_GPSINFO:
       {
-        const unsigned char* const SubdirStart = OffsetBase + Get32(ValuePtr, m_MotorolaOrder);
+        const unsigned char* const SubdirStart = OffsetBase + (unsigned)Get32(ValuePtr, m_MotorolaOrder);
         if (SubdirStart < OffsetBase || SubdirStart > OffsetBase+ExifLength)
         {
           ErrNonfatal("Illegal GPS directory link",0,0);
@@ -681,7 +701,7 @@ void CExifParse::ProcessDir(const unsigned char* const DirStart,
 
   if (DIR_ENTRY_ADDR(DirStart, NumDirEntries) + 4 <= OffsetBase+ExifLength)
   {
-    Offset = Get32(DirStart+2+12*NumDirEntries, m_MotorolaOrder);
+    Offset = (unsigned)Get32(DirStart+2+12*NumDirEntries, m_MotorolaOrder);
     if (Offset)
     {
       const unsigned char* const SubdirStart = OffsetBase + Offset;
@@ -748,9 +768,9 @@ bool CExifParse::Process (const unsigned char* const ExifSection, const unsigned
   const char ExifAlignment1[] = "MM";
   const char ExifExtra        = 0x2a;
 
-  char* pos = (char*)(ExifSection + sizeof(short));   // position data pointer after length field
+  const char* pos = (const char*)(ExifSection + sizeof(short));   // position data pointer after length field
 
-  if (length < 12 || memcmp(pos, ExifHeader,6))
+  if (memcmp(pos, ExifHeader,6))
   {
     printf("ExifParse: incorrect Exif header");
     return false;
@@ -773,18 +793,18 @@ bool CExifParse::Process (const unsigned char* const ExifSection, const unsigned
   pos += strlen(ExifAlignment0);
 
   // Check the next value for correctness.
-  if (Get16((void*)(pos), m_MotorolaOrder) != ExifExtra)
+  if (Get16((const void*)(pos), m_MotorolaOrder) != ExifExtra)
   {
     printf("ExifParse: invalid Exif start (1)");
     return false;
   }
   pos += sizeof(short);
 
-  unsigned long FirstOffset = Get32((void*)pos, m_MotorolaOrder);
-  if (FirstOffset < 8 || FirstOffset > 16)
+  unsigned long FirstOffset = (unsigned)Get32((const void*)pos, m_MotorolaOrder);
+  if (FirstOffset < 8 || FirstOffset + 8 >= length)
   {
-    // Usually set to 8, but other values valid too.
-//  CLog::Log(LOGERROR, "ExifParse: suspicious offset of first IFD value");
+    ErrNonfatal("Invalid offset of first IFD value: %u", FirstOffset, 0);
+    return false;
   }
 
 
@@ -792,7 +812,7 @@ bool CExifParse::Process (const unsigned char* const ExifSection, const unsigned
   // First directory starts 16 bytes in.  All offset are relative to 8 bytes in.
   ProcessDir(ExifSection+8+FirstOffset, ExifSection+8, length-8, 0);
 
-  m_ExifInfo->ThumbnailAtEnd = m_ExifInfo->ThumbnailOffset >= m_LargestExifOffset ? true : false;
+  m_ExifInfo->ThumbnailAtEnd = m_ExifInfo->ThumbnailOffset >= m_LargestExifOffset;
 
   // Compute the CCD width, in millimeters.
   if (m_FocalPlaneXRes != 0)
@@ -810,9 +830,10 @@ bool CExifParse::Process (const unsigned char* const ExifSection, const unsigned
     {
       // Compute 35 mm equivalent focal length based on sensor geometry if we haven't
       // already got it explicitly from a tag.
-      if (m_ExifInfo->CCDWidth != 0.0)
+      if (m_ExifInfo->CCDWidth != 0.0f)
       {
-        m_ExifInfo->FocalLength35mmEquiv = (int)(m_ExifInfo->FocalLength/m_ExifInfo->CCDWidth*36 + 0.5);
+        m_ExifInfo->FocalLength35mmEquiv =
+            (int)(m_ExifInfo->FocalLength / m_ExifInfo->CCDWidth * 36 + 0.5f);
       }
     }
   }
@@ -841,9 +862,18 @@ void CExifParse::GetLatLong(
     {
       Values[a] = ConvertAnyFormat(ValuePtr+a*ComponentSize, Format);
     }
-    char latLong[30];
-    sprintf(latLong, "%3.0fd %2.0f' %5.2f\"", Values[0], Values[1], Values[2]);
-    strcat(latLongString, latLong);
+    if (Values[0] < 0 || Values[0] > 180 || Values[1] < 0 || Values[1] >= 60 || Values[2] < 0 || Values[2] >= 60)
+    {
+      // Ignore invalid values (DMS format expected)
+      ErrNonfatal("Invalid Lat/Long value", 0, 0);
+      latLongString[0] = 0;
+    }
+    else
+    {
+      char latLong[30];
+      _snprintf(latLong, sizeof(latLong), "%3.0fd %2.0f' %5.2f\"", Values[0], Values[1], Values[2]);
+      strcat(latLongString, latLong);
+    }
   }
 }
 
@@ -856,48 +886,38 @@ void CExifParse::ProcessGpsInfo(
                     const unsigned char* const OffsetBase,
                     unsigned ExifLength)
 {
-  int NumDirEntries = Get16(DirStart);
-
-  const unsigned char* const DirEnd = DIR_ENTRY_ADDR(DirStart, NumDirEntries);
-  if (DirEnd+4 > (OffsetBase+ExifLength))
-  {
-    if (DirEnd+2 == OffsetBase+ExifLength || DirEnd == OffsetBase+ExifLength)
-    {
-      // Version 1.3 of jhead would truncate a bit too much.
-      // This also caught later on as well.
-    }
-    else
-    {
-      ErrNonfatal("Illegally sized directory", 0,0);
-      return;
-    }
-  }
+  int NumDirEntries = Get16(DirStart, m_MotorolaOrder);
 
   for (int de=0;de<NumDirEntries;de++)
   {
     const unsigned char* DirEntry = DIR_ENTRY_ADDR(DirStart, de);
 
-    unsigned Tag        = Get16(DirEntry);
-    unsigned Format     = Get16(DirEntry+2);
-    unsigned Components = Get32(DirEntry+4);
-    if ((Format-1) >= NUM_FORMATS)
+    // Fix from aosp 34a2564d3268a5ca1472c5076675782fbaf724d6
+    if (DirEntry + 12 > OffsetBase + ExifLength)
     {
-      // (-1) catches illegal zero case as unsigned underflows to positive large.
+      ErrNonfatal("GPS info directory goes past end of exif", 0, 0);
+      return;
+    }
+
+    unsigned Tag        = Get16(DirEntry, m_MotorolaOrder);
+    unsigned Format     = Get16(DirEntry+2, m_MotorolaOrder);
+    unsigned Components = (unsigned)Get32(DirEntry+4, m_MotorolaOrder);
+    if (Format == 0 || Format > NUM_FORMATS)
+    {
       ErrNonfatal("Illegal number format %d for tag %04x", Format, Tag);
       continue;
     }
 
-    const int BytesPerFormat[] = {0,1,1,2,4,8,1,1,2,4,8,4,8};
-    int ComponentSize  = BytesPerFormat[Format];
+    unsigned ComponentSize = BytesPerFormat[Format - 1];
     unsigned ByteCount = Components * ComponentSize;
 
     const unsigned char* ValuePtr;
 
     if (ByteCount > 4)
     {
-      unsigned OffsetVal = Get32(DirEntry+8);
+      unsigned OffsetVal = (unsigned)Get32(DirEntry+8, m_MotorolaOrder);
       // If its bigger than 4 bytes, the dir entry contains an offset.
-      if (OffsetVal+ByteCount > ExifLength)
+      if (OffsetVal > UINT32_MAX - ByteCount || OffsetVal + ByteCount > ExifLength)
       {
         // Bogus pointer offset and / or bytecount value
         ErrNonfatal("Illegal value pointer for tag %04x", Tag,0);
@@ -939,7 +959,8 @@ void CExifParse::ProcessGpsInfo(
       case TAG_GPS_ALT:
         {
           char temp[18];
-          sprintf(temp,"%dm", Get32(ValuePtr));
+          _snprintf(temp, sizeof(temp), "%.2fm",
+                   static_cast<double>(ConvertAnyFormat(ValuePtr, Format)));
           strcat(m_ExifInfo->GpsAlt, temp);
         }
       break;

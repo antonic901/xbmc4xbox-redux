@@ -14,6 +14,7 @@
 #include "Dictionary.h"
 #include "FileItem.h"
 #include "InfoTagMusic.h"
+#include "InfoTagPicture.h"
 #include "InfoTagVideo.h"
 #include "ListItem.h"
 #include "Tuple.h"
