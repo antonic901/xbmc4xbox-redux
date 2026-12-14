@@ -14755,15 +14755,15 @@ msgid "Insignia"
 msgstr ""
 
 msgctxt "#38910"
-msgid "Discord Rich Presence"
+msgid "Presence"
 msgstr ""
 
 msgctxt "#38911"
-msgid "Sends the title ID of launched games to a PC running an xbdStats-compatible server, which updates your Discord presence."
+msgid "Sends the title ID of launched games to a PC running an xbdStats-compatible server, which updates your status on platforms such as Discord."
 msgstr ""
 
 msgctxt "#38912"
-msgid "Enable Discord Rich Presence"
+msgid "Enable Presence"
 msgstr ""
 
 msgctxt "#38913"
