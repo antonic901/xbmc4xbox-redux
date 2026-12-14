@@ -440,7 +440,7 @@
           <default>false</default>
           <control type="toggle" />
         </setting>
-        <setting id="services.discordserver" type="string" label="38914" help="">
+        <setting id="services.discordserver" type="string" parent="services.discordpresence" label="38914" help="">
           <level>1</level>
           <default></default>
           <constraints>
@@ -451,7 +451,7 @@
           </dependencies>
           <control type="edit" format="ip" />
         </setting>
-        <setting id="services.discordport" type="integer" label="38915" help="">
+        <setting id="services.discordport" type="integer" parent="services.discordpresence" label="38915" help="">
           <level>2</level>
           <default>1102</default>
           <constraints>
