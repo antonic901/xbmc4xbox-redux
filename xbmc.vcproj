@@ -6230,6 +6230,12 @@ bundler xbelogo\saveimage.rdf -o xbelogo\saveimage.xbx
 					RelativePath=".\xbmc\guilib\DirtyRegionTracker.h">
 				</File>
 				<File
+					RelativePath=".\xbmc\guilib\FFmpegImage.cpp">
+				</File>
+				<File
+					RelativePath=".\xbmc\guilib\FFmpegImage.h">
+				</File>
+				<File
 					RelativePath=".\xbmc\guilib\gui3d.h">
 				</File>
 				<File

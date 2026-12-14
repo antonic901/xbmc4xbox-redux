@@ -9,21 +9,18 @@
 #pragma once
 
 #include "iimage.h"
+#include "cores/dvdplayer/Codecs/DllAvFormat.h"
+#include "cores/dvdplayer/Codecs/DllSwScale.h"
 
 #include <stdint.h>
 #include <boost/shared_ptr.hpp>
-
-extern "C"
-{
-#include <libavutil/pixfmt.h>
-}
 
 class Frame
 {
 public:
   friend class CFFmpegImage;
 
-  Frame() : m_pImage(NULL), m_delay(0), m_pitch(0), m_imageSize(0), m_height(0), m_width(0) {}
+  Frame() : m_pImage(NULL), m_delay(0), m_pitch(0) {}
   virtual ~Frame();
 
   int GetPitch() const { return m_pitch; }
@@ -33,28 +30,10 @@ public:
 
 private:
   Frame(const Frame& src);
+  Frame& operator=(const Frame& src);
 
   int m_pitch;
-  unsigned int m_imageSize;
-  unsigned int m_height;
-  unsigned int m_width;
 };
-
-
-struct MemBuffer
-{
-  MemBuffer() : data(NULL), size(0), pos(0) {}
-
-  uint8_t* data;
-  size_t size;
-  size_t pos;
-};
-
-struct AVFrame;
-struct AVIOContext;
-struct AVFormatContext;
-struct AVCodecContext;
-struct AVPacket;
 
 class CFFmpegImage : public IImage
 {
@@ -73,27 +52,34 @@ public:
                                           unsigned int &bufferoutSize);
   virtual void ReleaseThumbnailBuffer();
 
+  // Keep the input buffer alive while reading animated GIF frames.
   bool Initialize(unsigned char* buffer, size_t bufSize);
 
   boost::shared_ptr<Frame> ReadFrame();
 
 private:
-  static void FreeIOCtx(AVIOContext** ioctx);
-  AVFrame* ExtractFrame();
-  bool DecodeFrame(AVFrame* m_pFrame, unsigned int width, unsigned int height, unsigned int pitch, unsigned char * const pixels);
-  static int EncodeFFmpegFrame(AVCodecContext *avctx, AVPacket *pkt, int *got_packet, AVFrame *frame);
-  static int DecodeFFmpegFrame(AVCodecContext *avctx, AVFrame *frame, int *got_frame, AVPacket *pkt);
-  static AVPixelFormat ConvertFormats(AVFrame* frame);
+  CFFmpegImage(const CFFmpegImage&);
+  CFFmpegImage& operator=(const CFFmpegImage&);
+
+  bool LoadLibraries();
+  bool OpenGif(unsigned char* buffer, int size);
+  void CloseInput();
+  bool ExtractFrame();
+  bool DecodeFrame(unsigned int width, unsigned int height, unsigned int pitch, unsigned char* pixels);
+  bool Scale(AVPixelFormat srcFormat, int srcWidth, int srcHeight, uint8_t** src, int* srcStride,
+             AVPixelFormat dstFormat, int dstWidth, int dstHeight, uint8_t** dst, int* dstStride);
+
   std::string m_strMimeType;
-  void CleanupLocalOutputBuffer();
-
-
-  MemBuffer m_buf;
+  DllAvUtil m_dllAvUtil;
+  DllAvCodec m_dllAvCodec;
+  DllAvFormat m_dllAvFormat;
+  DllSwScale m_dllSwScale;
 
   AVIOContext* m_ioctx;
   AVFormatContext* m_fctx;
   AVCodecContext* m_codec_ctx;
 
   AVFrame* m_pFrame;
-  uint8_t* m_outputBuffer;
+  AVPacket m_inputPacket;
+  AVPacket m_outputPacket;
 };

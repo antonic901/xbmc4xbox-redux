@@ -8,7 +8,7 @@
 
 #include "imagefactory.h"
 
-#include "ServiceBroker.h"
+#include "FFmpegImage.h"
 #include "utils/Mime.h"
 
 IImage* ImageFactory::CreateLoader(const std::string& strFileName)
@@ -27,6 +27,5 @@ IImage* ImageFactory::CreateLoader(const CURL& url)
 
 IImage* ImageFactory::CreateLoaderFromMimeType(const std::string& strMimeType)
 {
-  // return new CFFmpegImage(strMimeType);
-  return NULL;
+  return new CFFmpegImage(strMimeType);
 }

@@ -5,790 +5,443 @@
  *  SPDX-License-Identifier: GPL-2.0-or-later
  *  See LICENSES/README.md for more information.
  */
+
 #include "FFmpegImage.h"
 
-#include "cores/FFmpeg.h"
-#include "guilib/Texture.h"
-#include "settings/AdvancedSettings.h"
-#include "settings/Settings.h"
-#include "settings/SettingsComponent.h"
+#include "guilib/XBTF.h"
 #include "utils/log.h"
 
-#include <algorithm>
+#include <climits>
+#include <cstdlib>
+#include <cstring>
+#include <new>
 
-extern "C"
+namespace
 {
-#include <libavformat/avformat.h>
-#include <libavutil/imgutils.h>
-#include <libavcodec/avcodec.h>
-#include <libavutil/avutil.h>
-#include <libswscale/swscale.h>
-#include <libavutil/pixdesc.h>
+AVCodecID ImageCodec(const uint8_t* data, size_t size, const std::string& mime)
+{
+  // Prefer the file signature when a server supplies an incorrect MIME type.
+  if (size >= 3 && !memcmp(data, "\xff\xd8\xff", 3))
+    return AV_CODEC_ID_MJPEG;
+  if (size >= 8 && !memcmp(data, "\x89PNG\r\n\x1a\n", 8))
+    return AV_CODEC_ID_PNG;
+  if (size >= 6 && (!memcmp(data, "GIF87a", 6) || !memcmp(data, "GIF89a", 6)))
+    return AV_CODEC_ID_GIF;
+  if (size >= 4 && (!memcmp(data, "II\x2a\0", 4) || !memcmp(data, "MM\0\x2a", 4)))
+    return AV_CODEC_ID_TIFF;
+  if (size >= 2 && !memcmp(data, "BM", 2))
+    return AV_CODEC_ID_BMP;
+  if (size >= 12 && !memcmp(data, "\0\0\0\x0cjP  \r\n\x87\n", 12))
+    return AV_CODEC_ID_JPEG2000;
+
+  if (mime == "image/jpeg" || mime == "image/jpg")
+    return AV_CODEC_ID_MJPEG;
+  if (mime == "image/png" || mime == "image/apng")
+    return AV_CODEC_ID_PNG;
+  if (mime == "image/gif")
+    return AV_CODEC_ID_GIF;
+  if (mime == "image/tif" || mime == "image/tiff")
+    return AV_CODEC_ID_TIFF;
+  if (mime == "image/bmp")
+    return AV_CODEC_ID_BMP;
+  if (mime == "image/jp2")
+    return AV_CODEC_ID_JPEG2000;
+  if (mime == "image/pcx" || mime == "image/x-pcx")
+    return AV_CODEC_ID_PCX;
+  if (mime == "image/tga" || mime == "image/x-tga")
+    return AV_CODEC_ID_TARGA;
+  return AV_CODEC_ID_NONE;
 }
 
-Frame::Frame(const Frame& src) :
-  m_pImage(NULL),
-  m_delay(src.m_delay),
-  m_pitch(0),
-  m_imageSize(src.m_imageSize),
-  m_height(src.m_height),
-  m_width(src.m_width)
+bool ValidSurface(unsigned int width, unsigned int height, unsigned int pitch)
 {
-  if (src.m_pImage)
+  return width && height && width <= pitch / 4 && pitch <= INT_MAX / height;
+}
+
+struct Thumbnail
+{
+  Thumbnail(DllAvCodec& codec, DllAvUtil& util, AVCodec* encoder)
+    : dllCodec(codec), dllUtil(util), context(codec.avcodec_alloc_context3(encoder)), frame(NULL)
   {
-    m_pImage = (unsigned char*) av_malloc(m_imageSize);
-    memcpy(m_pImage, src.m_pImage, m_imageSize);
   }
+
+  ~Thumbnail()
+  {
+    if (frame)
+    {
+      dllUtil.av_free(frame->data[0]);
+      dllCodec.avcodec_free_frame(&frame);
+    }
+    if (context)
+    {
+      dllCodec.avcodec_close(context);
+      dllUtil.av_free(context);
+    }
+  }
+
+  DllAvCodec& dllCodec;
+  DllAvUtil& dllUtil;
+  AVCodecContext* context;
+  AVFrame* frame;
+};
 }
 
 Frame::~Frame()
 {
-  av_free(m_pImage);
-  m_pImage = NULL;
+  delete[] m_pImage;
 }
 
-struct ThumbDataManagement
+CFFmpegImage::CFFmpegImage(const std::string& strMimeType)
+  : m_strMimeType(strMimeType),
+    m_ioctx(NULL),
+    m_fctx(NULL),
+    m_codec_ctx(NULL),
+    m_pFrame(NULL)
 {
-  ThumbDataManagement() :
-    intermediateBuffer(NULL),
-    frame_input(NULL),
-    frame_temporary(NULL),
-    sws(NULL),
-    avOutctx(NULL),
-    codec(NULL)
-  {
-  }
-
-  uint8_t* intermediateBuffer; // gets av_alloced
-  AVFrame* frame_input;
-  AVFrame* frame_temporary;
-  SwsContext* sws;
-  AVCodecContext* avOutctx;
-  const AVCodec* codec;
-  ~ThumbDataManagement()
-  {
-    av_free(intermediateBuffer);
-    intermediateBuffer = NULL;
-    av_frame_free(&frame_input);
-    frame_input = NULL;
-    av_frame_free(&frame_temporary);
-    frame_temporary = NULL;
-    avcodec_free_context(&avOutctx);
-    avOutctx = NULL;
-    sws_freeContext(sws);
-    sws = NULL;
-  }
-};
-
-// valid positions are including 0 (start of buffer)
-// and bufferSize -1 last data point
-static inline size_t Clamp(int64_t newPosition, size_t bufferSize)
-{
-  return std::min(std::max((int64_t) 0, newPosition), (int64_t) (bufferSize -1));
-}
-
-static int mem_file_read(void *h, uint8_t* buf, int size)
-{
-  if (size < 0)
-    return -1;
-
-  MemBuffer* mbuf = static_cast<MemBuffer*>(h);
-  int64_t unread = mbuf->size - mbuf->pos;
-  if (unread <= 0)
-    return AVERROR_EOF;
-
-  size_t tocopy = std::min((size_t)size, (size_t)unread);
-  memcpy(buf, mbuf->data + mbuf->pos, tocopy);
-  mbuf->pos += tocopy;
-  return static_cast<int>(tocopy);
-}
-
-static int64_t mem_file_seek(void *h, int64_t pos, int whence)
-{
-  MemBuffer* mbuf = static_cast<MemBuffer*>(h);
-  if (whence == AVSEEK_SIZE)
-    return mbuf->size;
-
-  // we want to ignore the AVSEEK_FORCE flag and therefore mask it away
-  whence &= ~AVSEEK_FORCE;
-
-  if (whence == SEEK_SET)
-  {
-    mbuf->pos = Clamp(pos, mbuf->size);
-  }
-  else if (whence == SEEK_CUR)
-  {
-    mbuf->pos = Clamp(((int64_t)mbuf->pos) + pos, mbuf->size);
-  }
-  else
-    CLog::Log(LOGERROR, "%s - Unknown seek mode: %i", __FUNCTION__, whence);
-
-  return mbuf->pos;
-}
-
-CFFmpegImage::CFFmpegImage(const std::string& strMimeType) :
-  m_strMimeType(strMimeType),
-  m_ioctx(NULL),
-  m_fctx(NULL),
-  m_codec_ctx(NULL)
-{
-  m_hasAlpha = false;
-  m_pFrame = NULL;
-  m_outputBuffer = NULL;
+  m_inputPacket.data = NULL;
+  m_outputPacket.data = NULL;
 }
 
 CFFmpegImage::~CFFmpegImage()
 {
-  av_frame_free(&m_pFrame);
-  // someone could have forgotten to call us
-  CleanupLocalOutputBuffer();
-  if (m_fctx)
-  {
-    avcodec_free_context(&m_codec_ctx);
-    avformat_close_input(&m_fctx);
-  }
-  if (m_ioctx)
-    FreeIOCtx(&m_ioctx);
-
-  m_buf.data = NULL;
-  m_buf.pos = 0;
-  m_buf.size = 0;
+  CloseInput();
+  ReleaseThumbnailBuffer();
 }
 
-bool CFFmpegImage::LoadImageFromMemory(unsigned char* buffer, unsigned int bufSize,
-                                      unsigned int width, unsigned int height)
+bool CFFmpegImage::LoadLibraries()
 {
-
-  if (!Initialize(buffer, bufSize))
+  if (!m_dllAvUtil.Load() || !m_dllAvCodec.Load() || !m_dllSwScale.Load())
   {
-    //log
+    CLog::Log(LOGERROR, "CFFmpegImage: Failed to load FFmpeg libraries");
     return false;
   }
 
-  av_frame_free(&m_pFrame);
-  m_pFrame = ExtractFrame();
+  m_dllAvCodec.avcodec_register_all();
+  return true;
+}
 
-  return !(m_pFrame == NULL);
+void CFFmpegImage::CloseInput()
+{
+  if (m_inputPacket.data)
+    m_dllAvCodec.av_free_packet(&m_inputPacket);
+  if (m_pFrame)
+    m_dllAvCodec.avcodec_free_frame(&m_pFrame);
+  if (m_codec_ctx)
+  {
+    m_dllAvCodec.avcodec_close(m_codec_ctx);
+    // The demuxer owns AVStream::codec. Still images have a standalone context.
+    if (!m_fctx)
+      m_dllAvUtil.av_free(m_codec_ctx);
+    m_codec_ctx = NULL;
+  }
+  if (m_fctx)
+    m_dllAvFormat.avformat_close_input(&m_fctx);
+  if (m_ioctx)
+    m_dllAvUtil.av_freep(&m_ioctx);
+
+  m_width = m_height = m_originalWidth = m_originalHeight = m_orientation = 0;
+  m_hasAlpha = false;
+}
+
+bool CFFmpegImage::LoadImageFromMemory(unsigned char* buffer, unsigned int bufSize,
+                                      unsigned int /*width*/, unsigned int /*height*/)
+{
+  return Initialize(buffer, bufSize) && ExtractFrame();
+}
+
+bool CFFmpegImage::OpenGif(unsigned char* buffer, int size)
+{
+  if (!m_dllAvFormat.Load())
+    return false;
+  m_dllAvFormat.av_register_all();
+  AVInputFormat* gif = m_dllAvFormat.av_find_input_format("gif");
+  if (!gif)
+    return false;
+
+  // FFmpeg 1.2 treats a read-only AVIOContext without callbacks as a complete
+  // memory file. The caller retains the buffer for the duration of playback.
+  m_ioctx = m_dllAvFormat.avio_alloc_context(buffer, size, 0, NULL, NULL, NULL, NULL);
+  if (!m_ioctx)
+    return false;
+  m_fctx = m_dllAvFormat.avformat_alloc_context();
+  if (!m_fctx)
+    return false;
+
+  m_fctx->pb = m_ioctx;
+  m_fctx->flags |= AVFMT_FLAG_CUSTOM_IO;
+  if (m_dllAvFormat.avformat_open_input(&m_fctx, "", gif, NULL) < 0 || !m_fctx->nb_streams)
+    return false;
+
+  m_codec_ctx = m_fctx->streams[0]->codec;
+  return m_codec_ctx != NULL;
 }
 
 bool CFFmpegImage::Initialize(unsigned char* buffer, size_t bufSize)
 {
-  int bufferSize = 4096;
-  uint8_t* fbuffer = (uint8_t*)av_malloc(bufferSize + AV_INPUT_BUFFER_PADDING_SIZE);
-  if (!fbuffer)
-  {
-    CLog::Log(LOGERROR, "%s - Could not allocate buffer", __FUNCTION__);
+  CloseInput();
+  if (!buffer || !bufSize || bufSize > INT_MAX - FF_INPUT_BUFFER_PADDING_SIZE)
     return false;
-  }
-  m_buf.data = buffer;
-  m_buf.size = bufSize;
-  m_buf.pos = 0;
 
-  m_ioctx = avio_alloc_context(fbuffer, bufferSize, 0, &m_buf,
-    mem_file_read, NULL, mem_file_seek);
-
-  if (!m_ioctx)
+  const AVCodecID id = ImageCodec(buffer, bufSize, m_strMimeType);
+  if (id == AV_CODEC_ID_NONE || !LoadLibraries())
+    return false;
+  AVCodec* codec = m_dllAvCodec.avcodec_find_decoder(id);
+  if (!codec)
   {
-    av_free(fbuffer);
-    CLog::Log(LOGERROR, "%s - Could not allocate AVIOContext", __FUNCTION__);
+    CLog::Log(LOGERROR, "CFFmpegImage: No decoder for %s", m_strMimeType.c_str());
     return false;
   }
 
-  // signal to ffmepg this is not streaming protocol
-  m_ioctx->max_packet_size = bufferSize;
-
-  m_fctx = avformat_alloc_context();
-  if (!m_fctx)
+  if (id == AV_CODEC_ID_GIF)
   {
-    FreeIOCtx(&m_ioctx);
-    CLog::Log(LOGERROR, "%s - Could not allocate AVFormatContext", __FUNCTION__);
+    if (!OpenGif(buffer, (int)bufSize))
+    {
+      CloseInput();
+      return false;
+    }
+  }
+  else
+  {
+    // A complete still image is one packet. av_new_packet supplies the zero
+    // padding required by the bitstream readers even for unpadded input.
+    if (m_dllAvCodec.av_new_packet(&m_inputPacket, (int)bufSize) < 0)
+      return false;
+    memcpy(m_inputPacket.data, buffer, bufSize);
+    m_codec_ctx = m_dllAvCodec.avcodec_alloc_context3(codec);
+    // FFmpeg 1.2 marks its native JPEG 2000 decoder as experimental.
+    if (m_codec_ctx && id == AV_CODEC_ID_JPEG2000)
+      m_codec_ctx->strict_std_compliance = FF_COMPLIANCE_EXPERIMENTAL;
+  }
+
+  if (!m_codec_ctx || m_dllAvCodec.avcodec_open2(m_codec_ctx, codec, NULL) < 0)
+  {
+    CloseInput();
     return false;
   }
 
-  m_fctx->pb = m_ioctx;
-
-  // Some clients have pngs saved as jpeg or ask us for png but are jpeg
-  // mythv throws all mimetypes away and asks us with application/octet-stream
-  // this is poor man's fallback to at least identify png / jpeg
-  bool is_jpeg = (bufSize > 2 && buffer[0] == 0xFF && buffer[1] == 0xD8 && buffer[2] == 0xFF);
-  bool is_png = (bufSize > 3 && buffer[1] == 'P' && buffer[2] == 'N' && buffer[3] == 'G');
-  bool is_tiff = (bufSize > 2 && buffer[0] == 'I' && buffer[1] == 'I' && buffer[2] == '*');
-
-  // See Github #19113
-#if LIBAVCODEC_VERSION_MAJOR < 60
-  const char jpegFormat[] = "image2";
-#else
-  const char jpegFormat[] = "jpeg_pipe";
-#endif
-
-  const AVInputFormat* inp = NULL;
-  if (is_jpeg)
-    inp = av_find_input_format(jpegFormat);
-  else if (m_strMimeType == "image/apng")
-    inp = av_find_input_format("apng");
-  else if (is_png)
-    inp = av_find_input_format("png_pipe");
-  else if (is_tiff)
-    inp = av_find_input_format("tiff_pipe");
-  else if (m_strMimeType == "image/jp2")
-    inp = av_find_input_format("j2k_pipe");
-  else if (m_strMimeType == "image/webp")
-    inp = av_find_input_format("webp_pipe");
-  // brute force parse if above check already failed
-  else if (m_strMimeType == "image/jpeg" || m_strMimeType == "image/jpg")
-    inp = av_find_input_format(jpegFormat);
-  else if (m_strMimeType == "image/png")
-    inp = av_find_input_format("png_pipe");
-  else if (m_strMimeType == "image/tiff")
-    inp = av_find_input_format("tiff_pipe");
-  else if (m_strMimeType == "image/gif")
-    inp = av_find_input_format("gif");
-  else if (m_strMimeType == "image/avif")
-    inp = av_find_input_format("avif");
-
-  if (avformat_open_input(&m_fctx, NULL, inp, NULL) < 0)
+  m_pFrame = m_dllAvCodec.avcodec_alloc_frame();
+  if (!m_pFrame)
   {
-    CLog::Log(LOGERROR, "Could not find suitable input format: %s", m_strMimeType.c_str());
-    avformat_close_input(&m_fctx);
-    FreeIOCtx(&m_ioctx);
+    CloseInput();
     return false;
   }
-
-  if (m_fctx->nb_streams <= 0)
-  {
-    avformat_close_input(&m_fctx);
-    FreeIOCtx(&m_ioctx);
-    return false;
-  }
-  AVCodecParameters* codec_params = m_fctx->streams[0]->codecpar;
-  const AVCodec* codec = avcodec_find_decoder(codec_params->codec_id);
-  m_codec_ctx = avcodec_alloc_context3(codec);
-  if (!m_codec_ctx)
-  {
-    avformat_close_input(&m_fctx);
-    FreeIOCtx(&m_ioctx);
-    return false;
-  }
-
-  if (avcodec_parameters_to_context(m_codec_ctx, codec_params) < 0)
-  {
-    avformat_close_input(&m_fctx);
-    avcodec_free_context(&m_codec_ctx);
-    FreeIOCtx(&m_ioctx);
-    return false;
-  }
-
-  if (avcodec_open2(m_codec_ctx, codec, NULL) < 0)
-  {
-    avformat_close_input(&m_fctx);
-    avcodec_free_context(&m_codec_ctx);
-    FreeIOCtx(&m_ioctx);
-    return false;
-  }
-
   return true;
 }
 
-AVFrame* CFFmpegImage::ExtractFrame()
+bool CFFmpegImage::ExtractFrame()
 {
-  if (!m_fctx || !m_fctx->streams[0])
+  if (!m_codec_ctx)
+    return false;
+
+  if (m_fctx && m_dllAvFormat.av_read_frame(m_fctx, &m_inputPacket) < 0)
+    return false;
+  if (!m_inputPacket.data)
+    return false;
+
+  int decoded = 0;
+  int result = m_dllAvCodec.avcodec_decode_video2(m_codec_ctx, m_pFrame, &decoded, &m_inputPacket);
+  m_dllAvCodec.av_free_packet(&m_inputPacket);
+  if (result < 0 || !decoded || !m_pFrame->data[0] || m_pFrame->width <= 0 || m_pFrame->height <= 0)
   {
-    CLog::Log(LOGERROR, "%s - No valid format context or stream", __FUNCTION__);
-    return NULL;
+    CLog::Log(LOGDEBUG, "CFFmpegImage: Failed to decode image (%d)", result);
+    CloseInput();
+    return false;
   }
 
-  AVPacket pkt;
-  AVFrame* frame = av_frame_alloc();
-  int frame_decoded = 0;
-  int ret = 0;
-  ret = av_read_frame(m_fctx, &pkt);
-  if (ret < 0)
+  m_originalWidth = m_width = m_pFrame->width;
+  m_originalHeight = m_height = m_pFrame->height;
+  const AVPixFmtDescriptor* desc =
+      m_dllAvUtil.av_pix_fmt_desc_get(static_cast<AVPixelFormat>(m_pFrame->format));
+  m_hasAlpha = desc && (desc->flags & (PIX_FMT_ALPHA | PIX_FMT_PAL));
+
+  AVDictionary* metadata = m_dllAvCodec.av_frame_get_metadata(m_pFrame);
+  if (metadata)
   {
-    CLog::Log(LOGDEBUG, "Error [%i] while reading frame: %s", ret, strerror(AVERROR(ret)));
-    av_frame_free(&frame);
-    av_packet_unref(&pkt);
-    return NULL;
-  }
-
-  ret = DecodeFFmpegFrame(m_codec_ctx, frame, &frame_decoded, &pkt);
-  if (ret < 0 || frame_decoded == 0 || !frame)
-  {
-    CLog::Log(LOGDEBUG, "Error [%i] while decoding frame: %s", ret, strerror(AVERROR(ret)));
-    av_frame_free(&frame);
-    av_packet_unref(&pkt);
-    return NULL;
-  }
-  //we need milliseconds
-  const AVRational milliseconds = {1, 1000};
-
-#if LIBAVCODEC_VERSION_MAJOR < 60
-  frame->pkt_duration =
-      av_rescale_q(frame->pkt_duration, m_fctx->streams[0]->time_base, milliseconds);
-#else
-  frame->duration =
-      av_rescale_q(frame->duration, m_fctx->streams[0]->time_base, milliseconds);
-#endif
-
-  m_height = frame->height;
-  m_width = frame->width;
-  m_originalWidth = m_width;
-  m_originalHeight = m_height;
-
-  const AVPixFmtDescriptor* pixDescriptor = av_pix_fmt_desc_get(static_cast<AVPixelFormat>(frame->format));
-  if (pixDescriptor && ((pixDescriptor->flags & (AV_PIX_FMT_FLAG_ALPHA | AV_PIX_FMT_FLAG_PAL)) != 0))
-    m_hasAlpha = true;
-
-  AVDictionary* dic = frame->metadata;
-  AVDictionaryEntry* entry = NULL;
-  if (dic)
-  {
-    entry = av_dict_get(dic, "Orientation", NULL, AV_DICT_MATCH_CASE);
+    AVDictionaryEntry* entry =
+        m_dllAvUtil.av_dict_get(metadata, "Orientation", NULL, AV_DICT_MATCH_CASE);
     if (entry && entry->value)
     {
       int orientation = atoi(entry->value);
-      // only values between including 0 and including 8
-      // http://sylvana.net/jpegcrop/exif_orientation.html
-      if (orientation >= 0 && orientation <= 8)
-        m_orientation = (unsigned int)orientation;
+      if (orientation >= 1 && orientation <= 8)
+        m_orientation = orientation;
     }
   }
-  av_packet_unref(&pkt);
-
-  return frame;
+  return true;
 }
 
-AVPixelFormat CFFmpegImage::ConvertFormats(AVFrame* frame)
+bool CFFmpegImage::Scale(AVPixelFormat srcFormat, int srcWidth, int srcHeight,
+                         uint8_t** src, int* srcStride, AVPixelFormat dstFormat,
+                         int dstWidth, int dstHeight, uint8_t** dst, int* dstStride)
 {
-  switch (frame->format) {
-  case AV_PIX_FMT_YUVJ420P:
-    return AV_PIX_FMT_YUV420P;
-    break;
-  case AV_PIX_FMT_YUVJ422P:
-    return AV_PIX_FMT_YUV422P;
-    break;
-  case AV_PIX_FMT_YUVJ444P:
-    return AV_PIX_FMT_YUV444P;
-    break;
-  case AV_PIX_FMT_YUVJ440P:
-    return AV_PIX_FMT_YUV440P;
-  default:
-    return static_cast<AVPixelFormat>(frame->format);
-    break;
-  }
+  // libswscale 2 handles full-range JPEG when passed the YUVJ formats directly.
+  SwsContext* context = m_dllSwScale.sws_getContext(srcWidth, srcHeight, srcFormat,
+                                                   dstWidth, dstHeight, dstFormat,
+                                                   SWS_BICUBIC, NULL, NULL, NULL);
+  if (!context)
+    return false;
+
+  int rows = m_dllSwScale.sws_scale(context, src, srcStride, 0, srcHeight, dst, dstStride);
+  m_dllSwScale.sws_freeContext(context);
+  return rows == dstHeight;
 }
 
-void CFFmpegImage::FreeIOCtx(AVIOContext** ioctx)
-{
-  av_freep(&((*ioctx)->buffer));
-  av_freep(ioctx);
-}
-
-bool CFFmpegImage::Decode(unsigned char * const pixels, unsigned int width, unsigned int height,
+bool CFFmpegImage::Decode(unsigned char* const pixels, unsigned int width, unsigned int height,
                           unsigned int pitch, unsigned int format)
 {
-  if (m_width == 0 || m_height == 0 || format != XB_FMT_A8R8G8B8)
+  if (!m_pFrame || !m_pFrame->data[0] || !pixels || format != XB_FMT_A8R8G8B8 ||
+      !ValidSurface(width, height, pitch))
     return false;
 
-  if (pixels == NULL)
-  {
-    CLog::Log(LOGERROR, "%s - No valid buffer pointer (NULL) passed", __FUNCTION__);
-    return false;
-  }
-
-  if (!m_pFrame || !m_pFrame->data[0])
-  {
-    CLog::Log(LOGERROR, "%s - AVFrame member not allocated", __FUNCTION__);
-    return false;
-  }
-
-  return DecodeFrame(m_pFrame, width, height, pitch, pixels);
+  return DecodeFrame(width, height, pitch, pixels);
 }
 
-int CFFmpegImage::EncodeFFmpegFrame(AVCodecContext *avctx, AVPacket *pkt, int *got_packet, AVFrame *frame)
+bool CFFmpegImage::DecodeFrame(unsigned int width, unsigned int height, unsigned int pitch,
+                               unsigned char* pixels)
 {
-  int ret;
-
-  *got_packet = 0;
-
-  ret = avcodec_send_frame(avctx, frame);
-  if (ret < 0)
-    return ret;
-
-  ret = avcodec_receive_packet(avctx, pkt);
-  if (!ret)
-    *got_packet = 1;
-
-  if (ret == AVERROR(EAGAIN))
-    return 0;
-
-  return ret;
-}
-
-int CFFmpegImage::DecodeFFmpegFrame(AVCodecContext *avctx, AVFrame *frame, int *got_frame, AVPacket *pkt)
-{
-  int ret;
-
-  *got_frame = 0;
-
-  if (pkt)
+  unsigned int w = m_originalWidth;
+  unsigned int h = m_originalHeight;
+  const double ratio = (double)w / h;
+  if (h > height)
   {
-    ret = avcodec_send_packet(avctx, pkt);
-    // In particular, we don't expect AVERROR(EAGAIN), because we read all
-    // decoded frames with avcodec_receive_frame() until done.
-    if (ret < 0)
-      return ret;
+    h = height;
+    w = (unsigned int)(h * ratio + 0.5);
   }
-
-  ret = avcodec_receive_frame(avctx, frame);
-  if (ret < 0 && ret != AVERROR(EAGAIN) && ret != AVERROR_EOF)
-    return ret;
-  if (ret >= 0) // static code analysers would complain
-   *got_frame = 1;
-
-  return 0;
-}
-
-bool CFFmpegImage::DecodeFrame(AVFrame* frame, unsigned int width, unsigned int height, unsigned int pitch, unsigned char * const pixels)
-{
-  if (pixels == NULL)
+  if (w > width)
   {
-    CLog::Log(LOGERROR, "%s - No valid buffer pointer (NULL) passed", __FUNCTION__);
+    w = width;
+    h = (unsigned int)(w / ratio + 0.5);
+  }
+  if (!w)
+    w = 1;
+  if (!h)
+    h = 1;
+
+  uint8_t* dst[4] = {pixels, NULL, NULL, NULL};
+  int stride[4] = {(int)pitch, 0, 0, 0};
+  // Keep SIMD writes within the destination when rows lack alignment or padding.
+  const bool needsCopy = (reinterpret_cast<uintptr_t>(pixels) % 16) || (pitch % 16) || pitch != w * 4;
+  if (needsCopy && m_dllAvUtil.av_image_alloc(dst, stride, w, h, AV_PIX_FMT_BGRA, 32) < 0)
     return false;
-  }
 
-  AVFrame* pictureRGB = av_frame_alloc();
-  if (!pictureRGB)
-  {
-    CLog::Log(LOGERROR, "%s - AVFrame could not be allocated", __FUNCTION__);
-    return false;
-  }
-
-  // we align on 16 as the input provided by the Texture also aligns the buffer size to 16
-  int size = av_image_fill_arrays(pictureRGB->data, pictureRGB->linesize, NULL, AV_PIX_FMT_RGB32, width, height, 16);
-  if (size < 0)
-  {
-    CLog::Log(LOGERROR, "%s - Could not allocate AVFrame member with %u x %u pixels", __FUNCTION__, width, height);
-    av_frame_free(&pictureRGB);
-    return false;
-  }
-
-  bool needsCopy = false;
-  int pixelsSize = pitch * height;
-  bool aligned = (((uintptr_t)(const void *)(pixels)) % (32) == 0);
-  if (!aligned)
-    CLog::Log(LOGDEBUG, "Alignment of external buffer is not suitable for ffmpeg intrinsics - please fix your malloc");
-
-  if (aligned && size == pixelsSize && (int)pitch == pictureRGB->linesize[0])
-  {
-    // We can use the pixels buffer directly
-    pictureRGB->data[0] = pixels;
-  }
-  else
-  {
-    // We need an extra buffer and copy it manually afterwards
-    pictureRGB->format = AV_PIX_FMT_RGB32;
-    pictureRGB->width = width;
-    pictureRGB->height = height;
-    // we copy the data manually later so give a chance to intrinsics (e.g. mmx, neon)
-    if (av_frame_get_buffer(pictureRGB, 32) < 0)
-    {
-      CLog::Log(LOGERROR, "%s - Could not allocate temp buffer of size %i bytes", __FUNCTION__, size);
-      av_frame_free(&pictureRGB);
-      return false;
-    }
-    needsCopy = true;
-  }
-
-  // Especially jpeg formats are full range this we need to take care here
-  // Input Formats like RGBA are handled correctly automatically
-  AVColorRange range = frame->color_range;
-  AVPixelFormat pixFormat = ConvertFormats(frame);
-
-  // assumption quadratic maximums e.g. 2048x2048
-  float ratio = m_width / (float)m_height;
-  unsigned int nHeight = m_originalHeight;
-  unsigned int nWidth = m_originalWidth;
-  if (nHeight > height)
-  {
-    nHeight = height;
-    nWidth = (unsigned int)(nHeight * ratio + 0.5f);
-  }
-  if (nWidth > width)
-  {
-    nWidth = width;
-    nHeight = (unsigned int)(nWidth / ratio + 0.5f);
-  }
-
-  struct SwsContext* context = sws_getContext(m_originalWidth, m_originalHeight, pixFormat,
-    nWidth, nHeight, AV_PIX_FMT_RGB32, SWS_BICUBIC, NULL, NULL, NULL);
-
-  if (range == AVCOL_RANGE_JPEG)
-  {
-    int* inv_table = NULL;
-    int* table = NULL;
-    int srcRange, dstRange, brightness, contrast, saturation;
-    sws_getColorspaceDetails(context, &inv_table, &srcRange, &table, &dstRange, &brightness, &contrast, &saturation);
-    srcRange = 1;
-    sws_setColorspaceDetails(context, inv_table, srcRange, table, dstRange, brightness, contrast, saturation);
-  }
-
-  sws_scale(context, frame->data, frame->linesize, 0, m_originalHeight,
-    pictureRGB->data, pictureRGB->linesize);
-  sws_freeContext(context);
-
+  bool success = Scale(static_cast<AVPixelFormat>(m_pFrame->format), m_originalWidth,
+                       m_originalHeight, m_pFrame->data, m_pFrame->linesize,
+                       AV_PIX_FMT_BGRA, w, h, dst, stride);
   if (needsCopy)
   {
-    int minPitch = std::min((int)pitch, pictureRGB->linesize[0]);
-    if (minPitch < 0)
+    if (success)
     {
-      CLog::Log(LOGERROR, "%s - negative pitch or height", __FUNCTION__);
-      av_frame_free(&pictureRGB);
-      return false;
+      for (unsigned int y = 0; y < h; ++y)
+        memcpy(pixels + y * pitch, dst[0] + y * stride[0], w * 4);
     }
-    const unsigned char *src = pictureRGB->data[0];
-    unsigned char* dst = pixels;
-
-    for (unsigned int y = 0; y < nHeight; y++)
-    {
-      memcpy(dst, src, minPitch);
-      src += pictureRGB->linesize[0];
-      dst += pitch;
-    }
-    av_frame_free(&pictureRGB);
+    m_dllAvUtil.av_free(dst[0]);
   }
-  else
+
+  if (success)
   {
-    // we only lended the data so don't get it deleted
-    pictureRGB->data[0] = NULL;
-    av_frame_free(&pictureRGB);
+    m_width = w;
+    m_height = h;
   }
-
-  // update width and height original dimensions are kept
-  m_height = nHeight;
-  m_width = nWidth;
-
-  return true;
+  return success;
 }
 
 bool CFFmpegImage::CreateThumbnailFromSurface(unsigned char* bufferin, unsigned int width,
                                              unsigned int height, unsigned int format,
-                                             unsigned int pitch,
-                                             const std::string& destFile,
-                                             unsigned char* &bufferout,
-                                             unsigned int &bufferoutSize)
+                                             unsigned int pitch, const std::string& destFile,
+                                             unsigned char*& bufferout, unsigned int& bufferoutSize)
 {
-  // It seems XB_FMT_A8R8G8B8 mean RGBA and not ARGB
-  if (format != XB_FMT_A8R8G8B8)
+  ReleaseThumbnailBuffer();
+  bufferout = NULL;
+  bufferoutSize = 0;
+  if (!bufferin || format != XB_FMT_A8R8G8B8 || !ValidSurface(width, height, pitch))
+    return false;
+
+  const bool jpeg = m_strMimeType == "image/jpeg" || m_strMimeType == "image/jpg";
+  if ((!jpeg && m_strMimeType != "image/png") || !LoadLibraries())
+    return false;
+
+  AVCodec* encoder = m_dllAvCodec.avcodec_find_encoder(jpeg ? AV_CODEC_ID_MJPEG : AV_CODEC_ID_PNG);
+  if (!encoder)
   {
-    CLog::Log(LOGERROR, "Supplied format: %u is not supported.", format);
+    CLog::Log(LOGERROR, "CFFmpegImage: No encoder for %s", m_strMimeType.c_str());
     return false;
   }
 
-  bool jpg_output = false;
-  if (m_strMimeType == "image/jpeg" || m_strMimeType == "image/jpg")
-    jpg_output = true;
-  else if (m_strMimeType == "image/png")
-    jpg_output = false;
-  else
+  Thumbnail thumb(m_dllAvCodec, m_dllAvUtil, encoder);
+  AVCodecContext* context = thumb.context;
+  if (!context)
+    return false;
+
+  context->width = width;
+  context->height = height;
+  context->time_base.num = 1;
+  context->time_base.den = 1;
+  context->pix_fmt = jpeg ? AV_PIX_FMT_YUVJ420P : AV_PIX_FMT_RGBA;
+  if (jpeg)
   {
-    CLog::Log(LOGERROR, "Output Format is not supported: %s is not supported.", destFile.c_str());
+    context->flags |= CODEC_FLAG_QSCALE;
+    context->global_quality = context->qmin * FF_QP2LAMBDA;
+  }
+  if (m_dllAvCodec.avcodec_open2(context, encoder, NULL) < 0)
+    return false;
+
+  thumb.frame = m_dllAvCodec.avcodec_alloc_frame();
+  if (!thumb.frame)
+    return false;
+  AVFrame* frame = thumb.frame;
+  frame->width = width;
+  frame->height = height;
+  frame->format = context->pix_fmt;
+  frame->quality = context->global_quality;
+  frame->pts = 0;
+  if (m_dllAvUtil.av_image_alloc(frame->data, frame->linesize, width, height,
+                                 context->pix_fmt, 32) < 0)
+    return false;
+
+  uint8_t* src[4] = {bufferin, NULL, NULL, NULL};
+  int stride[4] = {(int)pitch, 0, 0, 0};
+  if (!Scale(AV_PIX_FMT_BGRA, width, height, src, stride, context->pix_fmt,
+             width, height, frame->data, frame->linesize))
+    return false;
+
+  // Keep the encoded packet alive until the caller releases the thumbnail.
+  m_dllAvCodec.av_init_packet(&m_outputPacket);
+  m_outputPacket.size = 0;
+  int encoded = 0;
+  if (m_dllAvCodec.avcodec_encode_video2(context, &m_outputPacket, frame, &encoded) < 0 ||
+      !encoded || !m_outputPacket.data || m_outputPacket.size <= 0)
+  {
+    CLog::Log(LOGERROR, "CFFmpegImage: Could not encode thumbnail %s", destFile.c_str());
+    m_dllAvCodec.av_free_packet(&m_outputPacket);
     return false;
   }
-
-  ThumbDataManagement tdm;
-
-  tdm.codec = avcodec_find_encoder(jpg_output ? AV_CODEC_ID_MJPEG : AV_CODEC_ID_PNG);
-  if (!tdm.codec)
-  {
-    CLog::Log(LOGERROR, "You are missing a working encoder for format: %s",
-              jpg_output ? "JPEG" : "PNG");
-    return false;
-  }
-
-  tdm.avOutctx = avcodec_alloc_context3(tdm.codec);
-  if (!tdm.avOutctx)
-  {
-    CLog::Log(LOGERROR, "Could not allocate context for thumbnail: %s", destFile.c_str());
-    return false;
-  }
-
-  tdm.avOutctx->height = height;
-  tdm.avOutctx->width = width;
-  tdm.avOutctx->time_base.num = 1;
-  tdm.avOutctx->time_base.den = 1;
-  tdm.avOutctx->pix_fmt = jpg_output ? AV_PIX_FMT_YUVJ420P : AV_PIX_FMT_RGBA;
-  tdm.avOutctx->flags = AV_CODEC_FLAG_QSCALE;
-  tdm.avOutctx->mb_lmin = tdm.avOutctx->qmin * FF_QP2LAMBDA;
-  tdm.avOutctx->mb_lmax = tdm.avOutctx->qmax * FF_QP2LAMBDA;
-  unsigned int quality =
-      CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_imageQualityJpeg;
-  tdm.avOutctx->global_quality =
-      jpg_output ? quality * FF_QP2LAMBDA : tdm.avOutctx->qmin * FF_QP2LAMBDA;
-
-  unsigned int internalBufOutSize = 0;
-
-  int size = av_image_get_buffer_size(tdm.avOutctx->pix_fmt, tdm.avOutctx->width, tdm.avOutctx->height, 16);
-  if (size < 0)
-  {
-    CLog::Log(LOGERROR, "Could not compute picture size for thumbnail: %s", destFile.c_str());
-    CleanupLocalOutputBuffer();
-    return false;
-  }
-  internalBufOutSize = (unsigned int) size;
-
-  tdm.intermediateBuffer = (uint8_t*) av_malloc(internalBufOutSize);
-  if (!tdm.intermediateBuffer)
-  {
-    CLog::Log(LOGERROR, "Could not allocate memory for thumbnail: %s", destFile.c_str());
-    CleanupLocalOutputBuffer();
-    return false;
-  }
-
-  if (avcodec_open2(tdm.avOutctx, tdm.codec, NULL) < 0)
-  {
-    CLog::Log(LOGERROR, "Could not open avcodec context thumbnail: %s", destFile.c_str());
-    CleanupLocalOutputBuffer();
-    return false;
-  }
-
-  tdm.frame_input = av_frame_alloc();
-  if (!tdm.frame_input)
-  {
-    CLog::Log(LOGERROR, "Could not allocate frame for thumbnail: %s", destFile.c_str());
-    CleanupLocalOutputBuffer();
-    return false;
-  }
-
-  // convert the RGB32 frame to AV_PIX_FMT_YUV420P - we use this later on as AV_PIX_FMT_YUVJ420P
-  tdm.frame_temporary = av_frame_alloc();
-  if (!tdm.frame_temporary)
-  {
-    CLog::Log(LOGERROR, "Could not allocate frame for thumbnail: %s", destFile.c_str());
-    CleanupLocalOutputBuffer();
-    return false;
-  }
-
-  if (av_image_fill_arrays(tdm.frame_temporary->data, tdm.frame_temporary->linesize, tdm.intermediateBuffer, jpg_output ? AV_PIX_FMT_YUV420P : AV_PIX_FMT_RGBA, width, height, 16) < 0)
-  {
-    CLog::Log(LOGERROR, "Could not fill picture for thumbnail: %s", destFile.c_str());
-    CleanupLocalOutputBuffer();
-    return false;
-  }
-
-  uint8_t* src[] = { bufferin, NULL, NULL, NULL };
-  int srcStride[] = { (int) pitch, 0, 0, 0};
-
-  //input size == output size which means only pix_fmt conversion
-  tdm.sws = sws_getContext(width, height, AV_PIX_FMT_RGB32, width, height, jpg_output ? AV_PIX_FMT_YUV420P : AV_PIX_FMT_RGBA, 0, 0, 0, 0);
-  if (!tdm.sws)
-  {
-    CLog::Log(LOGERROR, "Could not setup scaling context for thumbnail: %s", destFile.c_str());
-    CleanupLocalOutputBuffer();
-    return false;
-  }
-
-  // Setup jpeg range for sws
-  if (jpg_output)
-  {
-    int* inv_table = NULL;
-    int* table = NULL;
-    int srcRange, dstRange, brightness, contrast, saturation;
-
-    if (sws_getColorspaceDetails(tdm.sws, &inv_table, &srcRange, &table, &dstRange, &brightness, &contrast, &saturation) < 0)
-    {
-      CLog::Log(LOGERROR, "SWS_SCALE failed to get ColorSpaceDetails for thumbnail: %s", destFile.c_str());
-      CleanupLocalOutputBuffer();
-      return false;
-    }
-    dstRange = 1; // jpeg full range yuv420p output
-    srcRange = 0; // full range RGB32 input
-    if (sws_setColorspaceDetails(tdm.sws, inv_table, srcRange, table, dstRange, brightness, contrast, saturation) < 0)
-    {
-      CLog::Log(LOGERROR, "SWS_SCALE failed to set ColorSpace Details for thumbnail: %s", destFile.c_str());
-      CleanupLocalOutputBuffer();
-      return false;
-    }
-  }
-
-  if (sws_scale(tdm.sws, src, srcStride, 0, height, tdm.frame_temporary->data, tdm.frame_temporary->linesize) < 0)
-  {
-    CLog::Log(LOGERROR, "SWS_SCALE failed for thumbnail: %s", destFile.c_str());
-    CleanupLocalOutputBuffer();
-    return false;
-  }
-  tdm.frame_input->pts = 1;
-  tdm.frame_input->quality = tdm.avOutctx->global_quality;
-  tdm.frame_input->data[0] = tdm.frame_temporary->data[0];
-  tdm.frame_input->data[1] = tdm.frame_temporary->data[1];
-  tdm.frame_input->data[2] = tdm.frame_temporary->data[2];
-  tdm.frame_input->height = height;
-  tdm.frame_input->width = width;
-  tdm.frame_input->linesize[0] = tdm.frame_temporary->linesize[0];
-  tdm.frame_input->linesize[1] = tdm.frame_temporary->linesize[1];
-  tdm.frame_input->linesize[2] = tdm.frame_temporary->linesize[2];
-  // this is deprecated but mjpeg is not yet transitioned
-  tdm.frame_input->format = jpg_output ? AV_PIX_FMT_YUVJ420P : AV_PIX_FMT_RGBA;
-
-  int got_package = 0;
-  AVPacket* avpkt;
-  avpkt = av_packet_alloc();
-
-  int ret = EncodeFFmpegFrame(tdm.avOutctx, avpkt, &got_package, tdm.frame_input);
-
-  if ((ret < 0) || (got_package == 0))
-  {
-    CLog::Log(LOGERROR, "Could not encode thumbnail: %s", destFile.c_str());
-    CleanupLocalOutputBuffer();
-    av_packet_free(&avpkt);
-    return false;
-  }
-
-  bufferoutSize = avpkt->size;
-  m_outputBuffer = (uint8_t*) av_malloc(bufferoutSize);
-  if (!m_outputBuffer)
-  {
-    CLog::Log(LOGERROR, "Could not generate allocate memory for thumbnail: %s", destFile.c_str());
-    CleanupLocalOutputBuffer();
-    av_packet_free(&avpkt);
-    return false;
-  }
-  // update buffer ptr for caller
-  bufferout = m_outputBuffer;
-
-  // copy avpkt data into outputbuffer
-  memcpy(m_outputBuffer, avpkt->data, avpkt->size);
-  av_packet_free(&avpkt);
-
+  bufferout = m_outputPacket.data;
+  bufferoutSize = m_outputPacket.size;
   return true;
 }
 
 void CFFmpegImage::ReleaseThumbnailBuffer()
 {
-  CleanupLocalOutputBuffer();
-}
-
-void CFFmpegImage::CleanupLocalOutputBuffer()
-{
-  av_free(m_outputBuffer);
-  m_outputBuffer = NULL;
+  if (m_outputPacket.data)
+    m_dllAvCodec.av_free_packet(&m_outputPacket);
 }
 
 boost::shared_ptr<Frame> CFFmpegImage::ReadFrame()
 {
-  AVFrame* avframe = ExtractFrame();
-  if (avframe == NULL)
+  if (!ExtractFrame() || m_width > INT_MAX / 4 / m_height)
     return boost::shared_ptr<Frame>();
+
   boost::shared_ptr<Frame> frame(new Frame());
+  if (m_fctx)
+  {
+    const AVRational milliseconds = {1, 1000};
+    frame->m_delay = (unsigned int)m_dllAvUtil.av_rescale_q(
+        m_dllAvCodec.av_frame_get_pkt_duration(m_pFrame), m_fctx->streams[0]->time_base, milliseconds);
+  }
 
-#if LIBAVCODEC_VERSION_MAJOR < 60
-  frame->m_delay = (unsigned int)avframe->pkt_duration;
-#else
-  frame->m_delay = (unsigned int)avframe->duration;
-#endif
-
-  frame->m_pitch = avframe->width * 4;
-  frame->m_pImage = (unsigned char*) av_malloc(avframe->height * frame->m_pitch);
-  DecodeFrame(avframe, avframe->width, avframe->height, frame->m_pitch, frame->m_pImage);
-  av_frame_free(&avframe);
+  // Returned frames can outlive the image and its loaded DLLs.
+  frame->m_pitch = m_width * 4;
+  frame->m_pImage = new (std::nothrow) unsigned char[frame->m_pitch * m_height];
+  if (!frame->m_pImage || !DecodeFrame(m_width, m_height, frame->m_pitch, frame->m_pImage))
+    return boost::shared_ptr<Frame>();
   return frame;
 }

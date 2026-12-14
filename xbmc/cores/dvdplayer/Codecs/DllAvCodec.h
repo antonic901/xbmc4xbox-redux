@@ -37,8 +37,13 @@ public:
   virtual void avcodec_flush_buffers(AVCodecContext *avctx)=0;
   virtual int avcodec_open2_dont_call(AVCodecContext *avctx, AVCodec *codec, AVDictionary **options)=0;
   virtual AVCodec *avcodec_find_decoder(enum CodecID id)=0;
+  virtual AVCodec *avcodec_find_encoder(enum CodecID id)=0;
   virtual int avcodec_close_dont_call(AVCodecContext *avctx)=0;
   virtual AVFrame *avcodec_alloc_frame(void)=0;
+  virtual void avcodec_free_frame(AVFrame **frame)=0;
+  virtual int64_t av_frame_get_pkt_duration(const AVFrame *frame)=0;
+  virtual AVDictionary *av_frame_get_metadata(const AVFrame *frame)=0;
+  virtual int avcodec_encode_video2(AVCodecContext *avctx, AVPacket *pkt, const AVFrame *frame, int *got_packet)=0;
   virtual int avpicture_fill(AVPicture *picture, uint8_t *ptr, int pix_fmt, int width, int height)=0;
   virtual int avcodec_decode_video2(AVCodecContext *avctx, AVFrame *picture, int *got_picture_ptr, AVPacket *avpkt)=0;
   virtual int avcodec_decode_audio4(AVCodecContext *avctx, AVFrame *frame, int *got_frame_ptr, AVPacket *avpkt)=0;
@@ -65,7 +70,8 @@ public:
                                      void * const out[6], const int out_stride[6],
                                const void * const  in[6], const int  in_stride[6], int len)=0;
   virtual int av_dup_packet(AVPacket *pkt)=0;
-  virtual int av_init_packet(AVPacket *pkt)=0;
+  virtual void av_init_packet(AVPacket *pkt)=0;
+  virtual int av_new_packet(AVPacket *pkt, int size)=0;
   virtual void av_free_packet(AVPacket *pkt)=0;
 };
 
@@ -88,12 +94,17 @@ public:
   virtual int avcodec_open2_dont_call(AVCodecContext *avctx, AVCodec *codec, AVDictionary **options) { *(int *)0x0 = 0; return 0; } 
   virtual int avcodec_close_dont_call(AVCodecContext *avctx) { *(int *)0x0 = 0; return 0; } 
   virtual AVCodec *avcodec_find_decoder(enum CodecID id) { return ::avcodec_find_decoder(id); }
+  virtual AVCodec *avcodec_find_encoder(enum CodecID id) { return ::avcodec_find_encoder(id); }
   virtual int avcodec_close(AVCodecContext *avctx) 
   {
     CSingleLock lock(DllAvCodec::m_critSection);
     return ::avcodec_close(avctx); 
   }
   virtual AVFrame *avcodec_alloc_frame() { return ::avcodec_alloc_frame(); }
+  virtual void avcodec_free_frame(AVFrame **frame) { ::avcodec_free_frame(frame); }
+  virtual int64_t av_frame_get_pkt_duration(const AVFrame *frame) { return ::av_frame_get_pkt_duration(frame); }
+  virtual AVDictionary *av_frame_get_metadata(const AVFrame *frame) { return ::av_frame_get_metadata(frame); }
+  virtual int avcodec_encode_video2(AVCodecContext *avctx, AVPacket *pkt, const AVFrame *frame, int *got_packet) { return ::avcodec_encode_video2(avctx, pkt, frame, got_packet); }
   virtual int avpicture_fill(AVPicture *picture, uint8_t *ptr, int pix_fmt, int width, int height) { return ::avpicture_fill(picture, ptr, pix_fmt, width, height); }
   virtual int avcodec_decode_video2(AVCodecContext *avctx, AVFrame *picture, int *got_picture_ptr, AVPacket *avpkt) { return ::avcodec_decode_video2(avctx, picture, got_picture_ptr, avpkt); }
   virtual int avcodec_decode_audio4(AVCodecContext *avctx, AVFrame *frame, int *got_frame_ptr, AVPacket *avpkt) { return ::avcodec_decode_audio4(avctx, frame, got_frame_ptr, avpkt); }
@@ -129,9 +140,10 @@ public:
                                const void * const  in[6], const int  in_stride[6], int len)
           { return ::av_audio_convert(ctx, out, out_stride, in, in_stride, len); }
 
-  virtual void av_packet_free(AVPacket *pkt) { ::av_free_packet(pkt); )
+  virtual void av_free_packet(AVPacket *pkt) { ::av_free_packet(pkt); }
   virtual int av_dup_packet(AVPacket *pkt) { return ::av_dup_packet(pkt); }
-  virtual int av_init_packet(AVPacket *pkt) { return ::av_init_packet(pkt); }
+  virtual void av_init_packet(AVPacket *pkt) { ::av_init_packet(pkt); }
+  virtual int av_new_packet(AVPacket *pkt, int size) { return ::av_new_packet(pkt, size); }
 
   // DLL faking.
   virtual bool ResolveExports() { return true; }
@@ -150,6 +162,7 @@ public:
   DEFINE_FUNC_ALIGNED1(void, __cdecl, avcodec_flush_buffers, AVCodecContext*)
   DEFINE_FUNC_ALIGNED3(int, __cdecl, avcodec_open2_dont_call, AVCodecContext*, AVCodec *, AVDictionary **)
   DEFINE_FUNC_ALIGNED4(int, __cdecl, avcodec_decode_video2, AVCodecContext*, AVFrame*, int*, AVPacket*)
+  DEFINE_FUNC_ALIGNED4(int, __cdecl, avcodec_encode_video2, AVCodecContext*, AVPacket*, const AVFrame*, int*)
   DEFINE_FUNC_ALIGNED4(int, __cdecl, avcodec_decode_audio4, AVCodecContext*, AVFrame*, int*, AVPacket*)
   DEFINE_FUNC_ALIGNED4(int, __cdecl, avcodec_decode_subtitle2, AVCodecContext*, AVSubtitle*, int*, AVPacket*)
   DEFINE_FUNC_ALIGNED1(AVCodecContext*, __cdecl, avcodec_alloc_context3, AVCodec *)
@@ -160,8 +173,12 @@ public:
 
   DEFINE_METHOD0(void, avcodec_register_all_dont_call)
   DEFINE_METHOD1(AVCodec*, avcodec_find_decoder, (enum CodecID p1))
+  DEFINE_METHOD1(AVCodec*, avcodec_find_encoder, (enum CodecID p1))
   DEFINE_METHOD1(int, avcodec_close_dont_call, (AVCodecContext *p1))
   DEFINE_METHOD0(AVFrame*, avcodec_alloc_frame)
+  DEFINE_METHOD1(void, avcodec_free_frame, (AVFrame **p1))
+  DEFINE_METHOD1(int64_t, av_frame_get_pkt_duration, (const AVFrame *p1))
+  DEFINE_METHOD1(AVDictionary*, av_frame_get_metadata, (const AVFrame *p1))
   DEFINE_METHOD5(int, avpicture_fill, (AVPicture *p1, uint8_t *p2, int p3, int p4, int p5))
   DEFINE_METHOD3(int, avpicture_get_size, (PixelFormat p1, int p2, int p3))
   DEFINE_METHOD4(void, avcodec_string, (char *p1, int p2, AVCodecContext *p3, int p4))
@@ -180,17 +197,23 @@ public:
                                                      void * const p2[6], const int p3[6],
                                                const void * const p4[6], const int p5[6], int p6))
   DEFINE_METHOD1(int, av_dup_packet, (AVPacket *p1))
-  DEFINE_METHOD1(int, av_init_packet, (AVPacket *p1))
+  DEFINE_METHOD1(void, av_init_packet, (AVPacket *p1))
+  DEFINE_METHOD2(int, av_new_packet, (AVPacket *p1, int p2))
   DEFINE_METHOD1(void, av_free_packet,        (AVPacket *p1))
   BEGIN_METHOD_RESOLVE()
     RESOLVE_METHOD(avcodec_flush_buffers)
     RESOLVE_METHOD_RENAME(avcodec_open2,avcodec_open2_dont_call)
     RESOLVE_METHOD_RENAME(avcodec_close,avcodec_close_dont_call)
     RESOLVE_METHOD(avcodec_find_decoder)
+    RESOLVE_METHOD(avcodec_find_encoder)
     RESOLVE_METHOD(avcodec_alloc_frame)
+    RESOLVE_METHOD(avcodec_free_frame)
+    RESOLVE_METHOD(av_frame_get_pkt_duration)
+    RESOLVE_METHOD(av_frame_get_metadata)
     RESOLVE_METHOD_RENAME(avcodec_register_all, avcodec_register_all_dont_call)
     RESOLVE_METHOD(avpicture_fill)
     RESOLVE_METHOD(avcodec_decode_video2)
+    RESOLVE_METHOD(avcodec_encode_video2)
     RESOLVE_METHOD(avcodec_decode_audio4)
     RESOLVE_METHOD(avcodec_decode_subtitle2)
     RESOLVE_METHOD(avpicture_get_size)
@@ -211,6 +234,7 @@ public:
     RESOLVE_METHOD(av_dup_packet)
     RESOLVE_METHOD(av_free_packet)
     RESOLVE_METHOD(av_init_packet)
+    RESOLVE_METHOD(av_new_packet)
   END_METHOD_RESOLVE()
 
   /* dependency of libavcodec */

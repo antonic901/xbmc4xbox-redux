@@ -30,6 +30,7 @@ xbmc_configure ()
   --disable-muxers \
   --enable-muxer=spdif,adts \
   --disable-encoders \
+  --enable-encoder=mjpeg,png \
   --disable-devices \
   --disable-filters \
   --disable-bsfs \
@@ -78,6 +79,7 @@ xbmc_all ()
     --enable-decoder=vp6,vp6f,vp8 \
     --enable-decoder=mp1,mp2,mp3,mpegvideo,mpeg1video,mpeg2video \
     --enable-decoder=mjpeg,mjpegb \
+    --enable-decoder=png,bmp,gif,tiff,jpeg2000,pcx,targa \
     --enable-decoder=wmav1,wmav2,wmapro,wmv1,wmv2,wmv3 \
     --enable-decoder=aac,ac3,dca,dvbsub,dvdsub,flv,h263,h264,rtp,vorbis \
     --enable-decoder=ape,flac,wavpack \
@@ -87,6 +89,7 @@ xbmc_all ()
     --enable-decoder=adpcm_ima_wav,adpcm_ima_ws,adpcm_ms,adpcm_sbpro_2,adpcm_sbpro_3,adpcm_sbpro_4,adpcm_swf,adpcm_thp,adpcm_xa,adpcm_yamaha \
     \
     --disable-demuxers \
+    --enable-demuxer=gif \
     --enable-demuxer=mp1,mp2,mp3,mpegps,mpegts,mpegtsraw,mpegvideo \
     --enable-demuxer=aac,ac3,dts,asf,avi,flv,h263,h264,ogg,matroska,mov \
     --enable-demuxer=hls,nuv,sdp,rtsp,applehttp,xmv \
