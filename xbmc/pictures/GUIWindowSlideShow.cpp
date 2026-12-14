@@ -27,7 +27,6 @@
 #include "guilib/Texture.h"
 #include "input/actions/Action.h"
 #include "input/actions/ActionIDs.h"
-#include "input/mouse/MouseEvent.h"
 #include "interfaces/AnnouncementManager.h"
 #include "pictures/GUIViewStatePictures.h"
 #include "pictures/PictureThumbLoader.h"
@@ -37,19 +36,20 @@
 #include "settings/DisplaySettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
+#include "threads/SystemClock.h"
 #include "utils/Random.h"
 #include "utils/URIUtils.h"
 #include "utils/Variant.h"
 #include "utils/XTimeUtils.h"
 #include "utils/log.h"
 
-#include <memory>
-#include <random>
+#include <boost/make_shared.hpp>
+#include <boost/move/make_unique.hpp>
+#include <inttypes.h>
 
 using namespace KODI;
 using namespace MESSAGING;
 using namespace XFILE;
-using namespace std::chrono_literals;
 
 #define MAX_ZOOM_FACTOR                     10
 #define MAX_PICTURE_SIZE             2048*2048
@@ -69,7 +69,14 @@ using namespace std::chrono_literals;
 
 static float zoomamount[10] = { 1.0f, 1.2f, 1.5f, 2.0f, 2.8f, 4.0f, 6.0f, 9.0f, 13.5f, 20.0f };
 
-CBackgroundPicLoader::CBackgroundPicLoader() : CThread("BgPicLoader")
+CBackgroundPicLoader::CBackgroundPicLoader()
+  : CThread("BgPicLoader"),
+    m_iPic(0),
+    m_iSlideNumber(0),
+    m_maxWidth(0),
+    m_maxHeight(0),
+    m_isLoading(false),
+    m_pCallback(NULL)
 {
 }
 
@@ -87,20 +94,20 @@ void CBackgroundPicLoader::Create(CGUIWindowSlideShow *pCallback)
 
 void CBackgroundPicLoader::Process()
 {
-  auto totalTime = std::chrono::milliseconds(0);
+  int64_t totalTime = 0;
   unsigned int count = 0;
   while (!m_bStop)
   { // loop around forever, waiting for the app to call LoadPic
-    if (AbortableWait(m_loadPic, 10ms) == WAIT_SIGNALED)
+    if (AbortableWait(m_loadPic, 10) == WAIT_SIGNALED)
     {
       if (m_pCallback)
       {
-        auto start = std::chrono::steady_clock::now();
-        std::unique_ptr<CTexture> texture =
+        unsigned int start = XbmcThreads::SystemClockMillis();
+        boost::movelib::unique_ptr<CTexture> texture =
             CTexture::LoadFromFile(m_strFileName, m_maxWidth, m_maxHeight);
 
-        auto end = std::chrono::steady_clock::now();
-        auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
+        unsigned int end = XbmcThreads::SystemClockMillis();
+        unsigned int duration = end - start;
 
         totalTime += duration;
         count++;
@@ -114,21 +121,21 @@ void CBackgroundPicLoader::Process()
             int iSize = texture->GetWidth() * texture->GetHeight() - MAX_PICTURE_SIZE;
             if ((iSize + (int)texture->GetWidth() > 0) || (iSize + (int)texture->GetHeight() > 0))
               bFullSize = true;
-            if (!bFullSize && texture->GetWidth() == CServiceBroker::GetRenderSystem()->GetMaxTextureSize())
+            if (!bFullSize && texture->GetWidth() == CServiceBroker::GetWinSystem()->GetGfxContext().GetMaxTextureSize())
               bFullSize = true;
-            if (!bFullSize && texture->GetHeight() == CServiceBroker::GetRenderSystem()->GetMaxTextureSize())
+            if (!bFullSize && texture->GetHeight() == CServiceBroker::GetWinSystem()->GetGfxContext().GetMaxTextureSize())
               bFullSize = true;
           }
         }
-        m_pCallback->OnLoadPic(m_iPic, m_iSlideNumber, m_strFileName, std::move(texture),
+        m_pCallback->OnLoadPic(m_iPic, m_iSlideNumber, m_strFileName, boost::move(texture),
                                bFullSize);
         m_isLoading = false;
       }
     }
   }
   if (count > 0)
-    CLog::Log(LOGDEBUG, "Time for loading {} images: {} ms, average {} ms", count,
-              totalTime.count(), totalTime.count() / count);
+    CLog::Log(LOGDEBUG, "Time for loading %u images: %" PRId64 " ms, average %" PRId64 " ms", count,
+              totalTime, totalTime / count);
 }
 
 void CBackgroundPicLoader::LoadPic(int iPic, int iSlideNumber, const std::string &strFileName, const int maxWidth, const int maxHeight)
@@ -143,7 +150,7 @@ void CBackgroundPicLoader::LoadPic(int iPic, int iSlideNumber, const std::string
 }
 
 CGUIWindowSlideShow::CGUIWindowSlideShow(void)
-    : CGUIDialog(WINDOW_SLIDESHOW, "SlideShow.xml")
+    : CGUIDialog(WINDOW_SLIDESHOW, "SlideShow.xml"), m_iVideoSlide(-1)
 {
   m_Resolution = RES_INVALID;
   m_loadType = KEEP_IN_MEMORY;
@@ -269,7 +276,7 @@ void CGUIWindowSlideShow::OnDeinitWindow(int nextWindowID)
       // sleep until the loader finishes loading the current pic
       CLog::Log(LOGDEBUG,"Waiting for BackgroundLoader thread to close");
       while (m_pBackgroundLoader->IsLoading())
-        KODI::TIME::Sleep(10ms);
+        KODI::TIME::Sleep(10);
       // stop the thread
       CLog::Log(LOGDEBUG,"Stopping BackgroundLoader thread");
       m_pBackgroundLoader->StopThread();
@@ -279,7 +286,7 @@ void CGUIWindowSlideShow::OnDeinitWindow(int nextWindowID)
     m_Image[0]->Close();
     m_Image[1]->Close();
   }
-  CServiceBroker::GetGUI()->GetInfoManager().GetInfoProviders().GetPicturesInfoProvider().SetCurrentSlide(nullptr);
+  CServiceBroker::GetGUI()->GetInfoManager().GetInfoProviders().GetPicturesInfoProvider().SetCurrentSlide(NULL);
   m_bSlideShow = false;
 
   CGUIDialog::OnDeinitWindow(nextWindowID);
@@ -299,7 +306,7 @@ void CGUIWindowSlideShow::Add(const CFileItem *picture)
   }
   AnnouncePlaylistAdd(item, m_slides.size());
 
-  m_slides.emplace_back(std::move(item));
+  m_slides.push_back(item);
 }
 
 void CGUIWindowSlideShow::ShowNext()
@@ -356,10 +363,10 @@ void CGUIWindowSlideShow::Select(const std::string& strPicture)
 void CGUIWindowSlideShow::GetSlideShowContents(CFileItemList &list)
 {
   for (size_t index = 0; index < m_slides.size(); index++)
-    list.Add(std::make_shared<CFileItem>(*m_slides.at(index)));
+    list.Add(boost::make_shared<CFileItem>(*m_slides.at(index)));
 }
 
-std::shared_ptr<const CFileItem> CGUIWindowSlideShow::GetCurrentSlide()
+boost::shared_ptr<const CFileItem> CGUIWindowSlideShow::GetCurrentSlide()
 {
   if (m_iCurrentSlide >= 0 && m_iCurrentSlide < static_cast<int>(m_slides.size()))
     return m_slides.at(m_iCurrentSlide);
@@ -395,8 +402,8 @@ void CGUIWindowSlideShow::Process(unsigned int currentTime, CDirtyRegionList &re
 
   // reset the screensaver if we're in a slideshow
   // (unless we are the screensaver!)
-  auto& components = CServiceBroker::GetAppComponents();
-  const auto appPower = components.GetComponent<CApplicationPowerHandling>();
+  CApplicationComponents& components = CServiceBroker::GetAppComponents();
+  const boost::shared_ptr<CApplicationPowerHandling> appPower = components.GetComponent<CApplicationPowerHandling>();
   if (m_bSlideShow && !m_bPause && !appPower->IsInScreenSaver())
     appPower->ResetScreenSaver();
   int iSlides = m_slides.size();
@@ -405,9 +412,9 @@ void CGUIWindowSlideShow::Process(unsigned int currentTime, CDirtyRegionList &re
 
   // if we haven't processed yet, we should mark the whole screen
   if (!HasProcessed())
-    regions.emplace_back(CRect(
+    regions.push_back(CDirtyRegion(CRect(
         0.0f, 0.0f, static_cast<float>(CServiceBroker::GetWinSystem()->GetGfxContext().GetWidth()),
-        static_cast<float>(CServiceBroker::GetWinSystem()->GetGfxContext().GetHeight())));
+        static_cast<float>(CServiceBroker::GetWinSystem()->GetGfxContext().GetHeight()))));
 
   if (m_iCurrentSlide < 0 || m_iCurrentSlide >= static_cast<int>(m_slides.size()))
     m_iCurrentSlide = 0;
@@ -417,7 +424,7 @@ void CGUIWindowSlideShow::Process(unsigned int currentTime, CDirtyRegionList &re
   // Create our background loader if necessary
   if (!m_pBackgroundLoader)
   {
-    m_pBackgroundLoader = std::make_unique<CBackgroundPicLoader>();
+    m_pBackgroundLoader = boost::movelib::make_unique<CBackgroundPicLoader>();
     m_pBackgroundLoader->Create(this);
   }
 
@@ -434,7 +441,7 @@ void CGUIWindowSlideShow::Process(unsigned int currentTime, CDirtyRegionList &re
   if (m_bErrorMessage)
   { // we have an error when loading either the current or next picture
     // check to see if we have a picture loaded
-    CLog::Log(LOGDEBUG, "We have an error loading picture {}!", m_pBackgroundLoader->SlideNumber());
+    CLog::Log(LOGDEBUG, "We have an error loading picture %i!", m_pBackgroundLoader->SlideNumber());
     if (m_iCurrentSlide == m_pBackgroundLoader->SlideNumber())
     {
       if (m_Image[m_iCurrentPic]->IsLoaded())
@@ -444,12 +451,12 @@ void CGUIWindowSlideShow::Process(unsigned int currentTime, CDirtyRegionList &re
       }
       else
       {
-        CLog::Log(LOGERROR, "Error loading the current image {}: {}", m_iCurrentSlide,
-                  m_slides.at(m_iCurrentSlide)->GetPath());
+        CLog::Log(LOGERROR, "Error loading the current image %i: %s", m_iCurrentSlide,
+                  m_slides.at(m_iCurrentSlide)->GetPath().c_str());
         if (!m_slides.at(m_iCurrentPic)->IsVideo())
         {
           // try next if we are in slideshow
-          CLog::Log(LOGINFO, "set image {} unplayable", m_slides.at(m_iCurrentSlide)->GetPath());
+          CLog::Log(LOGINFO, "set image %s unplayable", m_slides.at(m_iCurrentSlide)->GetPath().c_str());
           m_slides.at(m_iCurrentSlide)->SetProperty("unplayable", true);
         }
         if (m_bLoadNextPic || (bSlideShow && !m_bPause && !m_slides.at(m_iCurrentPic)->IsVideo()))
@@ -464,12 +471,12 @@ void CGUIWindowSlideShow::Process(unsigned int currentTime, CDirtyRegionList &re
     }
     else if (m_iNextSlide == m_pBackgroundLoader->SlideNumber())
     {
-      CLog::Log(LOGERROR, "Error loading the next image {}: {}", m_iNextSlide,
-                m_slides.at(m_iNextSlide)->GetPath());
+      CLog::Log(LOGERROR, "Error loading the next image %i: %s", m_iNextSlide,
+                m_slides.at(m_iNextSlide)->GetPath().c_str());
       // load next image failed, then skip to load next of next if next is not video.
       if (!m_slides.at(m_iNextSlide)->IsVideo())
       {
-        CLog::Log(LOGINFO, "set image {} unplayable", m_slides.at(m_iNextSlide)->GetPath());
+        CLog::Log(LOGINFO, "set image %s unplayable", m_slides.at(m_iNextSlide)->GetPath().c_str());
         m_slides.at(m_iNextSlide)->SetProperty("unplayable", true);
         // change to next item, wait loading.
         m_iNextSlide = GetNextSlide();
@@ -482,17 +489,17 @@ void CGUIWindowSlideShow::Process(unsigned int currentTime, CDirtyRegionList &re
     }
     else
     { // Non-current and non-next slide, just ignore error.
-      CLog::Log(LOGERROR, "Error loading the non-current non-next image {}/{}: {}", m_iNextSlide,
-                m_pBackgroundLoader->SlideNumber(), m_slides.at(m_iNextSlide)->GetPath());
+      CLog::Log(LOGERROR, "Error loading the non-current non-next image %i/%i: %s", m_iNextSlide,
+                m_pBackgroundLoader->SlideNumber(), m_slides.at(m_iNextSlide)->GetPath().c_str());
       m_bErrorMessage = false;
     }
   }
 
   if (m_bErrorMessage)
   { // hack, just mark it all
-    regions.emplace_back(CRect(
+    regions.push_back(CDirtyRegion(CRect(
         0.0f, 0.0f, static_cast<float>(CServiceBroker::GetWinSystem()->GetGfxContext().GetWidth()),
-        static_cast<float>(CServiceBroker::GetWinSystem()->GetGfxContext().GetHeight())));
+        static_cast<float>(CServiceBroker::GetWinSystem()->GetGfxContext().GetHeight()))));
     return;
   }
 
@@ -503,10 +510,10 @@ void CGUIWindowSlideShow::Process(unsigned int currentTime, CDirtyRegionList &re
     if (!picturePath.empty())
     {
       if (item->IsVideo())
-        CLog::Log(LOGDEBUG, "Loading the thumb {} for current video {}: {}", picturePath,
-                  m_iCurrentSlide, item->GetPath());
+        CLog::Log(LOGDEBUG, "Loading the thumb %s for current video %i: %s", picturePath.c_str(),
+                  m_iCurrentSlide, item->GetPath().c_str());
       else
-        CLog::Log(LOGDEBUG, "Loading the current image {}: {}", m_iCurrentSlide, item->GetPath());
+        CLog::Log(LOGDEBUG, "Loading the current image %i: %s", m_iCurrentSlide, item->GetPath().c_str());
 
       // load using the background loader
       int maxWidth, maxHeight;
@@ -535,10 +542,10 @@ void CGUIWindowSlideShow::Process(unsigned int currentTime, CDirtyRegionList &re
     if (!picturePath.empty() && (!item->IsVideo() || !m_bSlideShow || m_bPause))
     {
       if (item->IsVideo())
-        CLog::Log(LOGDEBUG, "Loading the thumb {} for next video {}: {}", picturePath, m_iNextSlide,
-                  item->GetPath());
+        CLog::Log(LOGDEBUG, "Loading the thumb %s for next video %i: %s", picturePath.c_str(), m_iNextSlide,
+                  item->GetPath().c_str());
       else
-        CLog::Log(LOGDEBUG, "Loading the next image {}: {}", m_iNextSlide, item->GetPath());
+        CLog::Log(LOGDEBUG, "Loading the next image %i: %s", m_iNextSlide, item->GetPath().c_str());
 
       int maxWidth, maxHeight;
       GetCheckedSize((float)res.iWidth * m_fZoom,
@@ -563,8 +570,8 @@ void CGUIWindowSlideShow::Process(unsigned int currentTime, CDirtyRegionList &re
   // Check if we should be transitioning immediately
   if (m_bLoadNextPic && m_Image[m_iCurrentPic]->IsLoaded())
   {
-    CLog::Log(LOGDEBUG, "Starting immediate transition due to user wanting slide {}",
-              m_slides.at(m_iNextSlide)->GetPath());
+    CLog::Log(LOGDEBUG, "Starting immediate transition due to user wanting slide %s",
+              m_slides.at(m_iNextSlide)->GetPath().c_str());
     if (m_Image[m_iCurrentPic]->StartTransition())
     {
       m_Image[m_iCurrentPic]->SetTransitionTime(1, IMMEDIATE_TRANSITION_TIME);
@@ -572,7 +579,7 @@ void CGUIWindowSlideShow::Process(unsigned int currentTime, CDirtyRegionList &re
     }
   }
 
-  const auto appPlayer = components.GetComponent<CApplicationPlayer>();
+  const boost::shared_ptr<CApplicationPlayer> appPlayer = components.GetComponent<CApplicationPlayer>();
 
   // render the next image
   if (m_Image[m_iCurrentPic]->DrawNextImage())
@@ -606,7 +613,7 @@ void CGUIWindowSlideShow::Process(unsigned int currentTime, CDirtyRegionList &re
     {
       if (m_pBackgroundLoader->IsLoading())
       {
-        //        CLog::Log(LOGDEBUG, "Having to hold the current image ({}) while we load {}", m_vecSlides[m_iCurrentSlide], m_vecSlides[m_iNextSlide]);
+        //        CLog::Log(LOGDEBUG, "Having to hold the current image (%s) while we load %s", m_vecSlides[m_iCurrentSlide].c_str(), m_vecSlides[m_iNextSlide].c_str());
         m_Image[m_iCurrentPic]->Keep();
       }
     }
@@ -618,12 +625,12 @@ void CGUIWindowSlideShow::Process(unsigned int currentTime, CDirtyRegionList &re
   {
     m_bLoadNextPic = false;
     if (m_Image[m_iCurrentPic]->IsFinished())
-      CLog::Log(LOGDEBUG, "Image {} is finished rendering, switching to {}",
-                m_slides.at(m_iCurrentSlide)->GetPath(), m_slides.at(m_iNextSlide)->GetPath());
+      CLog::Log(LOGDEBUG, "Image %s is finished rendering, switching to %s",
+                m_slides.at(m_iCurrentSlide)->GetPath().c_str(), m_slides.at(m_iNextSlide)->GetPath().c_str());
     else
       // what if it's bg loading?
-      CLog::Log(LOGDEBUG, "Image {} is not loaded, switching to {}",
-                m_slides.at(m_iCurrentSlide)->GetPath(), m_slides.at(m_iNextSlide)->GetPath());
+      CLog::Log(LOGDEBUG, "Image %s is not loaded, switching to %s",
+                m_slides.at(m_iCurrentSlide)->GetPath().c_str(), m_slides.at(m_iNextSlide)->GetPath().c_str());
 
     if (m_Image[m_iCurrentPic]->IsFinished() && m_iCurrentSlide == m_iNextSlide &&
         m_Image[m_iCurrentPic]->SlideNumber() == m_iNextSlide)
@@ -666,10 +673,12 @@ void CGUIWindowSlideShow::Process(unsigned int currentTime, CDirtyRegionList &re
     CServiceBroker::GetGUI()->GetInfoManager().GetInfoProviders().GetPicturesInfoProvider().SetCurrentSlide(m_slides.at(m_iCurrentSlide).get());
 
   RenderPause();
+#if 0
   if (m_slides.at(m_iCurrentSlide)->IsVideo() && appPlayer && appPlayer->IsRenderingGuiLayer())
   {
     MarkDirtyRegion();
   }
+#endif
   CGUIWindow::Process(currentTime, regions);
   m_renderRegion.SetRect(0, 0, (float)CServiceBroker::GetWinSystem()->GetGfxContext().GetWidth(), (float)CServiceBroker::GetWinSystem()->GetGfxContext().GetHeight());
 }
@@ -684,11 +693,12 @@ void CGUIWindowSlideShow::Render()
 
   if (m_slides.at(m_iCurrentSlide)->IsVideo())
   {
+#if 0
     gfxCtx.SetViewWindow(0, 0, m_coordsRes.iWidth, m_coordsRes.iHeight);
     gfxCtx.SetRenderingResolution(gfxCtx.GetVideoResolution(), false);
 
-    auto& components = CServiceBroker::GetAppComponents();
-    const auto appPlayer = components.GetComponent<CApplicationPlayer>();
+    CApplicationComponents& components = CServiceBroker::GetAppComponents();
+    const boost::shared_ptr<CApplicationPlayer> appPlayer = components.GetComponent<CApplicationPlayer>();
 
     if (appPlayer->IsRenderingVideoLayer())
     {
@@ -706,6 +716,9 @@ void CGUIWindowSlideShow::Render()
     }
 
     gfxCtx.SetRenderingResolution(m_coordsRes, m_needsScaling);
+#else
+    CLog::Log(LOGWARNING, "%s - video inside slideshow not supported", __FUNCTION__);
+#endif
   }
   else
   {
@@ -718,18 +731,6 @@ void CGUIWindowSlideShow::Render()
 
   RenderErrorMessage();
   CGUIWindow::Render();
-}
-
-void CGUIWindowSlideShow::RenderEx()
-{
-  if (m_slides.at(m_iCurrentSlide)->IsVideo())
-  {
-    auto& components = CServiceBroker::GetAppComponents();
-    const auto appPlayer = components.GetComponent<CApplicationPlayer>();
-    appPlayer->Render(false, 255, false);
-  }
-
-  CGUIWindow::RenderEx();
 }
 
 int CGUIWindowSlideShow::GetNextSlide()
@@ -745,82 +746,6 @@ int CGUIWindowSlideShow::GetNextSlide()
     nextSlide = (nextSlide + step + m_slides.size()) % m_slides.size();
   }
   return m_iCurrentSlide;
-}
-
-EVENT_RESULT CGUIWindowSlideShow::OnMouseEvent(const CPoint& point, const MOUSE::CMouseEvent& event)
-{
-  if (event.m_id == ACTION_GESTURE_NOTIFY)
-  {
-    int result = EVENT_RESULT_ROTATE | EVENT_RESULT_ZOOM;
-    if (m_iZoomFactor == 1 || !m_Image[m_iCurrentPic]->m_bCanMoveHorizontally)
-      result |= EVENT_RESULT_SWIPE;
-    else
-      result |= EVENT_RESULT_PAN_HORIZONTAL;
-
-    if (m_Image[m_iCurrentPic]->m_bCanMoveVertically)
-      result |= EVENT_RESULT_PAN_VERTICAL;
-
-    return (EVENT_RESULT)result;
-  }
-  else if (event.m_id == ACTION_GESTURE_BEGIN)
-  {
-    m_firstGesturePoint = point;
-    m_fInitialZoom = m_fZoom;
-    m_fInitialRotate = m_fRotate;
-    return EVENT_RESULT_HANDLED;
-  }
-  else if (event.m_id == ACTION_GESTURE_PAN)
-  {
-    // zoomed in - free move mode
-    if (m_iZoomFactor != 1 && (m_Image[m_iCurrentPic]->m_bCanMoveHorizontally ||
-                               m_Image[m_iCurrentPic]->m_bCanMoveVertically))
-    {
-      Move(PICTURE_MOVE_AMOUNT_TOUCH / m_iZoomFactor * (m_firstGesturePoint.x - point.x), PICTURE_MOVE_AMOUNT_TOUCH / m_iZoomFactor * (m_firstGesturePoint.y - point.y));
-      m_firstGesturePoint = point;
-    }
-    return EVENT_RESULT_HANDLED;
-  }
-  else if (event.m_id == ACTION_GESTURE_SWIPE_LEFT || event.m_id == ACTION_GESTURE_SWIPE_RIGHT)
-  {
-    if (m_iZoomFactor == 1 || !m_Image[m_iCurrentPic]->m_bCanMoveHorizontally)
-    {
-      // on zoomlevel 1 just detect swipe left and right
-      if (event.m_id == ACTION_GESTURE_SWIPE_LEFT)
-        OnAction(CAction(ACTION_NEXT_PICTURE));
-      else
-        OnAction(CAction(ACTION_PREV_PICTURE));
-    }
-  }
-  else if (event.m_id == ACTION_GESTURE_END || event.m_id == ACTION_GESTURE_ABORT)
-  {
-    if (m_fRotate != 0.0f)
-    {
-      // "snap" to nearest of 0, 90, 180 and 270 if the
-      // difference in angle is +/-10 degrees
-      float reminder = fmodf(m_fRotate, 90.0f);
-      if (fabs(reminder) < ROTATION_SNAP_RANGE)
-        Rotate(-reminder);
-      else if (reminder > 90.0f - ROTATION_SNAP_RANGE)
-        Rotate(90.0f - reminder);
-      else if (-reminder > 90.0f - ROTATION_SNAP_RANGE)
-        Rotate(-90.0f - reminder);
-    }
-
-    m_fInitialZoom = 0.0f;
-    m_fInitialRotate = 0.0f;
-    return EVENT_RESULT_HANDLED;
-  }
-  else if (event.m_id == ACTION_GESTURE_ZOOM)
-  {
-    ZoomRelative(m_fInitialZoom * event.m_offsetX, true);
-    return EVENT_RESULT_HANDLED;
-  }
-  else if (event.m_id == ACTION_GESTURE_ROTATE)
-  {
-    Rotate(m_fInitialRotate + event.m_offsetX - m_fRotate, true);
-    return EVENT_RESULT_HANDLED;
-  }
-  return EVENT_RESULT_UNHANDLED;
 }
 
 bool CGUIWindowSlideShow::OnAction(const CAction &action)
@@ -841,8 +766,8 @@ bool CGUIWindowSlideShow::OnAction(const CAction &action)
   {
     if (m_slides.size())
       AnnouncePlayerStop(m_slides.at(m_iCurrentSlide));
-    auto& components = CServiceBroker::GetAppComponents();
-    const auto appPlayer = components.GetComponent<CApplicationPlayer>();
+    CApplicationComponents& components = CServiceBroker::GetAppComponents();
+    const boost::shared_ptr<CApplicationPlayer> appPlayer = components.GetComponent<CApplicationPlayer>();
     if (appPlayer->IsPlayingVideo())
       appPlayer->ClosePlayer();
     Close();
@@ -921,19 +846,6 @@ bool CGUIWindowSlideShow::OnAction(const CAction &action)
 
   case ACTION_ZOOM_IN:
     Zoom(m_iZoomFactor + 1);
-    break;
-
-  case ACTION_GESTURE_SWIPE_UP:
-  case ACTION_GESTURE_SWIPE_DOWN:
-    if (m_iZoomFactor == 1 || !m_Image[m_iCurrentPic]->m_bCanMoveVertically)
-    {
-      bool swipeOnLeft = action.GetAmount() < CServiceBroker::GetWinSystem()->GetGfxContext().GetWidth() / 2.0f;
-      bool swipeUp = action.GetID() == ACTION_GESTURE_SWIPE_UP;
-      if (swipeUp == swipeOnLeft)
-        Rotate(90.0f);
-      else
-        Rotate(-90.0f);
-    }
     break;
 
   case ACTION_ROTATE_PICTURE_CW:
@@ -1171,7 +1083,7 @@ bool CGUIWindowSlideShow::PlayVideo()
   CFileItemPtr item = m_slides.at(m_iCurrentSlide);
   if (!item || !item->IsVideo())
     return false;
-  CLog::Log(LOGDEBUG, "Playing current video slide {}", item->GetPath());
+  CLog::Log(LOGDEBUG, "Playing current video slide %s", item->GetPath().c_str());
   m_bPlayingVideo = true;
   m_iVideoSlide = m_iCurrentSlide;
   bool ret = g_application.PlayFile(*item, "");
@@ -1179,7 +1091,7 @@ bool CGUIWindowSlideShow::PlayVideo()
     return true;
   else
   {
-    CLog::Log(LOGINFO, "set video {} unplayable", item->GetPath());
+    CLog::Log(LOGINFO, "set video %s unplayable", item->GetPath().c_str());
     item->SetProperty("unplayable", true);
   }
   m_bPlayingVideo = false;
@@ -1198,7 +1110,7 @@ CSlideShowPic::DISPLAY_EFFECT CGUIWindowSlideShow::GetDisplayEffect(int iSlideNu
 void CGUIWindowSlideShow::OnLoadPic(int iPic,
                                     int iSlideNumber,
                                     const std::string& strFileName,
-                                    std::unique_ptr<CTexture> pTexture,
+                                    boost::movelib::unique_ptr<CTexture> pTexture,
                                     bool bFullSize)
 {
   if (pTexture)
@@ -1208,11 +1120,11 @@ void CGUIWindowSlideShow::OnLoadPic(int iPic,
     { // throw this away - we must have cleared the slideshow while we were still loading
       return;
     }
-    CLog::Log(LOGDEBUG, "Finished background loading slot {}, {}: {}", iPic, iSlideNumber,
-              m_slides.at(iSlideNumber)->GetPath());
+    CLog::Log(LOGDEBUG, "Finished background loading slot %i, %i: %s", iPic, iSlideNumber,
+              m_slides.at(iSlideNumber)->GetPath().c_str());
     m_Image[iPic]->SetOriginalSize(pTexture->GetOriginalWidth(), pTexture->GetOriginalHeight(),
                                    bFullSize);
-    m_Image[iPic]->SetTexture(iSlideNumber, std::move(pTexture), GetDisplayEffect(iSlideNumber));
+    m_Image[iPic]->SetTexture(iSlideNumber, boost::move(pTexture), GetDisplayEffect(iSlideNumber));
 
     m_Image[iPic]->m_bIsComic = false;
     if (URIUtils::IsInRAR(m_slides.at(m_iCurrentSlide)->GetPath()) || URIUtils::IsInZIP(m_slides.at(m_iCurrentSlide)->GetPath())) // move to top for cbr/cbz
@@ -1230,13 +1142,13 @@ void CGUIWindowSlideShow::OnLoadPic(int iPic,
   else if (iSlideNumber >= static_cast<int>(m_slides.size()) || GetPicturePath(m_slides.at(iSlideNumber).get()) != strFileName)
   { // Failed to load image. and not match values calling LoadPic, then something is changed, ignore.
     CLog::Log(LOGDEBUG,
-              "CGUIWindowSlideShow::OnLoadPic({}, {}, {}) on failure not match current state (cur "
-              "{}, next {}, curpic {}, pic[0, 1].slidenumber={}, {}, {})",
-              iPic, iSlideNumber, strFileName, m_iCurrentSlide, m_iNextSlide, m_iCurrentPic,
+              "CGUIWindowSlideShow::OnLoadPic(%i, %i, %s) on failure not match current state (cur "
+              "%i, next %i, curpic %i, pic[0, 1].slidenumber=%i, %i, %s)",
+              iPic, iSlideNumber, strFileName.c_str(), m_iCurrentSlide, m_iNextSlide, m_iCurrentPic,
               m_Image[0]->SlideNumber(), m_Image[1]->SlideNumber(),
               iSlideNumber >= static_cast<int>(m_slides.size())
                   ? ""
-                  : m_slides.at(iSlideNumber)->GetPath());
+                  : m_slides.at(iSlideNumber)->GetPath().c_str());
   }
   else
   { // Failed to load image.  What should be done??
@@ -1294,8 +1206,8 @@ void CGUIWindowSlideShow::RunSlideShow(const std::string &strPath,
                                        const std::string &strExtensions)
 {
   // stop any video
-  const auto& components = CServiceBroker::GetAppComponents();
-  const auto appPlayer = components.GetComponent<CApplicationPlayer>();
+  const CApplicationComponents& components = CServiceBroker::GetAppComponents();
+  const boost::shared_ptr<const CApplicationPlayer> appPlayer = components.GetComponent<CApplicationPlayer>();
   if (appPlayer->IsPlayingVideo())
     g_application.StopPlaying();
 
@@ -1370,8 +1282,8 @@ void CGUIWindowSlideShow::AddItems(const std::string &strPath, path_set *recursi
 
 void CGUIWindowSlideShow::GetCheckedSize(float width, float height, int &maxWidth, int &maxHeight)
 {
-  maxWidth = CServiceBroker::GetRenderSystem()->GetMaxTextureSize();
-  maxHeight = CServiceBroker::GetRenderSystem()->GetMaxTextureSize();
+  maxWidth = CServiceBroker::GetWinSystem()->GetGfxContext().GetMaxTextureSize() / 2; // 2048 MAX
+  maxHeight = CServiceBroker::GetWinSystem()->GetGfxContext().GetMaxTextureSize() / 2; // 2048 MAX
 }
 
 std::string CGUIWindowSlideShow::GetPicturePath(CFileItem *item)
@@ -1396,13 +1308,13 @@ std::string CGUIWindowSlideShow::GetPicturePath(CFileItem *item)
 
 void CGUIWindowSlideShow::RunSlideShow(const std::vector<std::string>& paths, int start /* = 0*/)
 {
-  auto dialog = CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIWindowSlideShow>(WINDOW_SLIDESHOW);
+  CGUIWindowSlideShow* dialog = CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIWindowSlideShow>(WINDOW_SLIDESHOW);
   if (dialog)
   {
     std::vector<CFileItemPtr> items;
     items.reserve(paths.size());
-    for (const auto& path : paths)
-      items.push_back(std::make_shared<CFileItem>(CTextureUtils::GetWrappedImageURL(path), false));
+    for (std::vector<std::string>::const_iterator path = paths.begin(); path != paths.end(); ++path)
+      items.push_back(boost::make_shared<CFileItem>(CTextureUtils::GetWrappedImageURL(*path), false));
 
     dialog->Reset();
     dialog->m_bPause = true;
@@ -1410,7 +1322,7 @@ void CGUIWindowSlideShow::RunSlideShow(const std::vector<std::string>& paths, in
     dialog->m_iDirection = 1;
     dialog->m_iCurrentSlide = start;
     dialog->m_iNextSlide = (start + 1) % items.size();
-    dialog->m_slides = std::move(items);
+    dialog->m_slides = items;
     dialog->Open();
   }
 }

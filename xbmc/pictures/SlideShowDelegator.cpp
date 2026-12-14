@@ -15,7 +15,7 @@ void CSlideShowDelegator::SetDelegate(ISlideShowDelegate* delegate)
 
 void CSlideShowDelegator::ResetDelegate()
 {
-  m_delegate = nullptr;
+  m_delegate = NULL;
 }
 
 void CSlideShowDelegator::Add(const CFileItem* picture)
@@ -51,13 +51,13 @@ void CSlideShowDelegator::GetSlideShowContents(CFileItemList& list)
   }
 }
 
-std::shared_ptr<const CFileItem> CSlideShowDelegator::GetCurrentSlide()
+boost::shared_ptr<const CFileItem> CSlideShowDelegator::GetCurrentSlide()
 {
   if (m_delegate)
   {
     return m_delegate->GetCurrentSlide();
   }
-  return nullptr;
+  return boost::shared_ptr<const CFileItem>();
 }
 
 void CSlideShowDelegator::StartSlideShow()

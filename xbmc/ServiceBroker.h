@@ -55,6 +55,7 @@ class CSettingsComponent;
 class CMediaManager;
 class CTextureCache;
 class CJobManager;
+class CSlideShowDelegator;
 
 namespace KODI
 {
@@ -80,6 +81,7 @@ public:
   static XBPython& GetXBPython();
   static CContextMenuManager& GetContextMenuManager();
   static PLAYLIST::CPlayListPlayer& GetPlaylistPlayer();
+  static CSlideShowDelegator& GetSlideShowDelegator();
   static CFavouritesService& GetFavouritesService();
   static ADDON::CServiceAddonManager& GetServiceAddons();
   static ADDON::CRepositoryUpdater& GetRepositoryUpdater();
@@ -134,6 +136,7 @@ private:
   boost::shared_ptr<CJobManager> m_jobManager;
   boost::shared_ptr<KODI::MESSAGING::CApplicationMessenger> m_appMessenger;
   boost::shared_ptr<KODI::KEYBOARD::CKeyboardLayoutManager> m_keyboardLayoutManager;
+  boost::shared_ptr<CSlideShowDelegator> m_slideshowDelegator;
 };
 
 XBMC_GLOBAL_REF(CServiceBroker, g_serviceBroker);

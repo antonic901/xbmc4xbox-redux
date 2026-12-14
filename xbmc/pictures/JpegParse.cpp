@@ -51,7 +51,7 @@ enum {
   ProcessSof11,
   ProcessSof13,
   ProcessSof14,
-  ProcessSof15,
+  ProcessSof15
 };
 
 
@@ -195,7 +195,7 @@ bool CJpegParse::ExtractInfo (CFile& infile)
           unsigned short length = min(itemlen - 2, MAX_COMMENT);
           strncpy(m_ExifInfo.FileComment, (char *)&m_SectionBuffer[2], length);
           m_ExifInfo.FileComment[length] = '\0';
-		    }
+            }
         ReleaseSection();
       break;
 

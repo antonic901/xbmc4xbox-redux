@@ -104,6 +104,10 @@ static const ActionMapping actions[] =
         {"nextcalibration"   , ACTION_CALIBRATE_SWAP_ARROWS},
         {"resetcalibration"  , ACTION_CALIBRATE_RESET},
         {"analogmove"        , ACTION_ANALOG_MOVE},
+        {"analogmovexleft"   , ACTION_ANALOG_MOVE_X_LEFT},
+        {"analogmovexright"  , ACTION_ANALOG_MOVE_X_RIGHT},
+        {"analogmoveyup"     , ACTION_ANALOG_MOVE_Y_UP},
+        {"analogmoveydown"   , ACTION_ANALOG_MOVE_Y_DOWN},
         {"rotate"            , ACTION_ROTATE_PICTURE_CW},
         {"rotateccw"         , ACTION_ROTATE_PICTURE_CCW},
         {"close"             , ACTION_NAV_BACK}, // backwards compatibility

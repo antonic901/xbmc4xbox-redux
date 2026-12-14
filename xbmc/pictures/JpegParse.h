@@ -45,7 +45,7 @@ class CJpegParse
 {
   public:
     CJpegParse();
-   ~CJpegParse(void) = default;
+   ~CJpegParse(void) {}
     bool Process(const char *picFileName);
     const ExifInfo_t* GetExifInfo() const { return &m_ExifInfo; }
     const IPTCInfo_t* GetIptcInfo() const { return &m_IPTCInfo; }

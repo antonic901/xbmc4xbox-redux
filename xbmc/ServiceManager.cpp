@@ -23,6 +23,7 @@
 #include "interfaces/python/XBPython.h"
 #include "network/Network.h"
 #include "profiles/ProfileManager.h"
+#include "pictures/SlideShowDelegator.h"
 #include "storage/MediaManager.h"
 #include "utils/log.h"
 #include "weather/WeatherManager.h"
@@ -52,6 +53,7 @@ bool CServiceManager::InitStageOne()
 #endif
 
   m_playlistPlayer = boost::movelib::make_unique<PLAYLIST::CPlayListPlayer>();
+  m_slideShowDelegator = boost::movelib::make_unique<CSlideShowDelegator>();
 
   m_network = boost::movelib::make_unique<CNetwork>();
 
@@ -136,6 +138,7 @@ void CServiceManager::DeinitStageOne()
 
   m_network.reset();
   m_playlistPlayer.reset();
+  m_slideShowDelegator.reset();
 #ifdef HAS_PYTHON
   CScriptInvocationManager::GetInstance().UnregisterLanguageInvocationHandler(m_XBPython.get());
   m_XBPython.reset();
@@ -217,4 +220,9 @@ CDatabaseManager& CServiceManager::GetDatabaseManager()
 CMediaManager& CServiceManager::GetMediaManager()
 {
   return *m_mediaManager;
+}
+
+CSlideShowDelegator& CServiceManager::GetSlideShowDelegator()
+{
+  return *m_slideShowDelegator;
 }

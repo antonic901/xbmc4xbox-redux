@@ -9,23 +9,15 @@
 #pragma once
 
 #include "SlideShowPicture.h"
-#include "guilib/GUIShaderDX.h"
-
-#include <wrl/client.h>
 
 class CTexture;
 
 class CSlideShowPicDX : public CSlideShowPic
 {
 public:
-  CSlideShowPicDX() = default;
-  ~CSlideShowPicDX() override = default;
+  CSlideShowPicDX() {}
+  virtual ~CSlideShowPicDX() {}
 
 protected:
-  void Render(float* x, float* y, CTexture* pTexture, UTILS::COLOR::Color color) override;
-
-private:
-  bool UpdateVertexBuffer(Vertex* vertices);
-
-  Microsoft::WRL::ComPtr<ID3D11Buffer> m_vb;
+  virtual void Render(float* x, float* y, CTexture* pTexture, UTILS::COLOR::Color color);
 };

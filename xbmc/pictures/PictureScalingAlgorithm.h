@@ -47,5 +47,6 @@ private:
   } ScalingAlgorithm;
 
   typedef std::map<CPictureScalingAlgorithm::Algorithm, CPictureScalingAlgorithm::ScalingAlgorithm> AlgorithmMap;
+  static AlgorithmMap CreateAlgorithms();
   static AlgorithmMap m_algorithms;
 };

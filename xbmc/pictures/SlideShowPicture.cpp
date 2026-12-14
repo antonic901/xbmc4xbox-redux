@@ -13,16 +13,15 @@
 #include "settings/AdvancedSettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
+#include "threads/SingleLock.h"
+#include "utils/log.h"
 #include "windowing/GraphicContext.h"
 #include "windowing/WinSystem.h"
 
-#include <mutex>
+#include <algorithm>
+#include <cstring>
 
-#ifndef _USE_MATH_DEFINES
-#define _USE_MATH_DEFINES
-#endif
-#include <cstddef>
-#include <math.h>
+#define M_PI 3.14159265358979323846
 
 #define IMMEDIATE_TRANSITION_TIME          20
 
@@ -35,8 +34,17 @@
 
 static float zoomamount[10] = { 1.0f, 1.2f, 1.5f, 2.0f, 2.8f, 4.0f, 6.0f, 9.0f, 13.5f, 20.0f };
 
-CSlideShowPic::CSlideShowPic() : m_pImage(nullptr)
+CSlideShowPic::CSlideShowPic() : m_pImage(NULL), m_alpha(0), m_displayEffect(EFFECT_NONE), m_iCounter(0)
 {
+  memset(m_ax, 0, sizeof(m_ax));
+  memset(m_ay, 0, sizeof(m_ay));
+  memset(m_sx, 0, sizeof(m_sx));
+  memset(m_sy, 0, sizeof(m_sy));
+  memset(m_bx, 0, sizeof(m_bx));
+  memset(m_by, 0, sizeof(m_by));
+  memset(m_ox, 0, sizeof(m_ox));
+  memset(m_oy, 0, sizeof(m_oy));
+
   m_bIsLoaded = false;
   m_bIsFinished = false;
   m_bDrawNextImage = false;
@@ -53,7 +61,7 @@ CSlideShowPic::~CSlideShowPic()
 
 void CSlideShowPic::Close()
 {
-  std::unique_lock<CCriticalSection> lock(m_textureAccess);
+  CSingleLock lock(m_textureAccess);
   m_pImage.reset();
   m_bIsLoaded = false;
   m_bIsFinished = false;
@@ -65,9 +73,9 @@ void CSlideShowPic::Close()
 
 void CSlideShowPic::Reset(DISPLAY_EFFECT dispEffect, TRANSITION_EFFECT transEffect)
 {
-  std::unique_lock<CCriticalSection> lock(m_textureAccess);
+  CSingleLock lock(m_textureAccess);
   if (m_pImage)
-    SetTexture_Internal(m_iSlideNumber, std::move(m_pImage), dispEffect, transEffect);
+    SetTexture_Internal(m_iSlideNumber, boost::move(m_pImage), dispEffect, transEffect);
   else
     Close();
 }
@@ -82,34 +90,30 @@ bool CSlideShowPic::DisplayEffectNeedChange(DISPLAY_EFFECT newDispEffect) const
 }
 
 void CSlideShowPic::SetTexture(int iSlideNumber,
-                               std::unique_ptr<CTexture> pTexture,
+                               boost::movelib::unique_ptr<CTexture> pTexture,
                                DISPLAY_EFFECT dispEffect,
                                TRANSITION_EFFECT transEffect)
 {
-  std::unique_lock<CCriticalSection> lock(m_textureAccess);
+  CSingleLock lock(m_textureAccess);
   Close();
-  SetTexture_Internal(iSlideNumber, std::move(pTexture), dispEffect, transEffect);
+  SetTexture_Internal(iSlideNumber, boost::move(pTexture), dispEffect, transEffect);
 }
 
 void CSlideShowPic::SetTexture_Internal(int iSlideNumber,
-                                        std::unique_ptr<CTexture> pTexture,
+                                        boost::movelib::unique_ptr<CTexture> pTexture,
                                         DISPLAY_EFFECT dispEffect,
                                         TRANSITION_EFFECT transEffect)
 {
-  std::unique_lock<CCriticalSection> lock(m_textureAccess);
+  CSingleLock lock(m_textureAccess);
   m_bPause = false;
   m_bNoEffect = false;
   m_bTransitionImmediately = false;
   m_iSlideNumber = iSlideNumber;
 
   m_bIsDirty = true;
-  m_pImage = std::move(pTexture);
+  m_pImage = boost::move(pTexture);
   m_fWidth = static_cast<float>(m_pImage->GetWidth());
   m_fHeight = static_cast<float>(m_pImage->GetHeight());
-  if (CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(CSettings::SETTING_SLIDESHOW_HIGHQUALITYDOWNSCALING))
-  { // activate mipmapping when high quality downscaling is 'on'
-    m_pImage->SetMipmapping();
-  }
   // reset our counter
   m_iCounter = 0;
   // initialize our transition effect
@@ -237,10 +241,10 @@ int CSlideShowPic::GetOriginalHeight()
     return m_iOriginalHeight;
 }
 
-void CSlideShowPic::UpdateTexture(std::unique_ptr<CTexture> pTexture)
+void CSlideShowPic::UpdateTexture(boost::movelib::unique_ptr<CTexture> pTexture)
 {
-  std::unique_lock<CCriticalSection> lock(m_textureAccess);
-  m_pImage = std::move(pTexture);
+  CSingleLock lock(m_textureAccess);
+  m_pImage = boost::move(pTexture);
   m_fWidth = static_cast<float>(m_pImage->GetWidth());
   m_fHeight = static_cast<float>(m_pImage->GetHeight());
   m_bIsDirty = true;
@@ -263,8 +267,8 @@ void CSlideShowPic::UpdateVertices(float cur_x[4], float cur_y[4], const float n
   || memcmp(cur_y, new_y, count)
   || m_bIsDirty)
   {
-    dirtyregions.emplace_back(GetRectangle(cur_x, cur_y));
-    dirtyregions.emplace_back(GetRectangle(new_x, new_y));
+    dirtyregions.push_back(CDirtyRegion(GetRectangle(cur_x, cur_y)));
+    dirtyregions.push_back(CDirtyRegion(GetRectangle(new_x, new_y)));
     memcpy(cur_x, new_x, count);
     memcpy(cur_y, new_y, count);
   }
@@ -407,7 +411,7 @@ void CSlideShowPic::Process(unsigned int currentTime, CDirtyRegionList &dirtyreg
   {
     /* this really annoying.  there's non-stop logging when viewing a pic outside of the slideshow
     if (m_displayEffect == EFFECT_NO_TIMEOUT)
-      CLog::Log(LOGDEBUG, "Incrementing counter ({}) while not in slideshow (startlength={},endstart={},endlength={})", m_iCounter, m_transitionStart.length, m_transitionEnd.start, m_transitionEnd.length);
+      CLog::Log(LOGDEBUG, "Incrementing counter (%i) while not in slideshow (startlength=%i,endstart=%i,endlength=%i)", m_iCounter, m_transitionStart.length, m_transitionEnd.start, m_transitionEnd.length);
     */
     m_iCounter++;
   }
@@ -513,8 +517,8 @@ void CSlideShowPic::Process(unsigned int currentTime, CDirtyRegionList &dirtyreg
         m_fZoomLeft = (fOffsetX - minx) / w;
       if (maxx + m_fZoomLeft*w < fOffsetX + fScreenWidth)
         m_fZoomLeft = (fScreenWidth + fOffsetX - maxx) / w;
-      for (float& i : x)
-        i += w * m_fZoomLeft;
+      for (int i = 0; i < 4; i++)
+        x[i] += w * m_fZoomLeft;
     }
     if (h >= fScreenHeight)
     { // must have no black bars
@@ -522,8 +526,8 @@ void CSlideShowPic::Process(unsigned int currentTime, CDirtyRegionList &dirtyreg
         m_fZoomTop = (fOffsetY - miny) / h;
       if (maxy + m_fZoomTop*h < fOffsetY + fScreenHeight)
         m_fZoomTop = (fScreenHeight + fOffsetY - maxy) / h;
-      for (float& i : y)
-        i += m_fZoomTop * h;
+      for (int i = 0; i < 4; i++)
+        y[i] += m_fZoomTop * h;
     }
   }
   // add offset from display effects
@@ -538,7 +542,7 @@ void CSlideShowPic::Process(unsigned int currentTime, CDirtyRegionList &dirtyreg
   // now render the image in the top right corner if we're zooming
   if (m_fZoomAmount == 1 || m_bIsComic)
   {
-    const float empty[4] = {};
+    const float empty[4] = {0};
     UpdateVertices(m_bx, m_by, empty, empty, dirtyregions);
     UpdateVertices(m_sx, m_sy, empty, empty, dirtyregions);
     UpdateVertices(m_ox, m_oy, empty, empty, dirtyregions);
@@ -727,7 +731,7 @@ void CSlideShowPic::Move(float fDeltaX, float fDeltaY)
 
 void CSlideShowPic::Render()
 {
-  std::unique_lock<CCriticalSection> lock(m_textureAccess);
+  CSingleLock lock(m_textureAccess);
 
   Render(m_ax, m_ay, m_pImage.get(), (m_alpha << 24) | 0xFFFFFF);
 

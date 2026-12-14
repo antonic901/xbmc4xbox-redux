@@ -8,108 +8,72 @@
 
 #include "Picture.h"
 
+#include "DllImageLib.h"
 #include "FileItem.h"
 #include "ServiceBroker.h"
 #include "URL.h"
+#include "cores/dvdplayer/Codecs/DllSwScale.h"
 #include "filesystem/File.h"
+#include "filesystem/SpecialProtocol.h"
 #include "guilib/Texture.h"
-#include "guilib/imagefactory.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
-#include "utils/MemUtils.h"
+#include "utils/JpegIO.h"
+#include "utils/StringUtils.h"
 #include "utils/URIUtils.h"
 #include "utils/log.h"
 
 #include <algorithm>
-
-extern "C" {
-#include <libswscale/swscale.h>
-}
+#include <boost/move/make_unique.hpp>
+#include <cmath>
+#include <cstring>
 
 using namespace XFILE;
 
 bool CPicture::GetThumbnailFromSurface(const unsigned char* buffer, int width, int height, int stride, const std::string &thumbFile, uint8_t* &result, size_t& result_size)
 {
-  unsigned char *thumb = NULL;
-  unsigned int thumbsize = 0;
+  result = NULL;
+  result_size = 0;
 
-  // get an image handler
-  IImage* image = ImageFactory::CreateLoader(thumbFile);
-  if (image == NULL ||
-      !image->CreateThumbnailFromSurface(const_cast<unsigned char*>(buffer), width, height,
-                                         XB_FMT_A8R8G8B8, stride, thumbFile, thumb, thumbsize))
+  struct TemporaryThumbnail
   {
-    delete image;
+    explicit TemporaryThumbnail(const std::string& filename) : path(filename) {}
+    ~TemporaryThumbnail() { CFile::Delete(path); }
+    std::string path;
+  } thumbnail(CSpecialProtocol::TranslatePath("special://temp/" + StringUtils::CreateUUID() + URIUtils::GetExtension(thumbFile)));
+
+  if (!CreateThumbnailFromSurface(buffer, width, height, stride, thumbnail.path))
     return false;
-  }
 
-  // copy the resulting buffer
-  result_size = thumbsize;
-  result = new uint8_t[result_size];
-  memcpy(result, thumb, result_size);
+  CFile file;
+  std::vector<uint8_t> encoded;
+  if (file.LoadFile(thumbnail.path, encoded) <= 0)
+    return false;
 
-  // release the image buffer and the image handler
-  image->ReleaseThumbnailBuffer();
-  delete image;
+  result = new uint8_t[encoded.size()];
+  memcpy(result, &encoded[0], encoded.size());
+  result_size = encoded.size();
 
   return true;
 }
 
 bool CPicture::CreateThumbnailFromSurface(const unsigned char *buffer, int width, int height, int stride, const std::string &thumbFile)
 {
-  CLog::Log(LOGDEBUG, "cached image '{}' size {}x{}", CURL::GetRedacted(thumbFile), width, height);
+  CLog::Log(LOGDEBUG, "cached image '%s' size %ix%i", CURL::GetRedacted(thumbFile).c_str(), width, height);
 
-  unsigned char *thumb = NULL;
-  unsigned int thumbsize=0;
-  IImage* pImage = ImageFactory::CreateLoader(thumbFile);
-  if(pImage == NULL || !pImage->CreateThumbnailFromSurface(const_cast<unsigned char*>(buffer), width, height, XB_FMT_A8R8G8B8, stride, thumbFile.c_str(), thumb, thumbsize))
+  if (URIUtils::HasExtension(thumbFile, ".jpg"))
   {
-    CLog::Log(LOGERROR, "Failed to CreateThumbnailFromSurface for {}",
-              CURL::GetRedacted(thumbFile));
-    delete pImage;
+    CJpegIO jpegImage;
+    if (jpegImage.CreateThumbnailFromSurface((BYTE *)buffer, width, height, XB_FMT_A8R8G8B8, stride, thumbFile.c_str()))
+      return true;
+  }
+
+  DllImageLib dll;
+  if (!buffer || !dll.Load())
     return false;
-  }
 
-  XFILE::CFile file;
-  const bool ret = file.OpenForWrite(thumbFile, true) &&
-                   file.Write(thumb, thumbsize) == static_cast<ssize_t>(thumbsize);
-
-  pImage->ReleaseThumbnailBuffer();
-  delete pImage;
-
-  return ret;
-}
-
-CThumbnailWriter::CThumbnailWriter(unsigned char* buffer, int width, int height, int stride, const std::string& thumbFile):
-  m_thumbFile(thumbFile)
-{
-  m_buffer    = buffer;
-  m_width     = width;
-  m_height    = height;
-  m_stride    = stride;
-}
-
-CThumbnailWriter::~CThumbnailWriter()
-{
-  delete m_buffer;
-}
-
-bool CThumbnailWriter::DoWork()
-{
-  bool success = true;
-
-  if (!CPicture::CreateThumbnailFromSurface(m_buffer, m_width, m_height, m_stride, m_thumbFile))
-  {
-    CLog::Log(LOGERROR, "CThumbnailWriter::DoWork unable to write {}",
-              CURL::GetRedacted(m_thumbFile));
-    success = false;
-  }
-
-  delete [] m_buffer;
-  m_buffer = NULL;
-
-  return success;
+  return dll.CreateThumbnailFromSurface((BYTE *)buffer, width, height, stride, thumbFile.c_str());
 }
 
 bool CPicture::ResizeTexture(const std::string& image,
@@ -206,7 +170,7 @@ bool CPicture::CacheTexture(uint8_t *pixels, uint32_t width, uint32_t height, ui
   uint32_t &dest_width, uint32_t &dest_height, const std::string &dest,
   CPictureScalingAlgorithm::Algorithm scalingAlgorithm /* = CPictureScalingAlgorithm::NoAlgorithm */)
 {
-  const std::shared_ptr<CAdvancedSettings> advancedSettings = CServiceBroker::GetSettingsComponent()->GetAdvancedSettings();
+  const boost::shared_ptr<CAdvancedSettings> advancedSettings = CServiceBroker::GetSettingsComponent()->GetAdvancedSettings();
 
   // if no max width or height is specified, don't resize
   if (dest_width == 0)
@@ -246,7 +210,7 @@ bool CPicture::CacheTexture(uint8_t *pixels, uint32_t width, uint32_t height, ui
     uint32_t dest_width_aligned = ((dest_width + 15) & ~0x0f);
     uint32_t stride = dest_width_aligned * sizeof(uint32_t);
 
-    auto buffer = std::make_unique<uint32_t[]>(dest_width_aligned * dest_height + 4);
+    boost::movelib::unique_ptr<uint32_t[]> buffer = boost::movelib::make_unique<uint32_t[]>(dest_width_aligned * dest_height + 4);
     if (ScaleImage(pixels, width, height, pitch, AV_PIX_FMT_BGRA,
                    reinterpret_cast<uint8_t*>(buffer.get()), dest_width, dest_height, stride,
                    AV_PIX_FMT_BGRA, scalingAlgorithm))
@@ -269,10 +233,10 @@ bool CPicture::CacheTexture(uint8_t *pixels, uint32_t width, uint32_t height, ui
   return false;
 }
 
-std::unique_ptr<CTexture> CPicture::CreateTiledThumb(const std::vector<std::string>& files)
+boost::movelib::unique_ptr<CTexture> CPicture::CreateTiledThumb(const std::vector<std::string>& files)
 {
   if (!files.size())
-    return {};
+    return boost::movelib::unique_ptr<CTexture>();
 
   unsigned int num_across =
       static_cast<unsigned int>(std::ceil(std::sqrt(static_cast<float>(files.size()))));
@@ -285,26 +249,31 @@ std::unique_ptr<CTexture> CPicture::CreateTiledThumb(const std::vector<std::stri
   unsigned int tile_gap = 1;
   bool success = false; // Flag that we at least had one successful image processed
 
+  std::string strMimeType("image/jpeg");
+
   // create a buffer for the resulting thumb
-  std::unique_ptr<uint32_t[]> buffer = std::make_unique<uint32_t[]>(imageRes * imageRes);
+  boost::movelib::unique_ptr<uint32_t[]> buffer = boost::movelib::make_unique<uint32_t[]>(imageRes * imageRes);
   for (unsigned int i = 0; i < files.size(); ++i)
   {
+    if (strMimeType == "image/jpeg" && !URIUtils::HasExtension(files[i], ".jpg|.jpeg"))
+      strMimeType = "image/" + URIUtils::GetExtension(files[i]).substr(1);
+
     int x = i % num_across;
     int y = i / num_across;
     // load in the image
     unsigned int width = tile_width - 2 * tile_gap, height = tile_height - 2 * tile_gap;
-    std::unique_ptr<CTexture> texture = CTexture::LoadFromFile(files[i], width, height, true);
+    boost::movelib::unique_ptr<CTexture> texture = CTexture::LoadFromFile(files[i], width, height, true);
     if (texture && texture->GetWidth() && texture->GetHeight())
     {
       GetScale(texture->GetWidth(), texture->GetHeight(), width, height);
 
       // scale appropriately
-      std::unique_ptr<uint32_t[]> scaled = std::make_unique<uint32_t[]>(width * height);
+      boost::movelib::unique_ptr<uint32_t[]> scaled = boost::movelib::make_unique<uint32_t[]>(width * height);
       if (ScaleImage(texture->GetPixels(), texture->GetWidth(), texture->GetHeight(),
                      texture->GetPitch(), AV_PIX_FMT_BGRA, reinterpret_cast<uint8_t*>(scaled.get()),
                      width, height, width * 4, AV_PIX_FMT_BGRA))
       {
-        unsigned int stridePixels{width};
+        unsigned int stridePixels = width;
         if (!texture->GetOrientation() ||
             OrientateImage(scaled, width, height, texture->GetOrientation(), stridePixels))
         {
@@ -325,12 +294,12 @@ std::unique_ptr<CTexture> CPicture::CreateTiledThumb(const std::vector<std::stri
     }
   }
 
-  std::unique_ptr<CTexture> result = CTexture::CreateTexture();
+  boost::movelib::unique_ptr<CTexture> result = boost::movelib::make_unique<CTexture>();
   if (success)
-    result->LoadFromMemory(imageRes, imageRes, imageRes * 4, XB_FMT_A8R8G8B8, true,
-                           reinterpret_cast<unsigned char*>(buffer.get()));
+    result->LoadFromFileInMemory(reinterpret_cast<unsigned char*>(buffer.get()), imageRes * imageRes,
+                           strMimeType, imageRes, imageRes);
 
-  return result;
+  return boost::move(result);
 }
 
 void CPicture::GetScale(unsigned int width, unsigned int height, unsigned int &out_width, unsigned int &out_height)
@@ -355,9 +324,13 @@ bool CPicture::ScaleImage(uint8_t* in_pixels,
                           CPictureScalingAlgorithm::Algorithm
                               scalingAlgorithm /* = CPictureScalingAlgorithm::NoAlgorithm */)
 {
+  DllSwScale dllSwScale;
+  if (!dllSwScale.Load())
+    return false;
+
   struct SwsContext* context =
-      sws_getContext(in_width, in_height, in_format, out_width, out_height, out_format,
-                     CPictureScalingAlgorithm::ToSwscale(scalingAlgorithm), NULL, NULL, NULL);
+      dllSwScale.sws_getContext(in_width, in_height, in_format, out_width, out_height, out_format,
+                                CPictureScalingAlgorithm::ToSwscale(scalingAlgorithm), NULL, NULL, NULL);
 
   uint8_t *src[] = { in_pixels, 0, 0, 0 };
   int     srcStride[] = { (int)in_pitch, 0, 0, 0 };
@@ -366,14 +339,14 @@ bool CPicture::ScaleImage(uint8_t* in_pixels,
 
   if (context)
   {
-    sws_scale(context, src, srcStride, 0, in_height, dst, dstStride);
-    sws_freeContext(context);
+    dllSwScale.sws_scale(context, src, srcStride, 0, in_height, dst, dstStride);
+    dllSwScale.sws_freeContext(context);
     return true;
   }
   return false;
 }
 
-bool CPicture::OrientateImage(std::unique_ptr<uint32_t[]>& pixels,
+bool CPicture::OrientateImage(boost::movelib::unique_ptr<uint32_t[]>& pixels,
                               unsigned int& width,
                               unsigned int& height,
                               int orientation,
@@ -405,13 +378,13 @@ bool CPicture::OrientateImage(std::unique_ptr<uint32_t[]>& pixels,
       out = Rotate90CCW(pixels, width, height, stridePixels);
       break;
     default:
-      CLog::Log(LOGERROR, "Unknown orientation {}", orientation);
+      CLog::Log(LOGERROR, "Unknown orientation %i", orientation);
       break;
   }
   return out;
 }
 
-bool CPicture::FlipHorizontal(std::unique_ptr<uint32_t[]>& pixels,
+bool CPicture::FlipHorizontal(boost::movelib::unique_ptr<uint32_t[]>& pixels,
                               const unsigned int& width,
                               const unsigned int& height,
                               const unsigned int& stridePixels)
@@ -426,7 +399,7 @@ bool CPicture::FlipHorizontal(std::unique_ptr<uint32_t[]>& pixels,
   return true;
 }
 
-bool CPicture::FlipVertical(std::unique_ptr<uint32_t[]>& pixels,
+bool CPicture::FlipVertical(boost::movelib::unique_ptr<uint32_t[]>& pixels,
                             const unsigned int& width,
                             const unsigned int& height,
                             const unsigned int& stridePixels)
@@ -442,7 +415,7 @@ bool CPicture::FlipVertical(std::unique_ptr<uint32_t[]>& pixels,
   return true;
 }
 
-bool CPicture::Rotate180CCW(std::unique_ptr<uint32_t[]>& pixels,
+bool CPicture::Rotate180CCW(boost::movelib::unique_ptr<uint32_t[]>& pixels,
                             const unsigned int& width,
                             const unsigned int& height,
                             const unsigned int& stridePixels)
@@ -464,12 +437,12 @@ bool CPicture::Rotate180CCW(std::unique_ptr<uint32_t[]>& pixels,
   return true;
 }
 
-bool CPicture::Rotate90CCW(std::unique_ptr<uint32_t[]>& pixels,
+bool CPicture::Rotate90CCW(boost::movelib::unique_ptr<uint32_t[]>& pixels,
                            unsigned int& width,
                            unsigned int& height,
                            unsigned int& stridePixels)
 {
-  auto dest = std::make_unique<uint32_t[]>(width * height * 4);
+  boost::movelib::unique_ptr<uint32_t[]> dest = boost::movelib::make_unique<uint32_t[]>(width * height * 4);
   unsigned int d_height = width, d_width = height;
   for (unsigned int y = 0; y < d_height; y++)
   {
@@ -481,18 +454,18 @@ bool CPicture::Rotate90CCW(std::unique_ptr<uint32_t[]>& pixels,
       src += stridePixels;
     }
   }
-  pixels = std::move(dest);
+  pixels = boost::move(dest);
   std::swap(width, height);
   stridePixels = width;
   return true;
 }
 
-bool CPicture::Rotate270CCW(std::unique_ptr<uint32_t[]>& pixels,
+bool CPicture::Rotate270CCW(boost::movelib::unique_ptr<uint32_t[]>& pixels,
                             unsigned int& width,
                             unsigned int& height,
                             unsigned int& stridePixels)
 {
-  auto dest = std::make_unique<uint32_t[]>(width * height * 4);
+  boost::movelib::unique_ptr<uint32_t[]> dest = boost::movelib::make_unique<uint32_t[]>(width * height * 4);
   unsigned int d_height = width, d_width = height;
   for (unsigned int y = 0; y < d_height; y++)
   {
@@ -506,18 +479,18 @@ bool CPicture::Rotate270CCW(std::unique_ptr<uint32_t[]>& pixels,
     }
   }
 
-  pixels = std::move(dest);
+  pixels = boost::move(dest);
   std::swap(width, height);
   stridePixels = width;
   return true;
 }
 
-bool CPicture::Transpose(std::unique_ptr<uint32_t[]>& pixels,
+bool CPicture::Transpose(boost::movelib::unique_ptr<uint32_t[]>& pixels,
                          unsigned int& width,
                          unsigned int& height,
                          unsigned int& stridePixels)
 {
-  auto dest = std::make_unique<uint32_t[]>(width * height * 4);
+  boost::movelib::unique_ptr<uint32_t[]> dest = boost::movelib::make_unique<uint32_t[]>(width * height * 4);
   unsigned int d_height = width, d_width = height;
   for (unsigned int y = 0; y < d_height; y++)
   {
@@ -530,18 +503,18 @@ bool CPicture::Transpose(std::unique_ptr<uint32_t[]>& pixels,
     }
   }
 
-  pixels = std::move(dest);
+  pixels = boost::move(dest);
   std::swap(width, height);
   stridePixels = width;
   return true;
 }
 
-bool CPicture::TransposeOffAxis(std::unique_ptr<uint32_t[]>& pixels,
+bool CPicture::TransposeOffAxis(boost::movelib::unique_ptr<uint32_t[]>& pixels,
                                 unsigned int& width,
                                 unsigned int& height,
                                 unsigned int& stridePixels)
 {
-  auto dest = std::make_unique<uint32_t[]>(width * height * 4);
+  boost::movelib::unique_ptr<uint32_t[]> dest = boost::movelib::make_unique<uint32_t[]>(width * height * 4);
   unsigned int d_height = width, d_width = height;
   for (unsigned int y = 0; y < d_height; y++)
   {
@@ -555,7 +528,7 @@ bool CPicture::TransposeOffAxis(std::unique_ptr<uint32_t[]>& pixels,
     }
   }
 
-  pixels = std::move(dest);
+  pixels = boost::move(dest);
   std::swap(width, height);
   stridePixels = width;
   return true;

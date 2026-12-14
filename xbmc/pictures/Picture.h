@@ -12,8 +12,8 @@
 #include "utils/Job.h"
 
 #include <cstddef>
-#include <cstdint>
-#include <memory>
+#include <stdint.h>
+#include <boost/move/unique_ptr.hpp>
 #include <string>
 #include <vector>
 
@@ -30,7 +30,7 @@ public:
   static bool GetThumbnailFromSurface(const unsigned char* buffer, int width, int height, int stride, const std::string &thumbFile, uint8_t* &result, size_t& result_size);
   static bool CreateThumbnailFromSurface(const unsigned char* buffer, int width, int height, int stride, const std::string &thumbFile);
 
-  static std::unique_ptr<CTexture> CreateTiledThumb(const std::vector<std::string>& files);
+  static boost::movelib::unique_ptr<CTexture> CreateTiledThumb(const std::vector<std::string>& files);
 
   static bool ResizeTexture(
       const std::string& image,
@@ -76,56 +76,39 @@ public:
       CPictureScalingAlgorithm::Algorithm scalingAlgorithm = CPictureScalingAlgorithm::NoAlgorithm);
 
 private:
-  static bool OrientateImage(std::unique_ptr<uint32_t[]>& pixels,
+  static bool OrientateImage(boost::movelib::unique_ptr<uint32_t[]>& pixels,
                              unsigned int& width,
                              unsigned int& height,
                              int orientation,
                              unsigned int& stridePixels);
 
-  static bool FlipHorizontal(std::unique_ptr<uint32_t[]>& pixels,
+  static bool FlipHorizontal(boost::movelib::unique_ptr<uint32_t[]>& pixels,
                              const unsigned int& width,
                              const unsigned int& height,
                              const unsigned int& stridePixels);
-  static bool FlipVertical(std::unique_ptr<uint32_t[]>& pixels,
+  static bool FlipVertical(boost::movelib::unique_ptr<uint32_t[]>& pixels,
                            const unsigned int& width,
                            const unsigned int& height,
                            const unsigned int& stridePixels);
-  static bool Rotate90CCW(std::unique_ptr<uint32_t[]>& pixels,
+  static bool Rotate90CCW(boost::movelib::unique_ptr<uint32_t[]>& pixels,
                           unsigned int& width,
                           unsigned int& height,
                           unsigned int& stridePixels);
-  static bool Rotate270CCW(std::unique_ptr<uint32_t[]>& pixels,
+  static bool Rotate270CCW(boost::movelib::unique_ptr<uint32_t[]>& pixels,
                            unsigned int& width,
                            unsigned int& height,
                            unsigned int& stridePixels);
-  static bool Rotate180CCW(std::unique_ptr<uint32_t[]>& pixels,
+  static bool Rotate180CCW(boost::movelib::unique_ptr<uint32_t[]>& pixels,
                            const unsigned int& width,
                            const unsigned int& height,
                            const unsigned int& stridePixels);
-  static bool Transpose(std::unique_ptr<uint32_t[]>& pixels,
+  static bool Transpose(boost::movelib::unique_ptr<uint32_t[]>& pixels,
                         unsigned int& width,
                         unsigned int& height,
                         unsigned int& width_aligned);
-  static bool TransposeOffAxis(std::unique_ptr<uint32_t[]>& pixels,
+  static bool TransposeOffAxis(boost::movelib::unique_ptr<uint32_t[]>& pixels,
                                unsigned int& width,
                                unsigned int& height,
                                unsigned int& stridePixels);
-};
-
-//this class calls CreateThumbnailFromSurface in a CJob, so a png file can be written without halting the render thread
-class CThumbnailWriter : public CJob
-{
-  public:
-    //WARNING: buffer is deleted from DoWork()
-    CThumbnailWriter(unsigned char* buffer, int width, int height, int stride, const std::string& thumbFile);
-    ~CThumbnailWriter() override;
-    bool DoWork() override;
-
-  private:
-    unsigned char* m_buffer;
-    int            m_width;
-    int            m_height;
-    int            m_stride;
-    std::string    m_thumbFile;
 };
 

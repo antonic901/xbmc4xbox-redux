@@ -17,32 +17,32 @@ class CGUIWindowPictures : public CGUIMediaWindow, public IBackgroundLoaderObser
 {
 public:
   CGUIWindowPictures(void);
-  ~CGUIWindowPictures(void) override;
-  bool OnMessage(CGUIMessage& message) override;
-  void OnInitWindow() override;
+  virtual ~CGUIWindowPictures(void);
+  virtual bool OnMessage(CGUIMessage& message);
+  virtual void OnInitWindow();
 
 protected:
-  bool GetDirectory(const std::string &strDirectory, CFileItemList& items) override;
+  virtual bool GetDirectory(const std::string &strDirectory, CFileItemList& items);
   void OnItemInfo(int item);
-  bool OnClick(int iItem, const std::string &player = "") override;
-  void UpdateButtons() override;
-  void OnPrepareFileItems(CFileItemList& items) override;
-  bool Update(const std::string &strDirectory, bool updateFilterPath = true) override;
-  void GetContextButtons(int itemNumber, CContextButtons &buttons) override;
-  bool OnContextButton(int itemNumber, CONTEXT_BUTTON button) override;
-  bool OnAddMediaSource() override;
-  std::string GetStartFolder(const std::string &dir) override;
+  virtual bool OnClick(int iItem, const std::string &player = "");
+  virtual void UpdateButtons();
+  virtual void OnPrepareFileItems(CFileItemList& items);
+  virtual bool Update(const std::string &strDirectory, bool updateFilterPath = true);
+  virtual void GetContextButtons(int itemNumber, CContextButtons &buttons);
+  virtual bool OnContextButton(int itemNumber, CONTEXT_BUTTON button);
+  virtual bool OnAddMediaSource();
+  virtual std::string GetStartFolder(const std::string &dir);
 
   void OnRegenerateThumbs();
-  bool OnPlayMedia(int iItem, const std::string &player = "") override;
+  virtual bool OnPlayMedia(int iItem, const std::string &player = "");
   bool ShowPicture(int iItem, bool startSlideShow);
   void OnShowPictureRecursive(const std::string& strPath);
   void OnSlideShow(const std::string& strPicture);
   void OnSlideShow();
   void OnSlideShowRecursive(const std::string& strPicture);
   void OnSlideShowRecursive();
-  void OnItemLoaded(CFileItem* pItem) override;
-  void LoadPlayList(const std::string& strPlayList) override;
+  virtual void OnItemLoaded(CFileItem* pItem);
+  virtual void LoadPlayList(const std::string& strPlayList);
 
   CGUIDialogProgress* m_dlgProgress;
 

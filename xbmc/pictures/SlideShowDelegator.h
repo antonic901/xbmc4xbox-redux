@@ -10,51 +10,51 @@
 
 #include "interfaces/ISlideShowDelegate.h"
 
-#include <memory>
+#include <boost/shared_ptr.hpp>
 #include <string>
 #include <vector>
 
 class CSlideShowDelegator : public ISlideShowDelegate
 {
 public:
-  CSlideShowDelegator() = default;
-  ~CSlideShowDelegator() = default;
+  CSlideShowDelegator() {}
+  virtual ~CSlideShowDelegator() {}
 
   void SetDelegate(ISlideShowDelegate* delegate);
   void ResetDelegate();
 
   // Implementation of ISlideShowDelegate
-  void Add(const CFileItem* picture) override;
-  bool IsPlaying() const override;
-  void Select(const std::string& picture) override;
-  void GetSlideShowContents(CFileItemList& list) override;
-  std::shared_ptr<const CFileItem> GetCurrentSlide() override;
-  void StartSlideShow() override;
-  void PlayPicture() override;
-  bool InSlideShow() const override;
-  int NumSlides() const override;
-  int CurrentSlide() const override;
-  bool IsPaused() const override;
-  bool IsShuffled() const override;
-  void Reset() override;
-  void Shuffle() override;
-  int GetDirection() const override;
-  void RunSlideShow(const std::string& strPath,
-                    bool bRecursive = false,
-                    bool bRandom = false,
-                    bool bNotRandom = false,
-                    const std::string& beginSlidePath = "",
-                    bool startSlideShow = true,
-                    SortBy method = SortByLabel,
-                    SortOrder order = SortOrderAscending,
-                    SortAttribute sortAttributes = SortAttributeNone,
-                    const std::string& strExtensions = "") override;
-  void AddFromPath(const std::string& strPath,
-                   bool bRecursive,
-                   SortBy method = SortByLabel,
-                   SortOrder order = SortOrderAscending,
-                   SortAttribute sortAttributes = SortAttributeNone,
-                   const std::string& strExtensions = "") override;
+  virtual void Add(const CFileItem* picture);
+  virtual bool IsPlaying() const;
+  virtual void Select(const std::string& picture);
+  virtual void GetSlideShowContents(CFileItemList& list);
+  virtual boost::shared_ptr<const CFileItem> GetCurrentSlide();
+  virtual void StartSlideShow();
+  virtual void PlayPicture();
+  virtual bool InSlideShow() const;
+  virtual int NumSlides() const;
+  virtual int CurrentSlide() const;
+  virtual bool IsPaused() const;
+  virtual bool IsShuffled() const;
+  virtual void Reset();
+  virtual void Shuffle();
+  virtual int GetDirection() const;
+  virtual void RunSlideShow(const std::string& strPath,
+                            bool bRecursive = false,
+                            bool bRandom = false,
+                            bool bNotRandom = false,
+                            const std::string& beginSlidePath = "",
+                            bool startSlideShow = true,
+                            SortBy method = SortByLabel,
+                            SortOrder order = SortOrderAscending,
+                            SortAttribute sortAttributes = SortAttributeNone,
+                            const std::string& strExtensions = "");
+  virtual void AddFromPath(const std::string& strPath,
+                           bool bRecursive,
+                           SortBy method = SortByLabel,
+                           SortOrder order = SortOrderAscending,
+                           SortAttribute sortAttributes = SortAttributeNone,
+                           const std::string& strExtensions = "");
 
 private:
   ISlideShowDelegate* m_delegate;

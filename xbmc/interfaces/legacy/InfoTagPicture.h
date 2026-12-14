@@ -88,7 +88,7 @@ public:
 #else
   explicit InfoTagPicture(bool offscreen = false);
 #endif
-  ~InfoTagPicture() override;
+  virtual ~InfoTagPicture();
 
 #ifdef DOXYGEN_SHOULD_USE_THIS
   ///

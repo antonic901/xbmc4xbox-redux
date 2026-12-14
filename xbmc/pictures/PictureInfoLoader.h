@@ -16,16 +16,16 @@ class CPictureInfoLoader : public CBackgroundInfoLoader
 {
 public:
   CPictureInfoLoader();
-  ~CPictureInfoLoader() override;
+  virtual ~CPictureInfoLoader();
 
   void UseCacheOnHD(const std::string& strFileName);
-  bool LoadItem(CFileItem* pItem) override;
-  bool LoadItemCached(CFileItem* pItem) override;
-  bool LoadItemLookup(CFileItem* pItem) override;
+  virtual bool LoadItem(CFileItem* pItem);
+  virtual bool LoadItemCached(CFileItem* pItem);
+  virtual bool LoadItemLookup(CFileItem* pItem);
 
 protected:
-  void OnLoaderStart() override;
-  void OnLoaderFinish() override;
+  virtual void OnLoaderStart();
+  virtual void OnLoaderFinish();
 
   CFileItemList* m_mapFileItems;
   unsigned int m_tagReads;

@@ -14,9 +14,9 @@
 #include "guilib/LocalizeStrings.h"
 #include "guilib/WindowIDs.h"
 #include "settings/MediaSourceSettings.h"
+#include "settings/AdvancedSettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
-#include "utils/FileExtensionProvider.h"
 #include "view/ViewState.h"
 #include "view/ViewStateSettings.h"
 
@@ -63,9 +63,9 @@ std::string CGUIViewStateWindowPictures::GetLockType()
 
 std::string CGUIViewStateWindowPictures::GetExtensions()
 {
-  std::string extensions = CServiceBroker::GetFileExtensionProvider().GetPictureExtensions();
+  std::string extensions = CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_pictureExtensions;
   if (CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(CSettings::SETTING_PICTURES_SHOWVIDEOS))
-    extensions += "|" + CServiceBroker::GetFileExtensionProvider().GetVideoExtensions();
+    extensions += "|" + CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_videoExtensions;
 
   return extensions;
 }
@@ -75,7 +75,7 @@ VECSOURCES& CGUIViewStateWindowPictures::GetSources()
   VECSOURCES *pictureSources = CMediaSourceSettings::GetInstance().GetSources("pictures");
 
   // Guard against source type not existing
-  if (pictureSources == nullptr)
+  if (pictureSources == NULL)
   {
     static VECSOURCES empty;
     return empty;

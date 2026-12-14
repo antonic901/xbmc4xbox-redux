@@ -9,8 +9,7 @@
 #include "PictureInfoTag.h"
 
 #include "ServiceBroker.h"
-#include "addons/ExtsMimeSupportList.h"
-#include "addons/ImageDecoder.h"
+#include "addons/addoninfo/AddonInfo.h"
 #include "addons/addoninfo/AddonType.h"
 #include "guilib/guiinfo/GUIInfoLabels.h"
 #include "utils/Archive.h"
@@ -20,9 +19,43 @@
 #include "utils/Variant.h"
 
 #include <algorithm>
+#include <boost/move/make_unique.hpp>
+#include <utility>
 #include <vector>
 
 using namespace KODI::ADDONS;
+
+CPictureInfoTag::ExifInfo::ExifInfo()
+  : Height(0),
+    Width(0),
+    Orientation(0),
+    IsColor(0),
+    Process(0),
+    FlashUsed(0),
+    FocalLength(0.0f),
+    ExposureTime(0.0f),
+    ApertureFNumber(0.0f),
+    Distance(0.0f),
+    CCDWidth(0.0f),
+    ExposureBias(0.0f),
+    DigitalZoomRatio(0.0f),
+    FocalLength35mmEquiv(0),
+    Whitebalance(0),
+    MeteringMode(0),
+    ExposureProgram(0),
+    ExposureMode(0),
+    ISOequivalent(0),
+    LightSource(0),
+    CommentsCharset(0),
+    XPCommentsCharset(0),
+    ThumbnailOffset(0),
+    ThumbnailSize(0),
+    LargestExifOffset(0),
+    ThumbnailAtEnd(0),
+    ThumbnailSizeOffset(0),
+    GpsInfoPresent(0)
+{
+}
 
 CPictureInfoTag::ExifInfo::ExifInfo(const ExifInfo_t& other)
   : CameraMake(other.CameraMake),
@@ -119,8 +152,8 @@ CPictureInfoTag::IPTCInfo::IPTCInfo(const IPTCInfo_t& other)
 
 void CPictureInfoTag::Reset()
 {
-  m_exifInfo = {};
-  m_iptcInfo = {};
+  m_exifInfo = ExifInfo();
+  m_iptcInfo = IPTCInfo();
   m_isLoaded = false;
   m_isInfoSetExternally = false;
   m_dateTimeTaken.Reset();
@@ -129,28 +162,6 @@ void CPictureInfoTag::Reset()
 bool CPictureInfoTag::Load(const std::string &path)
 {
   m_isLoaded = false;
-
-  // Get file extensions to find addon related to it.
-  std::string strExtension = URIUtils::GetExtension(path);
-  StringUtils::ToLower(strExtension);
-  if (!strExtension.empty() && CServiceBroker::IsAddonInterfaceUp())
-  {
-    // Load via available image decoder addons
-    auto addonInfos = CServiceBroker::GetExtsMimeSupportList().GetExtensionSupportedAddonInfos(
-        strExtension, CExtsMimeSupportList::FilterSelect::all);
-    for (const auto& addonInfo : addonInfos)
-    {
-      if (addonInfo.first != ADDON::AddonType::IMAGEDECODER)
-        continue;
-
-      std::unique_ptr<CImageDecoder> result = std::make_unique<CImageDecoder>(addonInfo.second, "");
-      if (result->LoadInfoTag(path, this))
-      {
-        m_isLoaded = true;
-        break;
-      }
-    }
-  }
 
   // Load by Kodi's included own way
   if (!m_isLoaded)
@@ -411,7 +422,7 @@ const std::string CPictureInfoTag::GetInfo(int info) const
   switch (info)
   {
   case SLIDESHOW_RESOLUTION:
-    value = StringUtils::Format("{} x {}", m_exifInfo.Width, m_exifInfo.Height);
+    value = StringUtils::Format("%i x %i", m_exifInfo.Width, m_exifInfo.Height);
     break;
   case SLIDESHOW_COLOUR:
     value = m_exifInfo.IsColor ? "Colour" : "Black and White";
@@ -477,7 +488,7 @@ const std::string CPictureInfoTag::GetInfo(int info) const
 //    value = m_exifInfo.Software;
   case SLIDESHOW_EXIF_APERTURE:
     if (m_exifInfo.ApertureFNumber)
-      value = StringUtils::Format("{:3.1f}", m_exifInfo.ApertureFNumber);
+      value = StringUtils::Format("%3.1f", m_exifInfo.ApertureFNumber);
     break;
   case SLIDESHOW_EXIF_ORIENTATION:
     switch (m_exifInfo.Orientation)
@@ -495,16 +506,16 @@ const std::string CPictureInfoTag::GetInfo(int info) const
   case SLIDESHOW_EXIF_FOCAL_LENGTH:
     if (m_exifInfo.FocalLength)
     {
-      value = StringUtils::Format("{:4.2f}mm", m_exifInfo.FocalLength);
+      value = StringUtils::Format("%4.2fmm", m_exifInfo.FocalLength);
       if (m_exifInfo.FocalLength35mmEquiv != 0)
-        value += StringUtils::Format("  (35mm Equivalent = {}mm)", m_exifInfo.FocalLength35mmEquiv);
+        value += StringUtils::Format("  (35mm Equivalent = %imm)", m_exifInfo.FocalLength35mmEquiv);
     }
     break;
   case SLIDESHOW_EXIF_FOCUS_DIST:
     if (m_exifInfo.Distance < 0)
       value = "Infinite";
     else if (m_exifInfo.Distance > 0)
-      value = StringUtils::Format("{:4.2f}m", m_exifInfo.Distance);
+      value = StringUtils::Format("%4.2fm", m_exifInfo.Distance);
     break;
   case SLIDESHOW_EXIF_EXPOSURE:
     switch (m_exifInfo.ExposureProgram)
@@ -523,16 +534,16 @@ const std::string CPictureInfoTag::GetInfo(int info) const
     if (m_exifInfo.ExposureTime)
     {
       if (m_exifInfo.ExposureTime < 0.010f)
-        value = StringUtils::Format("{:6.4f}s", m_exifInfo.ExposureTime);
+        value = StringUtils::Format("%6.4fs", m_exifInfo.ExposureTime);
       else
-        value = StringUtils::Format("{:5.3f}s", m_exifInfo.ExposureTime);
+        value = StringUtils::Format("%5.3fs", m_exifInfo.ExposureTime);
       if (m_exifInfo.ExposureTime <= 0.5f)
-        value += StringUtils::Format(" (1/{})", static_cast<int>(0.5f + 1 / m_exifInfo.ExposureTime));
+        value += StringUtils::Format(" (1/%i)", static_cast<int>(0.5f + 1 / m_exifInfo.ExposureTime));
     }
     break;
   case SLIDESHOW_EXIF_EXPOSURE_BIAS:
     if (m_exifInfo.ExposureBias != 0)
-      value = StringUtils::Format("{:4.2f} EV", m_exifInfo.ExposureBias);
+      value = StringUtils::Format("%4.2f EV", m_exifInfo.ExposureBias);
     break;
   case SLIDESHOW_EXIF_EXPOSURE_MODE:
     switch (m_exifInfo.ExposureMode)
@@ -599,15 +610,15 @@ const std::string CPictureInfoTag::GetInfo(int info) const
     break;
   case SLIDESHOW_EXIF_ISO_EQUIV:
     if (m_exifInfo.ISOequivalent)
-      value = StringUtils::Format("{:2}", m_exifInfo.ISOequivalent);
+      value = StringUtils::Format("%2i", m_exifInfo.ISOequivalent);
     break;
   case SLIDESHOW_EXIF_DIGITAL_ZOOM:
     if (m_exifInfo.DigitalZoomRatio)
-      value = StringUtils::Format("{:1.3f}x", m_exifInfo.DigitalZoomRatio);
+      value = StringUtils::Format("%1.3fx", m_exifInfo.DigitalZoomRatio);
     break;
   case SLIDESHOW_EXIF_CCD_WIDTH:
     if (m_exifInfo.CCDWidth)
-      value = StringUtils::Format("{:4.2f}mm", m_exifInfo.CCDWidth);
+      value = StringUtils::Format("%4.2fmm", m_exifInfo.CCDWidth);
     break;
   case SLIDESHOW_EXIF_GPS_LATITUDE:
     value = m_exifInfo.GpsLat;

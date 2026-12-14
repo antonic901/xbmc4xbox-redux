@@ -34,6 +34,7 @@
 #include "settings/MediaSourceSettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
+#include "threads/SystemClock.h"
 #include "utils/SortUtils.h"
 #include "utils/StringUtils.h"
 #include "utils/URIUtils.h"
@@ -42,13 +43,13 @@
 #include "utils/log.h"
 #include "view/GUIViewState.h"
 
+#include <boost/move/unique_ptr.hpp>
+
 #define CONTROL_BTNSORTASC          4
 #define CONTROL_LABELFILES         12
 
 using namespace XFILE;
 using namespace KODI::MESSAGING;
-
-using namespace std::chrono_literals;
 
 #define CONTROL_BTNSLIDESHOW   6
 #define CONTROL_BTNSLIDESHOW_RECURSIVE   7
@@ -81,7 +82,7 @@ void CGUIWindowPictures::OnInitWindow()
   }
 }
 
-CGUIWindowPictures::~CGUIWindowPictures(void) = default;
+CGUIWindowPictures::~CGUIWindowPictures(void) {}
 
 bool CGUIWindowPictures::OnMessage(CGUIMessage& message)
 {
@@ -118,7 +119,7 @@ bool CGUIWindowPictures::OnMessage(CGUIMessage& message)
       }
       else if (iControl == CONTROL_SHUFFLE)
       {
-        const std::shared_ptr<CSettings> settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+        const boost::shared_ptr<CSettings> settings = CServiceBroker::GetSettingsComponent()->GetSettings();
         settings->ToggleBool(CSettings::SETTING_SLIDESHOW_SHUFFLE);
         settings->Save();
       }
@@ -203,23 +204,23 @@ void CGUIWindowPictures::OnPrepareFileItems(CFileItemList& items)
   bool bShowProgress = !CServiceBroker::GetGUI()->GetWindowManager().HasModalDialog(true);
   bool bProgressVisible = false;
 
-  auto start = std::chrono::steady_clock::now();
+  unsigned int start = XbmcThreads::SystemClockMillis();
 
   while (loader.IsLoading() && m_dlgProgress && !m_dlgProgress->IsCanceled())
   {
     if (bShowProgress)
     { // Do we have to init a progress dialog?
-      auto end = std::chrono::steady_clock::now();
-      auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
+      unsigned int end = XbmcThreads::SystemClockMillis();
+      unsigned int duration = end - start;
 
-      if (!bProgressVisible && duration.count() > 1500 && m_dlgProgress)
+      if (!bProgressVisible && duration > 1500 && m_dlgProgress)
       { // tag loading takes more then 1.5 secs, show a progress dialog
         CURL url(items.GetPath());
 
-        m_dlgProgress->SetHeading(CVariant{189});
-        m_dlgProgress->SetLine(0, CVariant{505});
-        m_dlgProgress->SetLine(1, CVariant{""});
-        m_dlgProgress->SetLine(2, CVariant{url.GetWithoutUserDetails()});
+        m_dlgProgress->SetHeading(189);
+        m_dlgProgress->SetLine(0, 505);
+        m_dlgProgress->SetLine(1, "");
+        m_dlgProgress->SetLine(2, url.GetWithoutUserDetails());
         m_dlgProgress->Open();
         m_dlgProgress->ShowProgressBar(true);
         bProgressVisible = true;
@@ -230,7 +231,7 @@ void CGUIWindowPictures::OnPrepareFileItems(CFileItemList& items)
         m_dlgProgress->Progress();
       }
     } // if (bShowProgress)
-    KODI::TIME::Sleep(1ms);
+    KODI::TIME::Sleep(1);
   } // while (loader.IsLoading())
 
   if (bProgressVisible && m_dlgProgress)
@@ -308,23 +309,24 @@ bool CGUIWindowPictures::ShowPicture(int iItem, bool startSlideShow)
 
 #ifdef HAS_OPTICAL_DRIVE
   if (pItem->IsDVD())
-    return MEDIA_DETECT::CAutorun::PlayDiscAskResume(m_vecItems->Get(iItem)->GetPath());
+    return MEDIA_DETECT::CAutorun::PlayDisc();
 #endif
 
   if (pItem->m_bIsShareOrDrive)
     return false;
 
   //! @todo this should be reactive, based on a given event app player should stop the playback
-  const auto& components = CServiceBroker::GetAppComponents();
-  const auto appPlayer = components.GetComponent<CApplicationPlayer>();
+  const CApplicationComponents& components = CServiceBroker::GetAppComponents();
+  const boost::shared_ptr<const CApplicationPlayer> appPlayer = components.GetComponent<CApplicationPlayer>();
   if (appPlayer->IsPlayingVideo())
     g_application.StopPlaying();
 
   CSlideShowDelegator& slideShow = CServiceBroker::GetSlideShowDelegator();
   slideShow.Reset();
   bool bShowVideos = CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(CSettings::SETTING_PICTURES_SHOWVIDEOS);
-  for (const auto& pItem : *m_vecItems)
+  for (VECFILEITEMS::const_iterator it = m_vecItems->begin(); it != m_vecItems->end(); ++it)
   {
+    const CFileItemPtr& pItem = *it;
     if (!pItem->m_bIsFolder &&
         !(URIUtils::IsRAR(pItem->GetPath()) || URIUtils::IsZIP(pItem->GetPath())) &&
         (pItem->IsPicture() || (bShowVideos && pItem->IsVideo())))
@@ -357,8 +359,8 @@ void CGUIWindowPictures::OnShowPictureRecursive(const std::string& strPath)
 {
   // stop any video
   //! @todo this should be reactive, based on a given event app player should stop the playback
-  const auto& components = CServiceBroker::GetAppComponents();
-  const auto appPlayer = components.GetComponent<CApplicationPlayer>();
+  const CApplicationComponents& components = CServiceBroker::GetAppComponents();
+  const boost::shared_ptr<const CApplicationPlayer> appPlayer = components.GetComponent<CApplicationPlayer>();
   if (appPlayer->IsPlayingVideo())
     g_application.StopPlaying();
 
@@ -524,14 +526,14 @@ void CGUIWindowPictures::OnItemLoaded(CFileItem *pItem)
 void CGUIWindowPictures::LoadPlayList(const std::string& strPlayList)
 {
   CLog::Log(LOGDEBUG,
-            "CGUIWindowPictures::LoadPlayList()... converting playlist into slideshow: {}",
-            strPlayList);
-  std::unique_ptr<PLAYLIST::CPlayList> pPlayList(PLAYLIST::CPlayListFactory::Create(strPlayList));
-  if (nullptr != pPlayList)
+            "CGUIWindowPictures::LoadPlayList()... converting playlist into slideshow: %s",
+            strPlayList.c_str());
+  boost::movelib::unique_ptr<PLAYLIST::CPlayList> pPlayList(PLAYLIST::CPlayListFactory::Create(strPlayList));
+  if (NULL != pPlayList)
   {
     if (!pPlayList->Load(strPlayList))
     {
-      HELPERS::ShowOKDialogText(CVariant{6}, CVariant{477});
+      HELPERS::ShowOKDialogText(6, 477);
       return ; //hmmm unable to load playlist?
     }
   }
@@ -540,8 +542,8 @@ void CGUIWindowPictures::LoadPlayList(const std::string& strPlayList)
   if (playlist.size() > 0)
   {
     //! @todo this should be reactive, based on a given event app player should stop the playback
-    const auto& components = CServiceBroker::GetAppComponents();
-    const auto appPlayer = components.GetComponent<CApplicationPlayer>();
+    const CApplicationComponents& components = CServiceBroker::GetAppComponents();
+    const boost::shared_ptr<const CApplicationPlayer> appPlayer = components.GetComponent<CApplicationPlayer>();
     if (appPlayer->IsPlayingVideo())
       g_application.StopPlaying();
 
@@ -551,7 +553,7 @@ void CGUIWindowPictures::LoadPlayList(const std::string& strPlayList)
     for (int i = 0; i < playlist.size(); ++i)
     {
       CFileItemPtr pItem = playlist[i];
-      //CLog::Log(LOGDEBUG,"-- playlist item: {}", pItem->GetPath());
+      //CLog::Log(LOGDEBUG,"-- playlist item: %s", pItem->GetPath().c_str());
       if (pItem->IsPicture() && !(pItem->IsZIP() || pItem->IsRAR() || pItem->IsCBZ() || pItem->IsCBR()))
       {
         slideShow.Add(pItem.get());

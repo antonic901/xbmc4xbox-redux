@@ -27,6 +27,9 @@
 #endif
 
 #include <math.h>
+#ifndef __STDC_LIMIT_MACROS
+#define __STDC_LIMIT_MACROS
+#endif
 #include <stdint.h>
 #include <stdio.h>
 
@@ -104,20 +107,20 @@ static void ErrNonfatal(const char* const msg, int a1, int a2);
 // Exif format descriptor stuff
 namespace
 {
-constexpr auto FMT_BYTE = 1;
-[[maybe_unused]] constexpr auto FMT_STRING = 2;
-constexpr auto FMT_USHORT = 3;
-constexpr auto FMT_ULONG = 4;
-constexpr auto FMT_URATIONAL = 5;
-constexpr auto FMT_SBYTE = 6;
-[[maybe_unused]] constexpr auto FMT_UNDEFINED = 7;
-constexpr auto FMT_SSHORT = 8;
-constexpr auto FMT_SLONG = 9;
-constexpr auto FMT_SRATIONAL = 10;
-constexpr auto FMT_SINGLE = 11;
-constexpr auto FMT_DOUBLE = 12;
+const int FMT_BYTE = 1;
+const int FMT_STRING = 2;
+const int FMT_USHORT = 3;
+const int FMT_ULONG = 4;
+const int FMT_URATIONAL = 5;
+const int FMT_SBYTE = 6;
+const int FMT_UNDEFINED = 7;
+const int FMT_SSHORT = 8;
+const int FMT_SLONG = 9;
+const int FMT_SRATIONAL = 10;
+const int FMT_SINGLE = 11;
+const int FMT_DOUBLE = 12;
 // NOTE: Remember to change NUM_FORMATS if you define a new format
-constexpr auto NUM_FORMATS = 12;
+const int NUM_FORMATS = 12;
 
 const unsigned int BytesPerFormat[NUM_FORMATS] = {1, 1, 2, 4, 8, 1, 1, 2, 4, 8, 4, 8};
 } // namespace
@@ -179,11 +182,19 @@ enum {
 // GPS latitude, longitude, altitude
   ExifStrGpsLatitude,
   ExifStrGpsLongitude,
-  ExifStrGpsAltitude,
+  ExifStrGpsAltitude
 };
 
-
-
+CExifParse::CExifParse()
+  : m_ExifInfo(NULL),
+    m_FocalPlaneXRes(0.0),
+    m_FocalPlaneUnits(0.0),
+    m_LargestExifOffset(0),
+    m_ExifImageWidth(0),
+    m_MotorolaOrder(false),
+    m_DateFound(false)
+{
+}
 
 //--------------------------------------------------------------------------
 // Report non fatal errors.  Now that microsoft.net modifies exif headers,
@@ -860,7 +871,7 @@ void CExifParse::GetLatLong(
     else
     {
       char latLong[30];
-      snprintf(latLong, sizeof(latLong), "%3.0fd %2.0f' %5.2f\"", Values[0], Values[1], Values[2]);
+      _snprintf(latLong, sizeof(latLong), "%3.0fd %2.0f' %5.2f\"", Values[0], Values[1], Values[2]);
       strcat(latLongString, latLong);
     }
   }
@@ -948,7 +959,7 @@ void CExifParse::ProcessGpsInfo(
       case TAG_GPS_ALT:
         {
           char temp[18];
-          snprintf(temp, sizeof(temp), "%.2fm",
+          _snprintf(temp, sizeof(temp), "%.2fm",
                    static_cast<double>(ConvertAnyFormat(ValuePtr, Format)));
           strcat(m_ExifInfo->GpsAlt, temp);
         }

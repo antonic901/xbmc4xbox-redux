@@ -14,7 +14,7 @@
 #include "threads/Event.h"
 #include "threads/Thread.h"
 
-#include <memory>
+#include <boost/move/unique_ptr.hpp>
 #include <set>
 
 class CFileItemList;
@@ -26,7 +26,7 @@ class CBackgroundPicLoader : public CThread
 {
 public:
   CBackgroundPicLoader();
-  ~CBackgroundPicLoader() override;
+  virtual ~CBackgroundPicLoader();
 
   void Create(CGUIWindowSlideShow *pCallback);
   void LoadPic(int iPic, int iSlideNumber, const std::string &strFileName, const int maxWidth, const int maxHeight);
@@ -35,40 +35,40 @@ public:
   int Pic() const { return m_iPic; }
 
 private:
-  void Process() override;
-  int m_iPic = 0;
-  int m_iSlideNumber = 0;
+  virtual void Process();
+  int m_iPic;
+  int m_iSlideNumber;
   std::string m_strFileName;
-  int m_maxWidth = 0;
-  int m_maxHeight = 0;
+  int m_maxWidth;
+  int m_maxHeight;
 
   CEvent m_loadPic;
-  bool m_isLoading = false;
+  bool m_isLoading;
 
-  CGUIWindowSlideShow* m_pCallback = nullptr;
+  CGUIWindowSlideShow* m_pCallback;
 };
 
 class CGUIWindowSlideShow : public CGUIDialog, public ISlideShowDelegate
 {
 public:
   CGUIWindowSlideShow(void);
-  ~CGUIWindowSlideShow() override;
+  virtual ~CGUIWindowSlideShow();
 
   // Implementation of ISlideShowDelegate
-  void Add(const CFileItem* picture) override;
-  bool IsPlaying() const override;
-  void Select(const std::string& picture) override;
-  void GetSlideShowContents(CFileItemList& list) override;
-  std::shared_ptr<const CFileItem> GetCurrentSlide() override;
-  void StartSlideShow() override;
-  void PlayPicture() override;
-  bool InSlideShow() const override;
-  int NumSlides() const override;
-  int CurrentSlide() const override;
-  bool IsPaused() const override { return m_bPause; }
-  bool IsShuffled() const override { return m_bShuffled; }
-  void Reset() override;
-  void RunSlideShow(const std::string& strPath,
+  virtual void Add(const CFileItem* picture);
+  virtual bool IsPlaying() const;
+  virtual void Select(const std::string& picture);
+  virtual void GetSlideShowContents(CFileItemList& list);
+  virtual boost::shared_ptr<const CFileItem> GetCurrentSlide();
+  virtual void StartSlideShow();
+  virtual void PlayPicture();
+  virtual bool InSlideShow() const;
+  virtual int NumSlides() const;
+  virtual int CurrentSlide() const;
+  virtual bool IsPaused() const { return m_bPause; }
+  virtual bool IsShuffled() const { return m_bShuffled; }
+  virtual void Reset();
+  virtual void RunSlideShow(const std::string& strPath,
                     bool bRecursive = false,
                     bool bRandom = false,
                     bool bNotRandom = false,
@@ -77,28 +77,26 @@ public:
                     SortBy method = SortByLabel,
                     SortOrder order = SortOrderAscending,
                     SortAttribute sortAttributes = SortAttributeNone,
-                    const std::string& strExtensions = "") override;
-  void AddFromPath(const std::string& strPath,
+                    const std::string& strExtensions = "");
+  virtual void AddFromPath(const std::string& strPath,
                    bool bRecursive,
                    SortBy method = SortByLabel,
                    SortOrder order = SortOrderAscending,
                    SortAttribute sortAttributes = SortAttributeNone,
-                   const std::string& strExtensions = "") override;
-  void Shuffle() override;
-  int GetDirection() const override { return m_iDirection; }
+                   const std::string& strExtensions = "");
+  virtual void Shuffle();
+  virtual int GetDirection() const { return m_iDirection; }
 
-  bool OnMessage(CGUIMessage& message) override;
-  EVENT_RESULT OnMouseEvent(const CPoint& point, const KODI::MOUSE::CMouseEvent& event) override;
-  bool OnAction(const CAction& action) override;
-  void Render() override;
-  void RenderEx() override;
-  void Process(unsigned int currentTime, CDirtyRegionList& regions) override;
-  void OnDeinitWindow(int nextWindowID) override;
+  virtual bool OnMessage(CGUIMessage& message);
+  virtual bool OnAction(const CAction& action);
+  virtual void Render();
+  virtual void Process(unsigned int currentTime, CDirtyRegionList& regions);
+  virtual void OnDeinitWindow(int nextWindowID);
 
   void OnLoadPic(int iPic,
                  int iSlideNumber,
                  const std::string& strFileName,
-                 std::unique_ptr<CTexture> pTexture,
+                 boost::movelib::unique_ptr<CTexture> pTexture,
                  bool bFullSize);
 
   static void RunSlideShow(const std::vector<std::string>& paths, int start = 0);
@@ -145,16 +143,16 @@ private:
   bool m_bSlideShow;
   bool m_bPause;
   bool m_bPlayingVideo;
-  int m_iVideoSlide = -1;
+  int m_iVideoSlide;
   bool m_bErrorMessage;
 
   std::vector<CFileItemPtr> m_slides;
 
-  std::unique_ptr<CSlideShowPic> m_Image[2];
+  boost::movelib::unique_ptr<CSlideShowPic> m_Image[2];
 
   int m_iCurrentPic;
   // background loader
-  std::unique_ptr<CBackgroundPicLoader> m_pBackgroundLoader;
+  boost::movelib::unique_ptr<CBackgroundPicLoader> m_pBackgroundLoader;
   int m_iLastFailedNextSlide;
   bool m_bLoadNextPic;
   RESOLUTION m_Resolution;

@@ -8,16 +8,21 @@
 
 #include <algorithm>
 
-extern "C" {
-#include <libswscale/swscale.h>
-}
-
 #include "PictureScalingAlgorithm.h"
+#include "cores/dvdplayer/Codecs/DllSwScale.h"
 #include "utils/StringUtils.h"
 
 CPictureScalingAlgorithm::Algorithm CPictureScalingAlgorithm::Default = CPictureScalingAlgorithm::Bicubic;
 
-CPictureScalingAlgorithm::AlgorithmMap CPictureScalingAlgorithm::m_algorithms = {
+CPictureScalingAlgorithm::AlgorithmMap CPictureScalingAlgorithm::m_algorithms = CreateAlgorithms();
+
+CPictureScalingAlgorithm::AlgorithmMap CPictureScalingAlgorithm::CreateAlgorithms()
+{
+  const struct
+  {
+    Algorithm algorithm;
+    ScalingAlgorithm scaling;
+  } entries[] = {
   { FastBilinear,     { "fast_bilinear",    SWS_FAST_BILINEAR } },
   { Bilinear,         { "bilinear",         SWS_BILINEAR } },
   { Bicubic,          { "bicubic",          SWS_BICUBIC } },
@@ -29,21 +34,28 @@ CPictureScalingAlgorithm::AlgorithmMap CPictureScalingAlgorithm::m_algorithms = 
   { Sinc,             { "sinc",             SWS_SINC } },
   { Lanczos,          { "lanczos",          SWS_LANCZOS } },
   { BicubicSpline,    { "bicubic_spline",   SWS_SPLINE } },
-};
+  };
+
+  AlgorithmMap algorithms;
+  for (size_t i = 0; i < sizeof(entries) / sizeof(entries[0]); ++i)
+    algorithms[entries[i].algorithm] = entries[i].scaling;
+  return algorithms;
+}
 
 CPictureScalingAlgorithm::Algorithm CPictureScalingAlgorithm::FromString(const std::string& scalingAlgorithm)
 {
-  const auto& algorithm = std::find_if(m_algorithms.begin(), m_algorithms.end(),
-    [&scalingAlgorithm](const std::pair<Algorithm, ScalingAlgorithm>& algo) { return StringUtils::EqualsNoCase(algo.second.name, scalingAlgorithm); });
-  if (algorithm != m_algorithms.end())
-    return algorithm->first;
+  for (AlgorithmMap::const_iterator algorithm = m_algorithms.begin(); algorithm != m_algorithms.end(); ++algorithm)
+  {
+    if (StringUtils::EqualsNoCase(algorithm->second.name, scalingAlgorithm))
+      return algorithm->first;
+  }
 
   return NoAlgorithm;
 }
 
 std::string CPictureScalingAlgorithm::ToString(Algorithm scalingAlgorithm)
 {
-  const auto& algorithm = m_algorithms.find(scalingAlgorithm);
+  AlgorithmMap::const_iterator algorithm = m_algorithms.find(scalingAlgorithm);
   if (algorithm != m_algorithms.end())
     return algorithm->second.name;
 
@@ -57,7 +69,7 @@ int CPictureScalingAlgorithm::ToSwscale(const std::string& scalingAlgorithm)
 
 int CPictureScalingAlgorithm::ToSwscale(Algorithm scalingAlgorithm)
 {
-  const auto& algorithm = m_algorithms.find(scalingAlgorithm);
+  AlgorithmMap::const_iterator algorithm = m_algorithms.find(scalingAlgorithm);
   if (algorithm != m_algorithms.end())
     return algorithm->second.swscale;
 

@@ -14,9 +14,9 @@
 #include "TextureCache.h"
 #include "filesystem/Directory.h"
 #include "guilib/Texture.h"
+#include "settings/AdvancedSettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
-#include "utils/FileExtensionProvider.h"
 
 using namespace XFILE;
 
@@ -25,14 +25,14 @@ bool CPictureFolderImageFileLoader::CanLoad(const std::string& specialType) cons
   return specialType == "picturefolder";
 }
 
-std::unique_ptr<CTexture> CPictureFolderImageFileLoader::Load(const std::string& specialType,
+boost::movelib::unique_ptr<CTexture> CPictureFolderImageFileLoader::Load(const std::string& specialType,
                                                               const std::string& filePath,
                                                               unsigned int preferredWidth,
                                                               unsigned int preferredHeight) const
 {
   CFileItemList imagesInFolder;
   CDirectory::GetDirectory(filePath, imagesInFolder,
-                           CServiceBroker::GetFileExtensionProvider().GetPictureExtensions(),
+                           CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_pictureExtensions,
                            DIR_FLAG_NO_FILE_DIRS);
 
   for (int i = 0; i < imagesInFolder.Size();)
@@ -47,7 +47,7 @@ std::unique_ptr<CTexture> CPictureFolderImageFileLoader::Load(const std::string&
   }
   if (imagesInFolder.IsEmpty())
   {
-    return {};
+    return boost::movelib::unique_ptr<CTexture>();
   }
 
   imagesInFolder.Randomize();

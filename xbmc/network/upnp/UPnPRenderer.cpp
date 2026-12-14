@@ -26,7 +26,7 @@
 #include "interfaces/AnnouncementManager.h"
 #include "messaging/ApplicationMessenger.h"
 #include "network/Network.h"
-#include "pictures/GUIWindowSlideShow.h"
+#include "pictures/SlideShowDelegator.h"
 #include "utils/StringUtils.h"
 #include "utils/MathUtils.h"
 #include "utils/URIUtils.h"
@@ -322,7 +322,7 @@ void CUPnPRenderer::UpdateState()
     return;
 
   avt->SetStateVariable("TransportStatus", "OK");
-  CGUIWindowSlideShow *slideShow = CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIWindowSlideShow>(WINDOW_SLIDESHOW);
+  CSlideShowDelegator& slideShow = CServiceBroker::GetSlideShowDelegator();
   //! @todo: Remove dependency on GUI, go via slideshowdelegator
   if ((state == "PLAYING" || state == "PAUSED_PLAYBACK") &&
       CServiceBroker::GetGUI()->GetWindowManager().GetActiveWindow() != WINDOW_SLIDESHOW)
@@ -361,9 +361,9 @@ void CUPnPRenderer::UpdateState()
     avt->SetStateVariable("TransportPlaySpeed", "1");
 
     std::string index;
-    index = StringUtils::Format("%i", slideShow->NumSlides());
+    index = StringUtils::Format("%i", slideShow.NumSlides());
     avt->SetStateVariable("NumberOfTracks", index.c_str());
-    index = StringUtils::Format("%i", slideShow->CurrentSlide());
+    index = StringUtils::Format("%i", slideShow.CurrentSlide());
     avt->SetStateVariable("CurrentTrack", index.c_str());
     avt->SetStateVariable("CurrentTrackMetadata", "");
     avt->SetStateVariable("AVTransportURIMetaData", "");

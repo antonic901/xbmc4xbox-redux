@@ -12,7 +12,7 @@
 #include "threads/CriticalSection.h"
 #include "utils/ColorUtils.h"
 
-#include <memory>
+#include <boost/move/unique_ptr.hpp>
 #include <string>
 
 class CTexture;
@@ -25,21 +25,23 @@ public:
 
   struct TRANSITION
   {
-    TRANSITION_EFFECT type = TRANSITION_NONE;
-    int start = 0;
-    int length = 0;
+    TRANSITION() : type(TRANSITION_NONE), start(0), length(0) {}
+
+    TRANSITION_EFFECT type;
+    int start;
+    int length;
   };
 
-  static std::unique_ptr<CSlideShowPic> CreateSlideShowPicture();
+  static boost::movelib::unique_ptr<CSlideShowPic> CreateSlideShowPicture();
 
   CSlideShowPic();
   virtual ~CSlideShowPic();
 
   void SetTexture(int iSlideNumber,
-                  std::unique_ptr<CTexture> pTexture,
+                  boost::movelib::unique_ptr<CTexture> pTexture,
                   DISPLAY_EFFECT dispEffect = EFFECT_RANDOM,
                   TRANSITION_EFFECT transEffect = FADEIN_FADEOUT);
-  void UpdateTexture(std::unique_ptr<CTexture> pTexture);
+  void UpdateTexture(boost::movelib::unique_ptr<CTexture> pTexture);
 
   bool IsLoaded() const { return m_bIsLoaded; }
   void UnLoad() { m_bIsLoaded = false; }
@@ -84,12 +86,12 @@ protected:
 
 private:
   void SetTexture_Internal(int iSlideNumber,
-                           std::unique_ptr<CTexture> pTexture,
+                           boost::movelib::unique_ptr<CTexture> pTexture,
                            DISPLAY_EFFECT dispEffect = EFFECT_RANDOM,
                            TRANSITION_EFFECT transEffect = FADEIN_FADEOUT);
   void UpdateVertices(float cur_x[4], float cur_y[4], const float new_x[4], const float new_y[4], CDirtyRegionList &dirtyregions);
 
-  std::unique_ptr<CTexture> m_pImage;
+  boost::movelib::unique_ptr<CTexture> m_pImage;
 
   int m_iOriginalWidth;
   int m_iOriginalHeight;
@@ -101,7 +103,7 @@ private:
   std::string m_strFileName;
   float m_fWidth;
   float m_fHeight;
-  UTILS::COLOR::Color m_alpha = 0;
+  UTILS::COLOR::Color m_alpha;
   // stuff relative to middle position
   float m_fPosX;
   float m_fPosY;
@@ -112,20 +114,20 @@ private:
   float m_fZoomAmount;
   float m_fZoomLeft;
   float m_fZoomTop;
-  float m_ax[4]{}, m_ay[4]{};
-  float m_sx[4]{}, m_sy[4]{};
-  float m_bx[4]{}, m_by[4]{};
-  float m_ox[4]{}, m_oy[4]{};
+  float m_ax[4], m_ay[4];
+  float m_sx[4], m_sy[4];
+  float m_bx[4], m_by[4];
+  float m_ox[4], m_oy[4];
 
   // transition and display effects
-  DISPLAY_EFFECT m_displayEffect = EFFECT_NONE;
+  DISPLAY_EFFECT m_displayEffect;
   TRANSITION m_transitionStart;
   TRANSITION m_transitionEnd;
   TRANSITION m_transitionTemp; // used for rotations + zooms
   float m_fAngle; // angle (between 0 and 2pi to display the image)
   float m_fTransitionAngle;
   float m_fTransitionZoom;
-  int m_iCounter = 0;
+  int m_iCounter;
   int m_iTotalFrames;
   bool m_bPause;
   bool m_bNoEffect;
