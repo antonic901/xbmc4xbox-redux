@@ -8,19 +8,16 @@
 
 #include "Picture.h"
 
-#include "DllImageLib.h"
 #include "FileItem.h"
 #include "ServiceBroker.h"
 #include "URL.h"
 #include "cores/dvdplayer/Codecs/DllSwScale.h"
 #include "filesystem/File.h"
-#include "filesystem/SpecialProtocol.h"
 #include "guilib/Texture.h"
+#include "guilib/imagefactory.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
-#include "utils/JpegIO.h"
-#include "utils/StringUtils.h"
 #include "utils/URIUtils.h"
 #include "utils/log.h"
 
@@ -33,27 +30,27 @@ using namespace XFILE;
 
 bool CPicture::GetThumbnailFromSurface(const unsigned char* buffer, int width, int height, int stride, const std::string &thumbFile, uint8_t* &result, size_t& result_size)
 {
-  result = NULL;
-  result_size = 0;
+  unsigned char *thumb = NULL;
+  unsigned int thumbsize = 0;
 
-  struct TemporaryThumbnail
+  // get an image handler
+  IImage* image = ImageFactory::CreateLoader(thumbFile);
+  if (image == NULL ||
+      !image->CreateThumbnailFromSurface(const_cast<unsigned char*>(buffer), width, height,
+                                         XB_FMT_A8R8G8B8, stride, thumbFile, thumb, thumbsize))
   {
-    explicit TemporaryThumbnail(const std::string& filename) : path(filename) {}
-    ~TemporaryThumbnail() { CFile::Delete(path); }
-    std::string path;
-  } thumbnail(CSpecialProtocol::TranslatePath("special://temp/" + StringUtils::CreateUUID() + URIUtils::GetExtension(thumbFile)));
-
-  if (!CreateThumbnailFromSurface(buffer, width, height, stride, thumbnail.path))
+    delete image;
     return false;
+  }
 
-  CFile file;
-  std::vector<uint8_t> encoded;
-  if (file.LoadFile(thumbnail.path, encoded) <= 0)
-    return false;
+  // copy the resulting buffer
+  result_size = thumbsize;
+  result = new uint8_t[result_size];
+  memcpy(result, thumb, result_size);
 
-  result = new uint8_t[encoded.size()];
-  memcpy(result, &encoded[0], encoded.size());
-  result_size = encoded.size();
+  // release the image buffer and the image handler
+  image->ReleaseThumbnailBuffer();
+  delete image;
 
   return true;
 }
@@ -62,18 +59,56 @@ bool CPicture::CreateThumbnailFromSurface(const unsigned char *buffer, int width
 {
   CLog::Log(LOGDEBUG, "cached image '%s' size %ix%i", CURL::GetRedacted(thumbFile).c_str(), width, height);
 
-  if (URIUtils::HasExtension(thumbFile, ".jpg"))
+  unsigned char *thumb = NULL;
+  unsigned int thumbsize=0;
+  IImage* pImage = ImageFactory::CreateLoader(thumbFile);
+  if(pImage == NULL || !pImage->CreateThumbnailFromSurface(const_cast<unsigned char*>(buffer), width, height, XB_FMT_A8R8G8B8, stride, thumbFile.c_str(), thumb, thumbsize))
   {
-    CJpegIO jpegImage;
-    if (jpegImage.CreateThumbnailFromSurface((BYTE *)buffer, width, height, XB_FMT_A8R8G8B8, stride, thumbFile.c_str()))
-      return true;
+    CLog::Log(LOGERROR, "Failed to CreateThumbnailFromSurface for %s",
+              CURL::GetRedacted(thumbFile).c_str());
+    delete pImage;
+    return false;
   }
 
-  DllImageLib dll;
-  if (!buffer || !dll.Load())
-    return false;
+  XFILE::CFile file;
+  const bool ret = file.OpenForWrite(thumbFile, true) &&
+                   file.Write(thumb, thumbsize) == static_cast<ssize_t>(thumbsize);
 
-  return dll.CreateThumbnailFromSurface((BYTE *)buffer, width, height, stride, thumbFile.c_str());
+  pImage->ReleaseThumbnailBuffer();
+  delete pImage;
+
+  return ret;
+}
+
+CThumbnailWriter::CThumbnailWriter(unsigned char* buffer, int width, int height, int stride, const std::string& thumbFile):
+  m_thumbFile(thumbFile)
+{
+  m_buffer    = buffer;
+  m_width     = width;
+  m_height    = height;
+  m_stride    = stride;
+}
+
+CThumbnailWriter::~CThumbnailWriter()
+{
+  delete m_buffer;
+}
+
+bool CThumbnailWriter::DoWork()
+{
+  bool success = true;
+
+  if (!CPicture::CreateThumbnailFromSurface(m_buffer, m_width, m_height, m_stride, m_thumbFile))
+  {
+    CLog::Log(LOGERROR, "CThumbnailWriter::DoWork unable to write %s",
+              CURL::GetRedacted(m_thumbFile).c_str());
+    success = false;
+  }
+
+  delete [] m_buffer;
+  m_buffer = NULL;
+
+  return success;
 }
 
 bool CPicture::ResizeTexture(const std::string& image,
@@ -249,15 +284,10 @@ boost::movelib::unique_ptr<CTexture> CPicture::CreateTiledThumb(const std::vecto
   unsigned int tile_gap = 1;
   bool success = false; // Flag that we at least had one successful image processed
 
-  std::string strMimeType("image/jpeg");
-
   // create a buffer for the resulting thumb
   boost::movelib::unique_ptr<uint32_t[]> buffer = boost::movelib::make_unique<uint32_t[]>(imageRes * imageRes);
   for (unsigned int i = 0; i < files.size(); ++i)
   {
-    if (strMimeType == "image/jpeg" && !URIUtils::HasExtension(files[i], ".jpg|.jpeg"))
-      strMimeType = "image/" + URIUtils::GetExtension(files[i]).substr(1);
-
     int x = i % num_across;
     int y = i / num_across;
     // load in the image
@@ -294,10 +324,10 @@ boost::movelib::unique_ptr<CTexture> CPicture::CreateTiledThumb(const std::vecto
     }
   }
 
-  boost::movelib::unique_ptr<CTexture> result = boost::movelib::make_unique<CTexture>();
+  boost::movelib::unique_ptr<CTexture> result = CTexture::CreateTexture();
   if (success)
-    result->LoadFromFileInMemory(reinterpret_cast<unsigned char*>(buffer.get()), imageRes * imageRes,
-                           strMimeType, imageRes, imageRes);
+    result->LoadFromMemory(imageRes, imageRes, imageRes * 4, XB_FMT_A8R8G8B8, true,
+                           reinterpret_cast<unsigned char*>(buffer.get()));
 
   return boost::move(result);
 }

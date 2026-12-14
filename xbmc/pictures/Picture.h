@@ -112,3 +112,20 @@ private:
                                unsigned int& stridePixels);
 };
 
+//this class calls CreateThumbnailFromSurface in a CJob, so a png file can be written without halting the render thread
+class CThumbnailWriter : public CJob
+{
+  public:
+    //WARNING: buffer is deleted from DoWork()
+    CThumbnailWriter(unsigned char* buffer, int width, int height, int stride, const std::string& thumbFile);
+    virtual ~CThumbnailWriter();
+    virtual bool DoWork();
+
+  private:
+    unsigned char* m_buffer;
+    int            m_width;
+    int            m_height;
+    int            m_stride;
+    std::string    m_thumbFile;
+};
+
