@@ -69,7 +69,7 @@
 				FormatUD="TRUE"
 				NoLibWarn="TRUE"
 				NoPreload="LIBSMB;ISO9660;LIBHTTP;LIBMP4;PLATINUM;LCODE"
-				TitleID="0xFACE008"
+				TitleID="0x584F4449"
 				MediaTypes="0x80000007"
 				TitleName="XBMC Debug"/>
 		</Configuration>
@@ -132,7 +132,7 @@
 				InsertFile=".\media\dsstdfx.bin,dsstdfx,r"
 				NoLibWarn="TRUE"
 				NoPreload="LIBSMB;ISO9660;LIBHTTP;LIBMP4;PLATINUM;LCODE"
-				TitleID="0xFACE008"
+				TitleID="0x584F4449"
 				MediaTypes="0x80000007"
 				TitleName="XBMC Profile"/>
 		</Configuration>
@@ -196,7 +196,7 @@
 				InsertFile=".\media\dsstdfx.bin,dsstdfx,r"
 				NoLibWarn="TRUE"
 				NoPreload="LIBSMB;ISO9660;LIBHTTP;LIBMP4;PLATINUM;LCODE"
-				TitleID="0xFACE008"
+				TitleID="0x584F4449"
 				MediaTypes="0x80000007"
 				TitleName="XBMC Profile_FastCap"/>
 		</Configuration>
@@ -259,7 +259,7 @@ bundler xbelogo\saveimage.rdf -o xbelogo\saveimage.xbx
 				InsertFile=".\media\dsstdfx.bin,dsstdfx,r"
 				FormatUD="TRUE"
 				NoPreload="LIBSMB;ISO9660;LIBHTTP;LIBMP4;PLATINUM;LCODE"
-				TitleID="0xFACE008"
+				TitleID="0x584F4449"
 				MediaTypes="0x80000007"
 				TitleName="XBMC"
 				TitleImage="$(ProjectDir)xbelogo\titleimage.xbx"
@@ -320,7 +320,7 @@ bundler xbelogo\saveimage.rdf -o xbelogo\saveimage.xbx
 				StackSize="0x80000"
 				InsertFile=".\media\dsstdfx.bin,dsstdfx,r"
 				NoPreload="LIBSMB;ISO9660;LIBHTTP;LIBMP4;PLATINUM;LCODE"
-				TitleID="0xFACE008"
+				TitleID="0x584F4449"
 				MediaTypes="0x80000007"
 				TitleName="XBMC"/>
 		</Configuration>
@@ -379,7 +379,7 @@ bundler xbelogo\saveimage.rdf -o xbelogo\saveimage.xbx
 				InsertFile=".\media\dsstdfx.bin,dsstdfx,r"
 				NoLibWarn="TRUE"
 				NoPreload="LIBSMB;ISO9660;LIBHTTP;LIBMP4;PLATINUM;LCODE"
-				TitleID="0xFACE008"
+				TitleID="0x584F4449"
 				MediaTypes="0x80000007"
 				TitleName="XBMC"/>
 		</Configuration>
