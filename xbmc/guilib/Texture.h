@@ -43,6 +43,9 @@ class IImage;
 class CTexture
 {
 public:
+  // CPU_PIXELS is for image processing only. It has no Direct3D texture object.
+  enum Storage { GPU_TEXTURE, CPU_PIXELS };
+
   CTexture(unsigned int width = 0, unsigned int height = 0, unsigned int format = XB_FMT_A8R8G8B8,
            IDirect3DTexture8* texture = NULL, IDirect3DPalette8* palette = NULL, bool packed = false);
   virtual ~CTexture();
@@ -57,12 +60,14 @@ public:
    \param idealWidth the ideal width of the texture (defaults to 0, no ideal width).
    \param idealHeight the ideal height of the texture (defaults to 0, no ideal height).
    \param autoRotate whether the textures should be autorotated based on EXIF information (defaults to false).
+   \param storage destination for decoded BGRA pixels.
    \return a CTexture pointer to the created texture - NULL if the texture failed to load.
    */
   static boost::movelib::unique_ptr<CTexture> LoadFromFile(const std::string& texturePath,
                                                           unsigned int idealWidth = 0,
                                                           unsigned int idealHeight = 0,
-                                                          bool autoRotate = false);
+                                                          bool autoRotate = false,
+                                                          Storage storage = GPU_TEXTURE);
 
   /*! \brief Load a texture from a file in memory
    Loads a texture from a file in memory, restricting in size if needed based on maxHeight and maxWidth.
@@ -122,9 +127,9 @@ private:
 
   bool LockTexture();
   bool CreateAndLockLinearTexture(unsigned int width, unsigned int height);
+  void FreeCpuPixels();
   bool LoadDDS(const std::string& path);
-  bool LoadFromImage(IImage& image, unsigned char* buffer, size_t size,
-                     unsigned int maxWidth, unsigned int maxHeight, bool autoRotate);
+  bool LoadFromImage(IImage& image, bool autoRotate, Storage storage);
 
   unsigned int m_imageWidth;
   unsigned int m_imageHeight;
@@ -136,13 +141,14 @@ private:
   IDirect3DTexture8* m_texture;
   IDirect3DPalette8* m_palette;
 
-  // Xbox texture storage remains mapped after UnlockRect.
+  // Xbox textures stay mapped after UnlockRect. Only CPU buffers are owned here.
   unsigned char* m_pixels;
   unsigned int m_format;
   unsigned int m_pitch;
   unsigned int m_size;
   int m_orientation;
   bool m_hasAlpha;
+  bool m_ownsPixels;
   // Linear Xbox textures use pixel coordinates.
   bool m_texCoordsArePixels;
   // true if texture is loaded from .XPR

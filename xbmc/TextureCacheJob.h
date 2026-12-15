@@ -96,13 +96,14 @@ private:
    \param width the desired maximum width.
    \param height the desired maximum height.
    \param additional_info extra info for loading, such as whether to flip horizontally.
+   \param forCache apply the artwork cache limits before decoding ordinary images.
    \return a pointer to a CTexture object, NULL if failed.
    */
   static boost::movelib::unique_ptr<CTexture> LoadImage(const std::string& image,
                                              unsigned int width,
                                              unsigned int height,
                                              const std::string& additional_info,
-                                             bool requirePixels = false);
+                                             bool forCache);
 
   std::string    m_cachePath;
 };

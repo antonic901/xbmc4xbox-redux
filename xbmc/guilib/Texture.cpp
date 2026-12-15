@@ -35,11 +35,21 @@
 #include <boost/move/make_unique.hpp>
 #include <climits>
 #include <cstring>
-#include <vector>
+#include <malloc.h>
+
+namespace
+{
+void LimitImageSize(unsigned int& width, unsigned int& height)
+{
+  const unsigned int limit = CServiceBroker::GetWinSystem()->GetGfxContext().GetMaxTextureSize();
+  width = width ? std::min(width, limit) : limit;
+  height = height ? std::min(height, limit) : limit;
+}
+}
 
 CTexture::CTexture(unsigned int width, unsigned int height, unsigned int format,
                    IDirect3DTexture8* texture, IDirect3DPalette8* palette, bool packed)
-  : m_texture(texture), m_palette(palette), m_hasAlpha(true), m_packed(packed)
+  : m_texture(texture), m_palette(palette), m_hasAlpha(true), m_ownsPixels(false), m_packed(packed)
 {
   Allocate(width, height, format);
   if (m_texture)
@@ -48,6 +58,8 @@ CTexture::CTexture(unsigned int width, unsigned int height, unsigned int format,
 
 CTexture::~CTexture()
 {
+  FreeCpuPixels();
+
   if (m_packed)
   {
     if (m_texture)
@@ -84,12 +96,22 @@ boost::movelib::unique_ptr<CTexture> CTexture::CreateTexture(unsigned int width,
   return boost::movelib::make_unique<CTexture>(width, height, format);
 }
 
+void CTexture::FreeCpuPixels()
+{
+  if (m_ownsPixels)
+  {
+    _aligned_free(m_pixels);
+    m_ownsPixels = false;
+  }
+  m_pixels = NULL;
+}
+
 void CTexture::Allocate(unsigned int width, unsigned int height, unsigned int format)
 {
+  FreeCpuPixels();
   m_imageWidth = m_originalWidth = width;
   m_imageHeight = m_originalHeight = height;
   m_format = format;
-  m_pixels = NULL;
   m_pitch = 0;
   m_size = 0;
   m_orientation = 0;
@@ -151,9 +173,12 @@ bool CTexture::CreateAndLockLinearTexture(unsigned int width, unsigned int heigh
 boost::movelib::unique_ptr<CTexture> CTexture::LoadFromFile(const std::string& texturePath,
                                                             unsigned int idealWidth,
                                                             unsigned int idealHeight,
-                                                            bool autoRotate)
+                                                            bool autoRotate,
+                                                            Storage storage)
 {
-  if (CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_useDDSFanart)
+  // Image processing needs BGRA pixels and cannot consume a DXT1 sidecar.
+  if (storage == GPU_TEXTURE &&
+      CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_useDDSFanart)
   {
     const std::string ddsPath = URIUtils::ReplaceExtension(texturePath, ".dds");
     if (XFILE::CFile::Exists(ddsPath))
@@ -166,15 +191,11 @@ boost::movelib::unique_ptr<CTexture> CTexture::LoadFromFile(const std::string& t
     }
   }
 
-  XFILE::CFile file;
-  std::vector<uint8_t> buffer;
-  if (file.LoadFile(texturePath, buffer) <= 0)
-    return boost::movelib::unique_ptr<CTexture>();
-
+  LimitImageSize(idealWidth, idealHeight);
   boost::movelib::unique_ptr<IImage> image(ImageFactory::CreateLoader(texturePath));
   boost::movelib::unique_ptr<CTexture> texture = CreateTexture();
-  if (image && texture->LoadFromImage(*image, &buffer[0], buffer.size(), idealWidth, idealHeight,
-                                      autoRotate))
+  if (image && image->LoadImageFromFile(texturePath, idealWidth, idealHeight) &&
+      texture->LoadFromImage(*image, autoRotate, storage))
     return boost::move(texture);
 
   CLog::Log(LOGDEBUG, "Could not load texture %s", CURL::GetRedacted(texturePath).c_str());
@@ -187,34 +208,44 @@ boost::movelib::unique_ptr<CTexture> CTexture::LoadFromFileInMemory(unsigned cha
                                                                     unsigned int idealWidth,
                                                                     unsigned int idealHeight)
 {
-  if (!buffer || !bufferSize)
+  if (!buffer || !bufferSize || bufferSize > INT_MAX)
     return boost::movelib::unique_ptr<CTexture>();
 
+  LimitImageSize(idealWidth, idealHeight);
   boost::movelib::unique_ptr<IImage> image(ImageFactory::CreateLoaderFromMimeType(mimeType));
   boost::movelib::unique_ptr<CTexture> texture = CreateTexture();
-  if (image && texture->LoadFromImage(*image, buffer, bufferSize, idealWidth, idealHeight, false))
+  if (image && image->LoadImageFromMemory(buffer, bufferSize, idealWidth, idealHeight) &&
+      texture->LoadFromImage(*image, false, GPU_TEXTURE))
     return boost::move(texture);
 
   return boost::movelib::unique_ptr<CTexture>();
 }
 
-bool CTexture::LoadFromImage(IImage& image, unsigned char* buffer, size_t size,
-                             unsigned int maxWidth, unsigned int maxHeight, bool autoRotate)
+bool CTexture::LoadFromImage(IImage& image, bool autoRotate, Storage storage)
 {
-  CGraphicContext& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
-  const unsigned int limit = gfx.GetMaxTextureSize();
-  maxWidth = maxWidth ? std::min(maxWidth, limit) : limit;
-  maxHeight = maxHeight ? std::min(maxHeight, limit) : limit;
-  if (!image.LoadImageFromMemory(buffer, size, maxWidth, maxHeight) ||
-      !image.Width() || !image.Height() || image.Width() > maxWidth || image.Height() > maxHeight)
-    return false;
-
-  if (!CreateAndLockLinearTexture(image.Width(), image.Height()))
+  if (storage == CPU_PIXELS)
+  {
+    // The thumbnail encoder reads these pixels on the CPU. Xbox texture memory
+    // is write-combined, so decode into cacheable RAM with swscale's alignment.
+    if (!image.Width() || !image.Height() || image.Width() > (INT_MAX - 31) / 4)
+      return false;
+    Allocate(image.Width(), image.Height(), XB_FMT_A8R8G8B8);
+    m_pitch = (m_imageWidth * 4 + 31) & ~31U;
+    if (m_imageHeight > (INT_MAX - 32) / m_pitch)
+      return false;
+    m_size = m_pitch * m_imageHeight;
+    m_pixels = static_cast<unsigned char*>(_aligned_malloc(m_size + 32, 32));
+    if (!m_pixels)
+      return false;
+    m_ownsPixels = true;
+  }
+  else if (!CreateAndLockLinearTexture(image.Width(), image.Height()))
     return false;
 
   // The Xbox linear surface can have padding at the end of each scanline.
   const bool decoded = image.Decode(m_pixels, m_imageWidth, m_imageHeight, m_pitch, m_format);
-  m_texture->UnlockRect(0);
+  if (m_texture)
+    m_texture->UnlockRect(0);
   if (!decoded)
     return false;
 

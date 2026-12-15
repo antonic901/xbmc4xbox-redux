@@ -25,6 +25,7 @@
 #include "utils/URIUtils.h"
 #include "utils/log.h"
 
+#include <algorithm>
 #include <cstdlib>
 #include <cstring>
 #include <exception>
@@ -169,7 +170,7 @@ bool CTextureCacheJob::ResizeTexture(const std::string &url, uint8_t* &result, s
   if (image.empty())
     return false;
 
-  boost::movelib::unique_ptr<CTexture> texture = LoadImage(image, width, height, additional_info, true);
+  boost::movelib::unique_ptr<CTexture> texture = LoadImage(image, width, height, additional_info, false);
   if (texture == NULL)
     return false;
 
@@ -226,7 +227,7 @@ boost::movelib::unique_ptr<CTexture> CTextureCacheJob::LoadImage(const std::stri
                                                       unsigned int width,
                                                       unsigned int height,
                                                       const std::string& additional_info,
-                                                      bool requirePixels)
+                                                      bool forCache)
 {
   if (!additional_info.empty())
   {
@@ -241,12 +242,36 @@ boost::movelib::unique_ptr<CTexture> CTextureCacheJob::LoadImage(const std::stri
   file.FillInMimeType();
   if (!(file.IsPicture() && !(file.IsZIP() || file.IsRAR() || file.IsCBR() || file.IsCBZ() ))
       && !StringUtils::StartsWithNoCase(file.GetMimeType(), "image/") && !StringUtils::EqualsNoCase(file.GetMimeType(), "application/octet-stream")) // ignore non-pictures
-    return NULL;
+    return boost::movelib::unique_ptr<CTexture>();
 
+  if (forCache)
+  {
+    // Before reading the header we don't know whether this is 16:9 fanart.
+    // Bound the first decode by the larger cache size so JPEG can use lowres.
+    // Leave custom scaling filters and the final aspect/rotation to CPicture.
+    const boost::shared_ptr<CAdvancedSettings> settings =
+        CServiceBroker::GetSettingsComponent()->GetAdvancedSettings();
+    const unsigned int maxHeight = std::max(settings->m_imageRes, settings->m_fanartRes);
+    if (maxHeight && settings->m_imageScalingAlgorithm == CPictureScalingAlgorithm::Bicubic)
+    {
+      const unsigned int maxWidth = maxHeight * 16 / 9;
+      width = width ? std::min(width, maxWidth) : maxWidth;
+      height = height ? std::min(height, maxHeight) : maxHeight;
+    }
+  }
+
+  const bool autoRotate =
+      CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("pictures.useexifrotation");
+#ifdef _XBOX
+  // CacheTexture reloads the finished image for display on Xbox.
+  const CTexture::Storage storage = CTexture::CPU_PIXELS;
+#else
+  const CTexture::Storage storage = CTexture::GPU_TEXTURE;
+#endif
   boost::movelib::unique_ptr<CTexture> texture =
-      CTexture::LoadFromFile(image, width, height, CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("pictures.useexifrotation"));
+      CTexture::LoadFromFile(image, width, height, autoRotate, storage);
   if (!texture)
-    return NULL;
+    return boost::movelib::unique_ptr<CTexture>();
 
   // EXIF bits are interpreted as: <flipXY><flipY*flipX><flipX>
   // where to undo the operation we apply them in reverse order <flipX>*<flipY*flipX>*<flipXY>

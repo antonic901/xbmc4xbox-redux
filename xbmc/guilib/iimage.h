@@ -17,6 +17,9 @@ public:
 
   virtual ~IImage() {}
 
+  //! Load the first frame, releasing the file data as soon as the decoder permits.
+  virtual bool LoadImageFromFile(const std::string& path, unsigned int width, unsigned int height)=0;
+
   /*!
    \brief Load an image from memory with the format m_strMimeType to determine it's size and orientation
    \param buffer The memory location where the image data can be found

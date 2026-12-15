@@ -8,6 +8,7 @@
 
 #include "FFmpegImage.h"
 
+#include "filesystem/File.h"
 #include "guilib/XBTF.h"
 #include "pictures/ExifParse.h"
 #include "utils/log.h"
@@ -106,6 +107,11 @@ void ReadJpegHeader(const uint8_t* data, size_t size, unsigned int maxWidth, uns
     {
       const unsigned int height = CExifParse::Get16(segment + 3);
       const unsigned int width = CExifParse::Get16(segment + 5);
+      // Standard 4:2:0 stills (including our cached JPEGs) need no motion
+      // compensation border. Keep FFmpeg's padding for other sampling layouts.
+      if (segment[9] == 0x22)
+        context.flags |= CODEC_FLAG_EMU_EDGE;
+
       while (context.lowres < 3 &&
              ((maxWidth && (width >> (context.lowres + 1)) >= maxWidth) ||
               (maxHeight && (height >> (context.lowres + 1)) >= maxHeight)))
@@ -200,16 +206,41 @@ void CFFmpegImage::CloseInput()
     m_dllAvFormat.avformat_close_input(&m_fctx);
   if (m_ioctx)
     m_dllAvUtil.av_freep(&m_ioctx);
+  std::vector<uint8_t>().swap(m_fileBuffer);
 
   m_width = m_height = m_originalWidth = m_originalHeight = m_orientation = 0;
   m_hasAlpha = false;
 }
 
+bool CFFmpegImage::LoadImageFromFile(const std::string& path, unsigned int width, unsigned int height)
+{
+  CloseInput();
+  const ssize_t size = XFILE::CFile().LoadFile(path, m_fileBuffer, FF_INPUT_BUFFER_PADDING_SIZE);
+  if (size <= 0 || !OpenInput(&m_fileBuffer[0], size, width, height, true))
+  {
+    CloseInput();
+    return false;
+  }
+  return LoadFirstFrame(width, height);
+}
+
 bool CFFmpegImage::LoadImageFromMemory(unsigned char* buffer, unsigned int bufSize,
                                       unsigned int width, unsigned int height)
 {
-  if (!Initialize(buffer, bufSize, width, height) || !ExtractFrame())
+  return Initialize(buffer, bufSize, width, height) && LoadFirstFrame(width, height);
+}
+
+bool CFFmpegImage::LoadFirstFrame(unsigned int width, unsigned int height)
+{
+  if (!ExtractFrame())
+  {
+    CloseInput();
     return false;
+  }
+
+  // Only the GIF demuxer keeps reading from the file after the first frame.
+  if (!m_fctx)
+    std::vector<uint8_t>().swap(m_fileBuffer);
 
   // The texture is allocated before Decode, so report the fitted size now.
   FitToBounds(m_width, m_height, width, height);
@@ -247,6 +278,12 @@ bool CFFmpegImage::Initialize(unsigned char* buffer, size_t bufSize,
                               unsigned int width, unsigned int height)
 {
   CloseInput();
+  return OpenInput(buffer, bufSize, width, height, false);
+}
+
+bool CFFmpegImage::OpenInput(unsigned char* buffer, size_t bufSize, unsigned int width,
+                            unsigned int height, bool padded)
+{
   if (!buffer || !bufSize || bufSize > INT_MAX - FF_INPUT_BUFFER_PADDING_SIZE)
     return false;
 
@@ -270,11 +307,20 @@ bool CFFmpegImage::Initialize(unsigned char* buffer, size_t bufSize,
   }
   else
   {
-    // A complete still image is one packet. av_new_packet supplies the zero
-    // padding required by the bitstream readers even for unpadded input.
-    if (m_dllAvCodec.av_new_packet(&m_inputPacket, (int)bufSize) < 0)
-      return false;
-    memcpy(m_inputPacket.data, buffer, bufSize);
+    if (padded)
+    {
+      // Borrow the padded file until avcodec_decode_video2 returns.
+      m_dllAvCodec.av_init_packet(&m_inputPacket);
+      m_inputPacket.data = buffer;
+      m_inputPacket.size = (int)bufSize;
+    }
+    else
+    {
+      // External buffers need not have FF_INPUT_BUFFER_PADDING_SIZE trailing zeros.
+      if (m_dllAvCodec.av_new_packet(&m_inputPacket, (int)bufSize) < 0)
+        return false;
+      memcpy(m_inputPacket.data, buffer, bufSize);
+    }
     m_codec_ctx = m_dllAvCodec.avcodec_alloc_context3(codec);
     if (m_codec_ctx && id == AV_CODEC_ID_MJPEG)
       ReadJpegHeader(buffer, bufSize, width, height, *m_codec_ctx, m_orientation);
@@ -344,7 +390,11 @@ bool CFFmpegImage::Scale(AVPixelFormat srcFormat, int srcWidth, int srcHeight,
                          int dstWidth, int dstHeight, uint8_t** dst, int* dstStride)
 {
   // With odd RGB widths, swscale 2 otherwise pairs the last pixel with row padding.
-  const int flags = SWS_BICUBIC | ((srcWidth & 1) ? SWS_FULL_CHR_H_INP : 0);
+  int flags = SWS_BICUBIC | ((srcWidth & 1) ? SWS_FULL_CHR_H_INP : 0);
+  // swscale 2's unscaled YUV-to-RGB shortcut skips the last odd pixel.
+  if ((dstWidth & 1) && !(dstHeight & 1) && dstFormat == AV_PIX_FMT_BGRA &&
+      dstWidth == srcWidth && dstHeight == srcHeight)
+    flags |= SWS_ACCURATE_RND;
   SwsContext* context = m_dllSwScale.sws_getContext(srcWidth, srcHeight, srcFormat,
                                                    dstWidth, dstHeight, dstFormat,
                                                    flags, NULL, NULL, NULL);

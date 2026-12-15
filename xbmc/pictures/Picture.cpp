@@ -292,7 +292,8 @@ boost::movelib::unique_ptr<CTexture> CPicture::CreateTiledThumb(const std::vecto
     int y = i / num_across;
     // load in the image
     unsigned int width = tile_width - 2 * tile_gap, height = tile_height - 2 * tile_gap;
-    boost::movelib::unique_ptr<CTexture> texture = CTexture::LoadFromFile(files[i], width, height, true);
+    boost::movelib::unique_ptr<CTexture> texture =
+        CTexture::LoadFromFile(files[i], width, height, true, CTexture::CPU_PIXELS);
     if (texture && texture->GetWidth() && texture->GetHeight())
     {
       GetScale(texture->GetWidth(), texture->GetHeight(), width, height);
@@ -472,7 +473,8 @@ bool CPicture::Rotate90CCW(boost::movelib::unique_ptr<uint32_t[]>& pixels,
                            unsigned int& height,
                            unsigned int& stridePixels)
 {
-  boost::movelib::unique_ptr<uint32_t[]> dest = boost::movelib::make_unique<uint32_t[]>(width * height * 4);
+  // One uint32_t per pixel, plus 32 bytes for swscale at the end of the last row.
+  boost::movelib::unique_ptr<uint32_t[]> dest = boost::movelib::make_unique<uint32_t[]>(width * height + 8);
   unsigned int d_height = width, d_width = height;
   for (unsigned int y = 0; y < d_height; y++)
   {
@@ -495,7 +497,7 @@ bool CPicture::Rotate270CCW(boost::movelib::unique_ptr<uint32_t[]>& pixels,
                             unsigned int& height,
                             unsigned int& stridePixels)
 {
-  boost::movelib::unique_ptr<uint32_t[]> dest = boost::movelib::make_unique<uint32_t[]>(width * height * 4);
+  boost::movelib::unique_ptr<uint32_t[]> dest = boost::movelib::make_unique<uint32_t[]>(width * height + 8);
   unsigned int d_height = width, d_width = height;
   for (unsigned int y = 0; y < d_height; y++)
   {
@@ -520,7 +522,7 @@ bool CPicture::Transpose(boost::movelib::unique_ptr<uint32_t[]>& pixels,
                          unsigned int& height,
                          unsigned int& stridePixels)
 {
-  boost::movelib::unique_ptr<uint32_t[]> dest = boost::movelib::make_unique<uint32_t[]>(width * height * 4);
+  boost::movelib::unique_ptr<uint32_t[]> dest = boost::movelib::make_unique<uint32_t[]>(width * height + 8);
   unsigned int d_height = width, d_width = height;
   for (unsigned int y = 0; y < d_height; y++)
   {
@@ -544,7 +546,7 @@ bool CPicture::TransposeOffAxis(boost::movelib::unique_ptr<uint32_t[]>& pixels,
                                 unsigned int& height,
                                 unsigned int& stridePixels)
 {
-  boost::movelib::unique_ptr<uint32_t[]> dest = boost::movelib::make_unique<uint32_t[]>(width * height * 4);
+  boost::movelib::unique_ptr<uint32_t[]> dest = boost::movelib::make_unique<uint32_t[]>(width * height + 8);
   unsigned int d_height = width, d_width = height;
   for (unsigned int y = 0; y < d_height; y++)
   {

@@ -14,6 +14,7 @@
 
 #include <stdint.h>
 #include <boost/shared_ptr.hpp>
+#include <vector>
 
 class Frame
 {
@@ -41,6 +42,7 @@ public:
   explicit CFFmpegImage(const std::string& strMimeType);
   virtual ~CFFmpegImage();
 
+  virtual bool LoadImageFromFile(const std::string& path, unsigned int width, unsigned int height);
   virtual bool LoadImageFromMemory(unsigned char* buffer, unsigned int bufSize,
                                    unsigned int width, unsigned int height);
   virtual bool Decode(unsigned char * const pixels, unsigned int width, unsigned int height,
@@ -63,6 +65,9 @@ private:
   CFFmpegImage& operator=(const CFFmpegImage&);
 
   bool LoadLibraries();
+  bool OpenInput(unsigned char* buffer, size_t bufSize, unsigned int width, unsigned int height,
+                 bool padded);
+  bool LoadFirstFrame(unsigned int width, unsigned int height);
   bool OpenGif(unsigned char* buffer, int size);
   void CloseInput();
   bool ExtractFrame();
@@ -76,6 +81,7 @@ private:
   DllAvFormat m_dllAvFormat;
   DllSwScale m_dllSwScale;
 
+  std::vector<uint8_t> m_fileBuffer;
   AVIOContext* m_ioctx;
   AVFormatContext* m_fctx;
   AVCodecContext* m_codec_ctx;

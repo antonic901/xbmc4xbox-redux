@@ -989,13 +989,13 @@ const std::vector<std::string> CFile::GetPropertyValues(XFILE::FileProperty type
   return m_pFile->GetPropertyValues(type, name);
 }
 
-ssize_t CFile::LoadFile(const std::string& filename, std::vector<uint8_t>& outputBuffer)
+ssize_t CFile::LoadFile(const std::string& filename, std::vector<uint8_t>& outputBuffer, size_t padding)
 {
   const CURL pathToUrl(filename);
-  return LoadFile(pathToUrl, outputBuffer);
+  return LoadFile(pathToUrl, outputBuffer, padding);
 }
 
-ssize_t CFile::LoadFile(const CURL& file, std::vector<uint8_t>& outputBuffer)
+ssize_t CFile::LoadFile(const CURL& file, std::vector<uint8_t>& outputBuffer, size_t padding)
 try
 {
   static const size_t max_file_size = 0x7FFFFFFF;
@@ -1026,27 +1026,30 @@ try
   than max_chunk_size.
   */
   int64_t filesize = GetLength();
-  if (filesize > (int64_t)max_file_size)
+  if (padding > max_file_size || filesize > (int64_t)(max_file_size - padding))
     return 0; /* file is too large for this function */
 
   size_t chunksize = (filesize > 0) ? static_cast<size_t>(filesize + 1)
                                     : static_cast<size_t>(DetermineChunkSize(GetChunkSize(),
                                                                              min_chunk_size));
   size_t total_read = 0;
+  size_t capacity = 0;
   while (true)
   {
-    if (total_read == outputBuffer.size())
+    if (total_read == capacity)
     { // (re)alloc
-      if (outputBuffer.size() + chunksize > max_file_size)
+      if (chunksize > max_file_size - padding - capacity)
       {
         outputBuffer.clear();
         return -1;
       }
-      outputBuffer.resize(outputBuffer.size() + chunksize);
+      // Reserve the decoder padding up front so adding it at EOF cannot copy the file.
+      capacity += chunksize;
+      outputBuffer.resize(capacity + padding);
       if (chunksize < max_chunk_size)
         chunksize *= 2;
     }
-    ssize_t read = Read(&outputBuffer[0] + total_read, outputBuffer.size() - total_read);
+    ssize_t read = Read(&outputBuffer[0] + total_read, capacity - total_read);
     if (read < 0)
     {
       outputBuffer.clear();
@@ -1057,7 +1060,9 @@ try
       break;
   }
 
-  outputBuffer.resize(total_read);
+  outputBuffer.resize(total_read + padding);
+  if (padding)
+    memset(&outputBuffer[total_read], 0, padding);
 
   return total_read;
 }
