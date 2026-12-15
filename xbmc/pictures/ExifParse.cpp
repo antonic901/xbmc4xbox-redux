@@ -231,6 +231,35 @@ int CExifParse::Get32(const void* const Long, const bool motorolaOrder)
     }
 }
 
+// Only inspect the first TIFF directory. A thumbnail can have its own orientation.
+unsigned int CExifParse::GetOrientation(const unsigned char* data, unsigned int size)
+{
+  if (!data || size < 10)
+    return 0;
+  const bool bigEndian = !memcmp(data, "MM\0\x2a", 4);
+  if (!bigEndian && memcmp(data, "II\x2a\0", 4))
+    return 0;
+
+  const unsigned int offset = Get32(data + 4, bigEndian);
+  if (offset < 8 || offset > size - 2)
+    return 0;
+
+  const unsigned int count = Get16(data + offset, bigEndian);
+  if (count > (size - offset - 2) / 12)
+    return 0;
+  const uint8_t* entry = data + offset + 2;
+  for (unsigned int i = 0; i < count; ++i, entry += 12)
+  {
+    if (Get16(entry, bigEndian) == TAG_ORIENTATION &&
+        Get16(entry + 2, bigEndian) == FMT_USHORT && Get32(entry + 4, bigEndian) == 1)
+    {
+      const unsigned int orientation = Get16(entry + 8, bigEndian);
+      return orientation <= 8 ? orientation : 0;
+    }
+  }
+  return 0;
+}
+
 //--------------------------------------------------------------------------
 // It appears that CStdString constructor replaces "\n" with "\r\n" which results
 // in "\r\r\n" if there already is "\r\n", which in turn results in corrupted

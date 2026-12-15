@@ -204,7 +204,7 @@ void CTextureMap::Add(boost::movelib::unique_ptr<CTexture> texture, int delay)
 {
   if (texture)
 #ifdef HAS_XBOX_D3D
-    m_memUsage += sizeof(CTexture) + (texture->GetPitch() * texture->GetRows()); // This is equal to D3DSURFACE_DESC.Size
+    m_memUsage += sizeof(CTexture) + texture->GetSize();
 #else
     m_memUsage += sizeof(CTexture) + (texture->GetTextureWidth() * texture->GetTextureHeight() * 4);
 #endif

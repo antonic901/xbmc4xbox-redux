@@ -53,7 +53,8 @@ public:
   virtual void ReleaseThumbnailBuffer();
 
   // Keep the input buffer alive while reading animated GIF frames.
-  bool Initialize(unsigned char* buffer, size_t bufSize);
+  bool Initialize(unsigned char* buffer, size_t bufSize,
+                  unsigned int width = 0, unsigned int height = 0);
 
   boost::shared_ptr<Frame> ReadFrame();
 

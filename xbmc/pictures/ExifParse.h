@@ -8,6 +8,7 @@ class CExifParse
     CExifParse();
    ~CExifParse(void) {}
     bool Process(const unsigned char* const Data, const unsigned short length, ExifInfo_t *info);
+    static unsigned int GetOrientation(const unsigned char* data, unsigned int size);
     static int Get16(const void* const Short, const bool motorolaOrder=true);
     static int Get32(const void* const Long,  const bool motorolaOrder=true);
 

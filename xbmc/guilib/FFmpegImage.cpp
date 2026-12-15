@@ -9,6 +9,7 @@
 #include "FFmpegImage.h"
 
 #include "guilib/XBTF.h"
+#include "pictures/ExifParse.h"
 #include "utils/log.h"
 
 #include <climits>
@@ -51,6 +52,67 @@ AVCodecID ImageCodec(const uint8_t* data, size_t size, const std::string& mime)
   if (mime == "image/tga" || mime == "image/x-tga")
     return AV_CODEC_ID_TARGA;
   return AV_CODEC_ID_NONE;
+}
+
+void FitToBounds(unsigned int& width, unsigned int& height,
+                 unsigned int maxWidth, unsigned int maxHeight)
+{
+  const double ratio = static_cast<double>(width) / height;
+  if (maxHeight && height > maxHeight)
+  {
+    height = maxHeight;
+    width = static_cast<unsigned int>(height * ratio + 0.5);
+  }
+  if (maxWidth && width > maxWidth)
+  {
+    width = maxWidth;
+    height = static_cast<unsigned int>(width / ratio + 0.5);
+  }
+  if (!width)
+    width = 1;
+  if (!height)
+    height = 1;
+}
+
+void ReadJpegHeader(const uint8_t* data, size_t size, unsigned int maxWidth, unsigned int maxHeight,
+                    AVCodecContext& context, unsigned int& orientation)
+{
+  if (size < 2 || data[0] != 0xff || data[1] != M_SOI)
+    return;
+
+  size_t pos = 2;
+  while (pos < size && data[pos] == 0xff)
+  {
+    while (pos < size && data[pos] == 0xff)
+      ++pos;
+    if (size - pos < 3)
+      break;
+    const uint8_t marker = data[pos++];
+    if (marker == M_SOS || marker == M_EOI)
+      break;
+    const uint8_t* segment = data + pos;
+    const unsigned int length = CExifParse::Get16(segment);
+    if (length < 2 || length > size - pos)
+      break;
+
+    // FFmpeg 1.2 does not expose JPEG EXIF metadata.
+    if (marker == M_EXIF && length >= 8 && !memcmp(segment + 2, "Exif\0\0", 6))
+      orientation = CExifParse::GetOrientation(segment + 8, length - 8);
+
+    // Decode large JPEGs at 1/2, 1/4 or 1/8 resolution to save Xbox RAM.
+    // The MJPEG decoder only supports lowres with standard subsampling.
+    if ((marker == M_SOF0 || marker == M_SOF2) && length >= 17 && segment[2] == 8 &&
+        segment[7] == 3 && segment[12] == 0x11 && segment[15] == 0x11)
+    {
+      const unsigned int height = CExifParse::Get16(segment + 3);
+      const unsigned int width = CExifParse::Get16(segment + 5);
+      while (context.lowres < 3 &&
+             ((maxWidth && (width >> (context.lowres + 1)) >= maxWidth) ||
+              (maxHeight && (height >> (context.lowres + 1)) >= maxHeight)))
+        ++context.lowres;
+    }
+    pos += length;
+  }
 }
 
 bool ValidSurface(unsigned int width, unsigned int height, unsigned int pitch)
@@ -144,9 +206,14 @@ void CFFmpegImage::CloseInput()
 }
 
 bool CFFmpegImage::LoadImageFromMemory(unsigned char* buffer, unsigned int bufSize,
-                                      unsigned int /*width*/, unsigned int /*height*/)
+                                      unsigned int width, unsigned int height)
 {
-  return Initialize(buffer, bufSize) && ExtractFrame();
+  if (!Initialize(buffer, bufSize, width, height) || !ExtractFrame())
+    return false;
+
+  // The texture is allocated before Decode, so report the fitted size now.
+  FitToBounds(m_width, m_height, width, height);
+  return true;
 }
 
 bool CFFmpegImage::OpenGif(unsigned char* buffer, int size)
@@ -176,7 +243,8 @@ bool CFFmpegImage::OpenGif(unsigned char* buffer, int size)
   return m_codec_ctx != NULL;
 }
 
-bool CFFmpegImage::Initialize(unsigned char* buffer, size_t bufSize)
+bool CFFmpegImage::Initialize(unsigned char* buffer, size_t bufSize,
+                              unsigned int width, unsigned int height)
 {
   CloseInput();
   if (!buffer || !bufSize || bufSize > INT_MAX - FF_INPUT_BUFFER_PADDING_SIZE)
@@ -208,6 +276,8 @@ bool CFFmpegImage::Initialize(unsigned char* buffer, size_t bufSize)
       return false;
     memcpy(m_inputPacket.data, buffer, bufSize);
     m_codec_ctx = m_dllAvCodec.avcodec_alloc_context3(codec);
+    if (m_codec_ctx && id == AV_CODEC_ID_MJPEG)
+      ReadJpegHeader(buffer, bufSize, width, height, *m_codec_ctx, m_orientation);
     // FFmpeg 1.2 marks its native JPEG 2000 decoder as experimental.
     if (m_codec_ctx && id == AV_CODEC_ID_JPEG2000)
       m_codec_ctx->strict_std_compliance = FF_COMPLIANCE_EXPERIMENTAL;
@@ -248,8 +318,8 @@ bool CFFmpegImage::ExtractFrame()
     return false;
   }
 
-  m_originalWidth = m_width = m_pFrame->width;
-  m_originalHeight = m_height = m_pFrame->height;
+  m_originalWidth = m_width = m_codec_ctx->lowres ? m_codec_ctx->coded_width : m_pFrame->width;
+  m_originalHeight = m_height = m_codec_ctx->lowres ? m_codec_ctx->coded_height : m_pFrame->height;
   const AVPixFmtDescriptor* desc =
       m_dllAvUtil.av_pix_fmt_desc_get(static_cast<AVPixelFormat>(m_pFrame->format));
   m_hasAlpha = desc && (desc->flags & (PIX_FMT_ALPHA | PIX_FMT_PAL));
@@ -273,10 +343,11 @@ bool CFFmpegImage::Scale(AVPixelFormat srcFormat, int srcWidth, int srcHeight,
                          uint8_t** src, int* srcStride, AVPixelFormat dstFormat,
                          int dstWidth, int dstHeight, uint8_t** dst, int* dstStride)
 {
-  // libswscale 2 handles full-range JPEG when passed the YUVJ formats directly.
+  // With odd RGB widths, swscale 2 otherwise pairs the last pixel with row padding.
+  const int flags = SWS_BICUBIC | ((srcWidth & 1) ? SWS_FULL_CHR_H_INP : 0);
   SwsContext* context = m_dllSwScale.sws_getContext(srcWidth, srcHeight, srcFormat,
                                                    dstWidth, dstHeight, dstFormat,
-                                                   SWS_BICUBIC, NULL, NULL, NULL);
+                                                   flags, NULL, NULL, NULL);
   if (!context)
     return false;
 
@@ -298,33 +369,25 @@ bool CFFmpegImage::Decode(unsigned char* const pixels, unsigned int width, unsig
 bool CFFmpegImage::DecodeFrame(unsigned int width, unsigned int height, unsigned int pitch,
                                unsigned char* pixels)
 {
-  unsigned int w = m_originalWidth;
-  unsigned int h = m_originalHeight;
-  const double ratio = (double)w / h;
-  if (h > height)
+  unsigned int w = m_width;
+  unsigned int h = m_height;
+  if (w != width || h != height)
   {
-    h = height;
-    w = (unsigned int)(h * ratio + 0.5);
+    w = m_originalWidth;
+    h = m_originalHeight;
+    FitToBounds(w, h, width, height);
   }
-  if (w > width)
-  {
-    w = width;
-    h = (unsigned int)(w / ratio + 0.5);
-  }
-  if (!w)
-    w = 1;
-  if (!h)
-    h = 1;
 
   uint8_t* dst[4] = {pixels, NULL, NULL, NULL};
   int stride[4] = {(int)pitch, 0, 0, 0};
-  // Keep SIMD writes within the destination when rows lack alignment or padding.
-  const bool needsCopy = (reinterpret_cast<uintptr_t>(pixels) % 16) || (pitch % 16) || pitch != w * 4;
+  // swscale can write whole blocks of eight BGRA pixels. A padded Xbox
+  // surface already provides that space when we use the full image width.
+  const bool needsCopy = (reinterpret_cast<uintptr_t>(pixels) % 16) || (pitch % 32) || w != width;
   if (needsCopy && m_dllAvUtil.av_image_alloc(dst, stride, w, h, AV_PIX_FMT_BGRA, 32) < 0)
     return false;
 
-  bool success = Scale(static_cast<AVPixelFormat>(m_pFrame->format), m_originalWidth,
-                       m_originalHeight, m_pFrame->data, m_pFrame->linesize,
+  bool success = Scale(static_cast<AVPixelFormat>(m_pFrame->format), m_pFrame->width,
+                       m_pFrame->height, m_pFrame->data, m_pFrame->linesize,
                        AV_PIX_FMT_BGRA, w, h, dst, stride);
   if (needsCopy)
   {
