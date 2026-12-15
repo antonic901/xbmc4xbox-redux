@@ -9,7 +9,6 @@
 #pragma once
 
 #define DLL_PATH_LIBCURL "Q:\\system\\libcurl.dll"
-#define DLL_PATH_LIBIMAGE "Q:\\system\\ImageLib.dll"
 #define DLL_PATH_LIBEXIF "Q:\\system\\libexif.dll"
 #define DLL_PATH_LIBID3TAG "Q:\\system\\libid3tag.dll"
 
