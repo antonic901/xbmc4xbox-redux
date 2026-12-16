@@ -27,7 +27,7 @@ void CDiscordPresence::SendIdle()
     Send(IDLE_TITLE_ID);
 }
 
-void CDiscordPresence::SendShutdown()
+void CDiscordPresence::SendClear()
 {
   Send(IDLE_TITLE_ID);
 }
