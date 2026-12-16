@@ -322,16 +322,19 @@ void CNetwork::NetworkUp()
   strcpy(m_networkinfo.subnet, inet_ntoa(status.subnet));
   strcpy(m_networkinfo.gateway, inet_ntoa(status.gateway));
   strcpy(m_networkinfo.dhcpserver, "");
-  strcpy(m_networkinfo.DNS1, inet_ntoa(status.dns1));
-  strcpy(m_networkinfo.DNS2, inet_ntoa(status.dns2));
+  if (CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt("network.assignment") == NETWORK_INSIGNIA)
+  {
+    strcpy(m_networkinfo.DNS1, "46.101.64.175");
+    strcpy(m_networkinfo.DNS2, "8.8.8.8");
+  }
+  else
+  {
+    strcpy(m_networkinfo.DNS1, inet_ntoa(status.dns1));
+    strcpy(m_networkinfo.DNS2, inet_ntoa(status.dns2));
+  }
 
   m_networkinfo.DHCP = !(status.dhcp == 0);
 #endif
-
-  m_networkup = true;
-
-  CServiceBroker::GetAppMessenger()->PostMsg(TMSG_NETWORKMESSAGE, SERVICES_UP, 0);
-}
 
 /* update network state, call repeatedly while return value is XNET_GET_XNADDR_PENDING */
 DWORD CNetwork::UpdateState()
