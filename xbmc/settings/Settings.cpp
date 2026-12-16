@@ -242,6 +242,7 @@ const char* CSettings::SETTING_SERVICES_DISCORD = "services.discordpresence";
 const char* CSettings::SETTING_SERVICES_DISCORD_SERVER = "services.discordserver";
 const char* CSettings::SETTING_SERVICES_DISCORD_PORT = "services.discordport";
 const char* CSettings::SETTING_SERVICES_DISCORD_IDENTIFIER = "services.discordidentifier";
+const char* CSettings::SETTING_SERVICES_DISCORD_DASHBOARD = "services.discorddashboard";
 const char* CSettings::SETTING_SMB_WINSSERVER = "smb.winsserver";
 const char* CSettings::SETTING_SMB_WORKGROUP = "smb.workgroup";
 const char* CSettings::SETTING_VIDEOSCREEN_RESOLUTION = "videoscreen.resolution";
