@@ -336,6 +336,11 @@ void CNetwork::NetworkUp()
   m_networkinfo.DHCP = !(status.dhcp == 0);
 #endif
 
+  m_networkup = true;
+
+  CServiceBroker::GetAppMessenger()->PostMsg(TMSG_NETWORKMESSAGE, SERVICES_UP, 0);
+}
+
 /* update network state, call repeatedly while return value is XNET_GET_XNADDR_PENDING */
 DWORD CNetwork::UpdateState()
 {
