@@ -1587,8 +1587,7 @@ bool CApplication::Stop(int exitCode)
     CServiceBroker::GetAppMessenger()->Cleanup();
 
     // Discord Rich Presence: Clear current presence data before the network goes down
-    if (exitCode == EXITCODE_POWERDOWN)
-      CDiscordPresence::SendClear();
+    CDiscordPresence::SendClear();
 
     m_ServiceManager->GetNetwork().NetworkMessage(CNetwork::SERVICES_DOWN, 0);
 
