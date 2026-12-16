@@ -132,7 +132,7 @@ bool CPicture::ResizeTexture(const std::string &image, uint8_t *pixels, uint32_t
   uint32_t dest_width_aligned = ((dest_width + 15) & ~0x0f);
   uint32_t stride = dest_width_aligned * sizeof(uint32_t);
 
-  uint32_t* buffer = new uint32_t[dest_width_aligned * dest_height + 4];
+  uint32_t* buffer = new uint32_t[dest_width_aligned * dest_height + 8];
   if (!ScaleImage(pixels, width, height, pitch, AV_PIX_FMT_BGRA, (uint8_t*)buffer, dest_width,
                   dest_height, stride, AV_PIX_FMT_BGRA, scalingAlgorithm))
   {
@@ -210,7 +210,7 @@ bool CPicture::CacheTexture(uint8_t *pixels, uint32_t width, uint32_t height, ui
     uint32_t dest_width_aligned = ((dest_width + 15) & ~0x0f);
     uint32_t stride = dest_width_aligned * sizeof(uint32_t);
 
-    boost::movelib::unique_ptr<uint32_t[]> buffer = boost::movelib::make_unique<uint32_t[]>(dest_width_aligned * dest_height + 4);
+    boost::movelib::unique_ptr<uint32_t[]> buffer = boost::movelib::make_unique_definit<uint32_t[]>(dest_width_aligned * dest_height + 8);
     if (ScaleImage(pixels, width, height, pitch, AV_PIX_FMT_BGRA,
                    reinterpret_cast<uint8_t*>(buffer.get()), dest_width, dest_height, stride,
                    AV_PIX_FMT_BGRA, scalingAlgorithm))
@@ -442,7 +442,7 @@ bool CPicture::Rotate90CCW(boost::movelib::unique_ptr<uint32_t[]>& pixels,
                            unsigned int& height,
                            unsigned int& stridePixels)
 {
-  boost::movelib::unique_ptr<uint32_t[]> dest = boost::movelib::make_unique<uint32_t[]>(width * height * 4);
+  boost::movelib::unique_ptr<uint32_t[]> dest = boost::movelib::make_unique_definit<uint32_t[]>(width * height);
   unsigned int d_height = width, d_width = height;
   for (unsigned int y = 0; y < d_height; y++)
   {
@@ -465,7 +465,7 @@ bool CPicture::Rotate270CCW(boost::movelib::unique_ptr<uint32_t[]>& pixels,
                             unsigned int& height,
                             unsigned int& stridePixels)
 {
-  boost::movelib::unique_ptr<uint32_t[]> dest = boost::movelib::make_unique<uint32_t[]>(width * height * 4);
+  boost::movelib::unique_ptr<uint32_t[]> dest = boost::movelib::make_unique_definit<uint32_t[]>(width * height);
   unsigned int d_height = width, d_width = height;
   for (unsigned int y = 0; y < d_height; y++)
   {
@@ -490,7 +490,7 @@ bool CPicture::Transpose(boost::movelib::unique_ptr<uint32_t[]>& pixels,
                          unsigned int& height,
                          unsigned int& stridePixels)
 {
-  boost::movelib::unique_ptr<uint32_t[]> dest = boost::movelib::make_unique<uint32_t[]>(width * height * 4);
+  boost::movelib::unique_ptr<uint32_t[]> dest = boost::movelib::make_unique_definit<uint32_t[]>(width * height);
   unsigned int d_height = width, d_width = height;
   for (unsigned int y = 0; y < d_height; y++)
   {
@@ -514,7 +514,7 @@ bool CPicture::TransposeOffAxis(boost::movelib::unique_ptr<uint32_t[]>& pixels,
                                 unsigned int& height,
                                 unsigned int& stridePixels)
 {
-  boost::movelib::unique_ptr<uint32_t[]> dest = boost::movelib::make_unique<uint32_t[]>(width * height * 4);
+  boost::movelib::unique_ptr<uint32_t[]> dest = boost::movelib::make_unique_definit<uint32_t[]>(width * height);
   unsigned int d_height = width, d_width = height;
   for (unsigned int y = 0; y < d_height; y++)
   {

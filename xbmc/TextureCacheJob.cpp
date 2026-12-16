@@ -248,12 +248,12 @@ boost::movelib::unique_ptr<CTexture> CTextureCacheJob::LoadImage(const std::stri
   file.FillInMimeType();
   if (!(file.IsPicture() && !(file.IsZIP() || file.IsRAR() || file.IsCBR() || file.IsCBZ() ))
       && !StringUtils::StartsWithNoCase(file.GetMimeType(), "image/") && !StringUtils::EqualsNoCase(file.GetMimeType(), "application/octet-stream")) // ignore non-pictures
-    return NULL;
+    return boost::movelib::unique_ptr<CTexture>();
 
   boost::movelib::unique_ptr<CTexture> texture =
       CTexture::LoadFromFile(image, width, height, CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("pictures.useexifrotation"));
   if (!texture)
-    return NULL;
+    return boost::movelib::unique_ptr<CTexture>();
 
   // EXIF bits are interpreted as: <flipXY><flipY*flipX><flipX>
   // where to undo the operation we apply them in reverse order <flipX>*<flipY*flipX>*<flipXY>

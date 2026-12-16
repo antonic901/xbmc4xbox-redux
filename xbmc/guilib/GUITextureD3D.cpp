@@ -37,7 +37,7 @@ CGUITextureD3D* CGUITextureD3D::Clone() const
 
 void CGUITextureD3D::Begin(UTILS::COLOR::Color color)
 {
-  boost::shared_ptr<CTexture> texture = m_texture.m_textures[m_currentFrame];
+  const boost::shared_ptr<CTexture>& texture = m_texture.m_textures[m_currentFrame];
   LPDIRECT3DDEVICE8 p3DDevice = CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice();
 
   // Set state to render the image
@@ -124,9 +124,9 @@ void CGUITextureD3D::End()
     p3DDevice->SetPalette( 1, NULL);
 #endif
   // unset the texture and palette or the texture caching crashes because the runtime still has a reference
-  CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetTexture( 0, NULL );
+  p3DDevice->SetTexture( 0, NULL );
   if (m_diffuse.size())
-    CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetTexture( 1, NULL );
+    p3DDevice->SetTexture( 1, NULL );
 }
 
 void CGUITextureD3D::Draw(float *x, float *y, float *z, const CRect &texture, const CRect &diffuse, int orientation)
