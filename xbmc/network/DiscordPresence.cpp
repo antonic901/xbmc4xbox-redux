@@ -51,7 +51,12 @@ bool CDiscordPresence::Send(const std::string& strTitleId)
   addr.sin_addr.s_addr = inet_addr(server.c_str());
   if (addr.sin_addr.s_addr != INADDR_NONE)
   {
-    std::string json = StringUtils::Format("{\"id\":\"%s\"}", strTitleId.c_str());
+    std::string json;
+    if (settings->GetBool(CSettings::SETTING_SERVICES_DISCORD_IDENTIFIER))
+      json = StringUtils::Format("{\"xbox\": true, \"id\": \"%s\"}", strTitleId.c_str());
+    else
+      json = StringUtils::Format("{\"id\":\"%s\"}", strTitleId.c_str());
+
     int status = sendto(s, json.c_str(), static_cast<int>(json.size()), 0, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) > 0;
     if (status > 0)
     {
