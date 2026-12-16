@@ -440,6 +440,11 @@
           <default>false</default>
           <control type="toggle" />
         </setting>
+        <setting id="services.discordidentifier" type="boolean" label="38916" help="38917">
+          <level>1</level>
+          <default>false</default>
+          <control type="toggle" />
+        </setting>
         <setting id="services.discordserver" type="string" parent="services.discordpresence" label="38914" help="">
           <level>1</level>
           <default></default>
