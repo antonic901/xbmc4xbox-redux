@@ -31,10 +31,17 @@ public:
   /*! \brief Report the dashboard as idle at startup.
 
    Sends the idle title ID (FFFFFFFF) when Discord Rich Presence is enabled.
-   If the dashboard option is also enabled, sends the dashboard message
+   If the dashboard option is enabled, sends the dashboard message
    instead.
    */
   static void SendIdle();
+
+  /*! \brief Report the console as idle on system shutdown.
+
+   Sends the plain idle title ID (FFFFFFFF) when Discord Rich Presence
+   is enabled, regardless of the dashboard option.
+   */
+  static void SendClear();
 
 private:
   /*! \brief Send a title ID as JSON to the configured server over UDP.
