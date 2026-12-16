@@ -27,13 +27,9 @@ void CDiscordPresence::SendIdle()
     Send(IDLE_TITLE_ID);
 }
 
-void CDiscordPresence::SendIdle()
+void CDiscordPresence::SendShutdown()
 {
-  boost::shared_ptr<CSettings> settings = CServiceBroker::GetSettingsComponent()->GetSettings();
-  if (!settings->GetBool(CSettings::SETTING_SERVICES_DISCORD_DASHBOARD))
-    return;
-
-  SendJson("{\"dashboard\": true, \"id\": \"XODI\"}");
+  Send(IDLE_TITLE_ID);
 }
 
 bool CDiscordPresence::Send(const std::string& strTitleId)
