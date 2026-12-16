@@ -49,10 +49,12 @@ static char* inet_ntoa (struct in_addr in)
 static bool TranslateConfig( const struct network_info& networkinfo, TXNetConfigParams &params )
 {
   bool bDirty = false;
+  bool bXboxVersion2 = (params.V2_Tag == 0x58425632); // "XBV2"
+  DWORD flags = 0;
 
   if ( !networkinfo.DHCP )
   {
-    bool bXboxVersion2 = (params.V2_Tag == 0x58425632 );  // "XBV2"
+    flags |= 0x04; // Static + Automatic DNS
 
     if (bXboxVersion2)
     {
@@ -104,6 +106,11 @@ static bool TranslateConfig( const struct network_info& networkinfo, TXNetConfig
         bDirty = true;
       }
     }
+  }
+
+  if (!networkinfo.DHCP || networkinfo.DNS1[0] != '\0')
+  {
+    flags |= 0x08; // Manual DNS
 
     if (bXboxVersion2)
     {
@@ -138,54 +145,12 @@ static bool TranslateConfig( const struct network_info& networkinfo, TXNetConfig
         bDirty = true;
       }
     }
-
-    if (params.Flag != (0x04 | 0x08) )
-    {
-      params.Flag = 0x04 | 0x08;
-      bDirty = true;
-    }
   }
-  else
+
+  if (params.Flag != flags)
   {
-
-    if( params.Flag != 0 )
-    {
-      params.Flag = 0;
-      bDirty = true;
-    }
-
-#if 0
-    TXNetConfigParams oldconfig;
-    memcpy(&oldconfig, &params, sizeof(TXNetConfigParams));
-
-    oldconfig.Flag = 0;
-
-    unsigned char *raw = (unsigned char*)&params;
-
-    //memset( raw, 0, sizeof(params)); /* shouldn't be needed, xbox should still remember what ip's where set statically */
-
-    /**     Set DHCP-flags from a known DHCP mode  (maybe some day we will fix this)  **/
-    /* i'm guessing these are some dhcp options */
-    /* debug dash doesn't set them like this thou */
-    /* i have a feeling we don't even need to touch these */
-    raw[40] = 33;  raw[41] = 223; raw[42] = 196; raw[43] = 67;    //  param.Data_28
-    raw[44] = 6;   raw[45] = 145; raw[46] = 157; raw[47] = 118;   //  param.Data_2c
-    raw[48] = 182; raw[49] = 239; raw[50] = 68;  raw[51] = 197;   //  param.Data_30
-    raw[52] = 133; raw[53] = 150; raw[54] = 118; raw[55] = 211;   //  param.Data_34
-    raw[56] = 38;  raw[57] = 87;  raw[58] = 222; raw[59] = 119;   //  param.Data_38
-
-    /* clears static ip flag */
-    raw[64] = 0; // first part of params.Flag.. wonder if params.Flag really should be a DWORD
-
-    //raw[72] = 0; raw[73] = 0; raw[74] = 0; raw[75] = 0; /* this would have cleared the v2 ip, just silly */
-
-    /* no idea what this is, could be additional dhcp options, but's hard to tell */
-    raw[340] = 160; raw[341] = 93; raw[342] = 131; raw[343] = 191; raw[344] = 46;
-
-    /* if something was changed, update with this */
-    if( memcmp(&oldconfig, &params, sizeof(TXNetConfigParams)) != 0 )
-      bDirty = true;
-#endif
+    params.Flag = flags;
+    bDirty = true;
   }
 
   return bDirty;
