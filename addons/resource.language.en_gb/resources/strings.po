@@ -14786,6 +14786,15 @@ msgctxt "#38917"
 msgid "Sends the console identifier 'xbox' for newer versions of xbdStats, such as sakuraPresence."
 msgstr ""
 
+msgctxt "#38918"
+msgid "Send Dashboard Presence"
+msgstr ""
+
+msgctxt "#38919"
+msgid "Sends Xodi's dashboard presence to newer versions of xbdStats, such as sakuraPresence."
+msgstr ""
+
+
 #empty strings from id 38791 to 38999
 
 msgctxt "#38973"
