@@ -20,10 +20,8 @@
 
 #include "DDSImage.h"
 #include "XBTF.h"
-#include "Util.h"
 #include <string.h>
 #include "filesystem/File.h"
-#include "utils/log.h"
 
 using namespace XFILE;
 using namespace std;
@@ -104,60 +102,22 @@ unsigned char *CDDSImage::GetData() const
   return m_data;
 }
 
-bool CDDSImage::ReadFile(const std::string &inputFile)
+bool CDDSImage::ReadHeader(CFile& file, unsigned int maxSize)
 {
-  // open the file
-  CFile file;
-  if (!file.Open(inputFile))
-  {
-	  CLog::Log(LOGERROR, "%s - CFile.Open failed %s", __FUNCTION__, inputFile.c_str());   
-	  return false;
-  }
-
-  // read the header
-  uint32_t magic;
-  if (file.Read(&magic, 4) != 4)
-  {
-    CLog::Log(LOGERROR, "%s - Magic Header not found %s", __FUNCTION__, inputFile.c_str());   
+  char magic[4];
+  if (file.Read(magic, sizeof(magic)) != sizeof(magic) || memcmp(magic, "DDS ", 4) != 0 ||
+      file.Read(&m_desc, sizeof(m_desc)) != sizeof(m_desc))
     return false;
-  }
-  if (file.Read(&m_desc, sizeof(m_desc)) != sizeof(m_desc))
-  {
-    CLog::Log(LOGERROR, "%s - Description Invalid %s", __FUNCTION__, inputFile.c_str());   
-    return false;
-  }
-  if (!GetFormat())
-  {
-    CLog::Log(LOGERROR, "%s - GetFormat returned false %s", __FUNCTION__, inputFile.c_str());   
-    return false;  // not supported
-  }
 
-  //This is temporary to make sure a "generic" .dds file is not read in at this point
-  //This can get removed once a proper routine is written to dynamically pad to POT (if deemed
-  //that such support is needed)
-  if (m_desc.xbmcMagic != DD_XBMC_MAGIC)
-  {
-    CLog::Log(LOGERROR, "%s - DDS file was not marked for xbmc use %s", __FUNCTION__, inputFile.c_str());   
-    return false;  // not supported
-  }
-
-  // allocate our data
-  m_data = new unsigned char[m_desc.linearSize];
-  if (!m_data)
-  {
-    CLog::Log(LOGERROR, "%s - No Data %s", __FUNCTION__, inputFile.c_str());   
-    return false;
-  }
-
-  // and read it in
-  if (file.Read(m_data, m_desc.linearSize) != m_desc.linearSize)
-  {
-    CLog::Log(LOGERROR, "%s - Data doesn't match header size %s", __FUNCTION__, inputFile.c_str());   
-    return false;
-  }
-
-  file.Close();
-  return true;
+  // Only XBMC's pre-padded, power-of-two DXT1 images are supported. Check the
+  // byte count against the dimensions before reading into the locked texture.
+  const unsigned int width = m_desc.width;
+  const unsigned int height = m_desc.height;
+  return m_desc.size == sizeof(m_desc) && m_desc.pixelFormat.size == sizeof(m_desc.pixelFormat) &&
+         m_desc.xbmcMagic == DD_XBMC_MAGIC && GetFormat() == XB_FMT_DXT1 &&
+         width && height && width <= maxSize && height <= maxSize &&
+         !(width & (width - 1)) && !(height & (height - 1)) &&
+         m_desc.linearSize == GetStorageRequirements(width, height, XB_FMT_DXT1);
 }
 
 bool CDDSImage::WriteFile(const std::string &outputFile) const

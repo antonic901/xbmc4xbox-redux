@@ -27,9 +27,10 @@
 #pragma comment(lib, "../../lib/libjpeg-turbo/lib/libturbojpeg.lib")
 #endif
 
+#include <stdio.h>
 #define XMD_H
 #include <jpeglib.h>
-//#include <DllTurboJpeg.h>
+#include <boost/move/unique_ptr.hpp>
 #include <string>
 
 class CJpegIO
@@ -38,9 +39,9 @@ class CJpegIO
 public:
   CJpegIO();
   ~CJpegIO();
-  bool           Open(const std::string& m_texturePath,  unsigned int minx=0, unsigned int miny=0, bool read=true);
+  bool           Open(const std::string& texturePath, unsigned int minx=0, unsigned int miny=0);
   bool           Read(unsigned char* buffer, unsigned int bufSize, unsigned int minx, unsigned int miny);
-  bool           Decode(const unsigned char *pixels, unsigned int pitch, unsigned int format);
+  bool           Decode(unsigned char* pixels, unsigned int pitch, unsigned int format);
   bool           CreateThumbnail(const std::string& sourceFile, const std::string& destFile, int minx, int miny);
   bool           CreateThumbnailFromMemory(unsigned char* buffer, unsigned int bufSize, const std::string& destFile, unsigned int minx, unsigned int miny);
   bool           CreateThumbnailFromSurface(unsigned char* buffer, unsigned int width, unsigned int height, unsigned int format, unsigned int pitch, const std::string& destFile);
@@ -57,9 +58,13 @@ protected:
 
   unsigned int   GetExifOrientation(unsigned char* exif_data, unsigned int exif_data_size);
 
-  std::vector<uint8_t> m_inputBuff;
+  bool           ReadHeader(unsigned char* buffer, unsigned int bufSize, unsigned int minx, unsigned int miny);
+  bool           SelectScale(unsigned int minx, unsigned int miny);
+  bool           EncodeThumbnail(const std::string& destFile);
+
+  struct FileSource;
+  boost::movelib::unique_ptr<FileSource> m_source;
   struct         jpeg_decompress_struct m_cinfo;
-  std::string     m_texturePath;
 
   unsigned int   m_width;
   unsigned int   m_height;

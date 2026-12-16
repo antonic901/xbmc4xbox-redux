@@ -249,31 +249,37 @@ boost::movelib::unique_ptr<CTexture> CPicture::CreateTiledThumb(const std::vecto
   unsigned int tile_gap = 1;
   bool success = false; // Flag that we at least had one successful image processed
 
-  std::string strMimeType("image/jpeg");
+  if (tile_width <= 2 * tile_gap || tile_height <= 2 * tile_gap)
+    return boost::movelib::unique_ptr<CTexture>();
 
-  // create a buffer for the resulting thumb
-  boost::movelib::unique_ptr<uint32_t[]> buffer = boost::movelib::make_unique<uint32_t[]>(imageRes * imageRes);
+  // Compose directly into the CPU image consumed by CacheTexture.
+  boost::movelib::unique_ptr<CTexture> result = CTexture::CreatePixels(imageRes, imageRes);
+  if (!result)
+    return boost::movelib::unique_ptr<CTexture>();
+
   for (unsigned int i = 0; i < files.size(); ++i)
   {
-    if (strMimeType == "image/jpeg" && !URIUtils::HasExtension(files[i], ".jpg|.jpeg"))
-      strMimeType = "image/" + URIUtils::GetExtension(files[i]).substr(1);
-
     int x = i % num_across;
     int y = i / num_across;
     // load in the image
     unsigned int width = tile_width - 2 * tile_gap, height = tile_height - 2 * tile_gap;
-    boost::movelib::unique_ptr<CTexture> texture = CTexture::LoadFromFile(files[i], width, height, true);
+    boost::movelib::unique_ptr<CTexture> texture =
+        CTexture::LoadFromFile(files[i], width, height, true, CTexture::CPU_PIXELS);
     if (texture && texture->GetWidth() && texture->GetHeight())
     {
+      if (texture->GetOrientation() & 4)
+        std::swap(width, height);
       GetScale(texture->GetWidth(), texture->GetHeight(), width, height);
+      if (!width || !height)
+        continue;
 
-      // scale appropriately
-      boost::movelib::unique_ptr<uint32_t[]> scaled = boost::movelib::make_unique<uint32_t[]>(width * height);
+      unsigned int stridePixels = (width + 15) & ~15U;
+      boost::movelib::unique_ptr<uint32_t[]> scaled =
+          boost::movelib::make_unique_definit<uint32_t[]>(stridePixels * height + 8);
       if (ScaleImage(texture->GetPixels(), texture->GetWidth(), texture->GetHeight(),
                      texture->GetPitch(), AV_PIX_FMT_BGRA, reinterpret_cast<uint8_t*>(scaled.get()),
-                     width, height, width * 4, AV_PIX_FMT_BGRA))
+                     width, height, stridePixels * 4, AV_PIX_FMT_BGRA))
       {
-        unsigned int stridePixels = width;
         if (!texture->GetOrientation() ||
             OrientateImage(scaled, width, height, texture->GetOrientation(), stridePixels))
         {
@@ -281,12 +287,12 @@ boost::movelib::unique_ptr<CTexture> CPicture::CreateTiledThumb(const std::vecto
           // drop into the texture
           unsigned int posX = x * tile_width + (tile_width - width) / 2;
           unsigned int posY = y * tile_height + (tile_height - height) / 2;
-          uint32_t* dest = buffer.get() + posX + posY * imageRes;
+          uint8_t* dest = result->GetPixels() + posX * 4 + posY * result->GetPitch();
           const uint32_t* src = scaled.get();
           for (unsigned int y = 0; y < height; ++y)
           {
             memcpy(dest, src, width * 4);
-            dest += imageRes;
+            dest += result->GetPitch();
             src += stridePixels;
           }
         }
@@ -294,10 +300,8 @@ boost::movelib::unique_ptr<CTexture> CPicture::CreateTiledThumb(const std::vecto
     }
   }
 
-  boost::movelib::unique_ptr<CTexture> result = boost::movelib::make_unique<CTexture>();
-  if (success)
-    result->LoadFromFileInMemory(reinterpret_cast<unsigned char*>(buffer.get()), imageRes * imageRes,
-                           strMimeType, imageRes, imageRes);
+  if (!success)
+    return boost::movelib::unique_ptr<CTexture>();
 
   return boost::move(result);
 }

@@ -124,7 +124,25 @@ bool CTextureCacheJob::CacheTexture(boost::movelib::unique_ptr<CTexture>* out_te
     }
   }
 
-  boost::movelib::unique_ptr<CTexture> texture = LoadImage(image, width, height, additional_info, true);
+  // Let libjpeg discard excess resolution during IDCT. Keep the requested
+  // dimensions for CPicture, which selects the final size and scaling filter.
+  unsigned int decodeWidth = width;
+  unsigned int decodeHeight = height;
+  if (URIUtils::HasExtension(image, ".jpg|.jpeg|.tbn"))
+  {
+    const boost::shared_ptr<CAdvancedSettings> settings =
+        CServiceBroker::GetSettingsComponent()->GetAdvancedSettings();
+    const unsigned int maxHeight = std::max(settings->m_imageRes, settings->m_fanartRes);
+    const unsigned int maxWidth = maxHeight * 16 / 9;
+    if (maxHeight)
+    {
+      decodeWidth = width ? std::min(width, maxWidth) : maxWidth;
+      decodeHeight = height ? std::min(height, maxHeight) : maxHeight;
+    }
+  }
+
+  boost::movelib::unique_ptr<CTexture> texture =
+      LoadImage(image, decodeWidth, decodeHeight, additional_info);
   if (texture)
   {
     if (texture->HasAlpha())
@@ -144,7 +162,7 @@ bool CTextureCacheJob::CacheTexture(boost::movelib::unique_ptr<CTexture>* out_te
 #ifdef _XBOX
       { // load cached image
         texture.reset();
-        *out_texture = CTexture::LoadFromFile(CTextureCache::GetCachedPath(m_details.file), width, height, CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("pictures.useexifrotation"));
+        *out_texture = CTexture::LoadFromFile(CTextureCache::GetCachedPath(m_details.file), width, height);
       }
 #else
         *out_texture = boost::move(texture);
@@ -251,7 +269,7 @@ boost::movelib::unique_ptr<CTexture> CTextureCacheJob::LoadImage(const std::stri
     return boost::movelib::unique_ptr<CTexture>();
 
   boost::movelib::unique_ptr<CTexture> texture =
-      CTexture::LoadFromFile(image, width, height, CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("pictures.useexifrotation"));
+      CTexture::LoadFromFile(image, width, height, CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("pictures.useexifrotation"), CTexture::CPU_PIXELS);
   if (!texture)
     return boost::movelib::unique_ptr<CTexture>();
 

@@ -35,6 +35,7 @@
 #include <string>
 
 struct ImageInfo;
+class CJpegIO;
 
 /*!
 \ingroup textures
@@ -51,6 +52,12 @@ public:
                IDirect3DTexture8* texture = NULL, IDirect3DPalette8* palette = NULL, bool packed = false);
   virtual ~CTexture();
 
+  // CPU_PIXELS provides linear BGRA for scaling/encoding without a D3D resource.
+  enum Storage { GPU_TEXTURE, CPU_PIXELS };
+
+  /*! \brief Create a transparent BGRA image for composing thumbnails on the CPU. */
+  static boost::movelib::unique_ptr<CTexture> CreatePixels(unsigned int width, unsigned int height);
+
   /*! \brief Load a texture from a file
    Loads a texture from a file, restricting in size if needed based on maxHeight and maxWidth.
    Note that these are the ideal size to load at - the returned texture may be smaller or larger than these.
@@ -58,10 +65,14 @@ public:
    \param idealWidth the ideal width of the texture (defaults to 0, no ideal width).
    \param idealHeight the ideal height of the texture (defaults to 0, no ideal height).
    \param autoRotate whether the textures should be autorotated based on EXIF information (defaults to false).
+   \param storage where to decode the image.
    \return a CTexture pointer to the created texture - NULL if the texture failed to load.
    */
-  static boost::movelib::unique_ptr<CTexture> LoadFromFile(const std::string& texturePath, unsigned int idealWidth = 0, unsigned int idealHeight = 0,
-                                    bool autoRotate = false);
+  static boost::movelib::unique_ptr<CTexture> LoadFromFile(const std::string& texturePath,
+                                                          unsigned int idealWidth = 0,
+                                                          unsigned int idealHeight = 0,
+                                                          bool autoRotate = false,
+                                                          Storage storage = GPU_TEXTURE);
 
   /*! \brief Load a texture from a file in memory
    Loads a texture from a file in memory, restricting in size if needed based on maxHeight and maxWidth.
@@ -71,10 +82,15 @@ public:
    \param mimeType the mime type of the file in buffer.
    \param idealWidth the ideal width of the texture (defaults to 0, no ideal width).
    \param idealHeight the ideal height of the texture (defaults to 0, no ideal height).
+   \param storage where to decode the image.
    \return a CTexture pointer to the created texture - NULL if the texture failed to load.
    */
-  static boost::movelib::unique_ptr<CTexture> LoadFromFileInMemory(unsigned char* buffer, size_t bufferSize, const std::string& mimeType,
-                                            unsigned int idealWidth = 0, unsigned int idealHeight = 0);
+  static boost::movelib::unique_ptr<CTexture> LoadFromFileInMemory(unsigned char* buffer,
+                                                                  size_t bufferSize,
+                                                                  const std::string& mimeType,
+                                                                  unsigned int idealWidth = 0,
+                                                                  unsigned int idealHeight = 0,
+                                                                  Storage storage = CPU_PIXELS);
 
   bool LoadPaletted(unsigned int width, unsigned int height, unsigned int pitch, unsigned int format, const unsigned char *pixels, IDirect3DPalette8 *palette);
 
@@ -112,9 +128,13 @@ private:
 
 protected:
   bool LoadFromFileInMem(unsigned char* buffer, size_t size, const std::string& mimeType,
-                         unsigned int maxWidth, unsigned int maxHeight);
-  bool LoadFromFileInternal(const std::string& texturePath, unsigned int maxWidth, unsigned int maxHeight, bool autoRotate);
-  void LoadFromImage(ImageInfo &image, bool autoRotate = false);
+                         unsigned int maxWidth, unsigned int maxHeight, Storage storage);
+  bool LoadFromFileInternal(const std::string& texturePath, unsigned int maxWidth,
+                            unsigned int maxHeight, bool autoRotate, Storage storage);
+  bool LoadFromJpeg(CJpegIO& jpeg, bool autoRotate, Storage storage);
+  bool LoadFromImage(const ImageInfo& image, bool autoRotate, Storage storage);
+  bool BeginPixels(unsigned int width, unsigned int height, Storage storage);
+  bool LockTexture();
   // helpers for computation of texture parameters for compressed textures
   unsigned int GetRows(unsigned int height) const;
 
@@ -131,13 +151,14 @@ protected:
     so there's no chance of having m_palette as a real palette */
   IDirect3DPalette8* m_palette;
 
-  // this variable should hold Data which represents loaded Texture
+  // Only CPU_PIXELS owns a heap buffer. Rendered images point into the D3D allocation.
+  boost::movelib::unique_ptr<unsigned char[]> m_pixelBuffer;
   unsigned char* m_pixels;
   unsigned int m_format;
   unsigned int m_pitch;
   int m_orientation;
   bool m_hasAlpha;
-  // What is this? On Kodi it's always false
+  // Xbox linear textures use pixel coordinates. Swizzled and DXT textures use normalized coordinates.
   bool m_texCoordsArePixels;
   // true if texture is loaded from .XPR
   bool m_packed;

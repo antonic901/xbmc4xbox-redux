@@ -27,10 +27,12 @@
 #include "filesystem/File.h"
 #include "JpegIO.h"
 #include "XBTF.h"
-#include "utils/StringUtils.h"
 #include "utils/log.h"
 
+#include <math.h>
+#include <new>
 #include <setjmp.h>
+#include <string.h>
 
 #define EXIF_TAG_ORIENTATION    0x0112
 
@@ -40,14 +42,114 @@ struct my_error_mgr
   jmp_buf setjmp_buffer;        // for return to caller
 };
 
+// Keep file I/O bounded while libjpeg decodes or encodes a scanline at a time.
+// Use the VFS even for non-seekable sources, such as remote artwork.
+static const size_t JPEG_BUFFER_SIZE = 16 * 1024;
+
+struct CJpegIO::FileSource : jpeg_source_mgr
+{
+  XFILE::CFile file;
+  JOCTET buffer[JPEG_BUFFER_SIZE];
+  bool atEnd;
+
+  FileSource() : atEnd(false)
+  {
+    init_source = term_source = NoOp;
+    fill_input_buffer = Fill;
+    skip_input_data = Skip;
+    resync_to_restart = tb_jpeg_resync_to_restart;
+    bytes_in_buffer = 0;
+    next_input_byte = NULL;
+  }
+
+  static void NoOp(j_decompress_ptr) {}
+
+  static boolean Fill(j_decompress_ptr cinfo)
+  {
+    FileSource* source = static_cast<FileSource*>(cinfo->src);
+    if (source->atEnd)
+      return FALSE;
+    ssize_t count = source->file.Read(source->buffer, sizeof(source->buffer));
+    source->atEnd = count <= 0;
+    if (count < 0)
+      return FALSE;
+    if (!count)
+    {
+      // Match jpeg_mem_src's handling of a missing end marker.
+      source->buffer[0] = 0xff;
+      source->buffer[1] = JPEG_EOI;
+      count = 2;
+    }
+    source->next_input_byte = source->buffer;
+    source->bytes_in_buffer = count;
+    return TRUE;
+  }
+
+  static void Skip(j_decompress_ptr cinfo, long bytes)
+  {
+    if (bytes <= 0)
+      return;
+    jpeg_source_mgr* source = cinfo->src;
+    while (static_cast<size_t>(bytes) > source->bytes_in_buffer)
+    {
+      bytes -= source->bytes_in_buffer;
+      source->bytes_in_buffer = 0;
+      if (!Fill(cinfo))
+        return;
+    }
+    source->next_input_byte += bytes;
+    source->bytes_in_buffer -= bytes;
+  }
+};
+
+namespace
+{
+struct FileDestination : jpeg_destination_mgr
+{
+  XFILE::CFile file;
+  jpeg_compress_struct compressor;
+  JOCTET buffer[JPEG_BUFFER_SIZE];
+  bool success;
+
+  FileDestination() : success(false)
+  {
+    init_destination = Init;
+    empty_output_buffer = Write;
+    term_destination = Finish;
+  }
+
+  static void Init(j_compress_ptr cinfo)
+  {
+    FileDestination* dest = static_cast<FileDestination*>(cinfo->dest);
+    dest->next_output_byte = dest->buffer;
+    dest->free_in_buffer = sizeof(dest->buffer);
+  }
+
+  static boolean Write(j_compress_ptr cinfo)
+  {
+    FileDestination* dest = static_cast<FileDestination*>(cinfo->dest);
+    if (dest->file.Write(dest->buffer, sizeof(dest->buffer)) != sizeof(dest->buffer))
+      return FALSE;
+    Init(cinfo);
+    return TRUE;
+  }
+
+  static void Finish(j_compress_ptr cinfo)
+  {
+    FileDestination* dest = static_cast<FileDestination*>(cinfo->dest);
+    const size_t size = sizeof(dest->buffer) - dest->free_in_buffer;
+    dest->success = !size || dest->file.Write(dest->buffer, size) == static_cast<ssize_t>(size);
+  }
+};
+}
+
 CJpegIO::CJpegIO()
 {
-  m_width  = 0;
-  m_height = 0;
-  m_originalwidth = 0;
-  m_originalheight = 0;
+  m_cinfo.mem = NULL;
+  m_cinfo.client_data = NULL;
+  m_width = m_height = 0;
+  m_originalwidth = m_originalheight = 0;
   m_orientation = 0;
-  m_texturePath = "";
 }
 
 CJpegIO::~CJpegIO()
@@ -57,305 +159,247 @@ CJpegIO::~CJpegIO()
 
 void CJpegIO::Close()
 {
-  m_inputBuff.clear();
+  if (m_cinfo.mem)
+    tb_jpeg_destroy_decompress(&m_cinfo);
+  m_source.reset();
 }
 
-bool CJpegIO::Open(const std::string &texturePath, unsigned int minx, unsigned int miny, bool read)
+bool CJpegIO::Open(const std::string& texturePath, unsigned int minx, unsigned int miny)
 {
   Close();
-
-  m_texturePath = texturePath;
-
-  XFILE::CFile file;
-  if (file.LoadFile(texturePath, m_inputBuff) <= 0)
+  m_source.reset(new (std::nothrow) FileSource);
+  if (!m_source || !m_source->file.Open(texturePath))
+  {
+    m_source.reset();
     return false;
-
-  return Read(reinterpret_cast<unsigned char*>(&m_inputBuff[0]), m_inputBuff.size(), minx, miny);
+  }
+  return ReadHeader(NULL, 0, minx, miny);
 }
 
 bool CJpegIO::Read(unsigned char* buffer, unsigned int bufSize, unsigned int minx, unsigned int miny)
 {
-  struct my_error_mgr jerr;
-  m_cinfo.err = jpeg_std_error(&jerr.pub);
-  jerr.pub.error_exit = jpeg_error_exit;
-
-  if (buffer == NULL || !bufSize )
-    return false;
-
-  jpeg_create_decompress(&m_cinfo);
-  tb_jpeg_mem_src(&m_cinfo, buffer, bufSize);
-
-  if (setjmp(jerr.setjmp_buffer))
-  {
-    tb_jpeg_destroy_decompress(&m_cinfo);
-    return false;
-  }
-  else
-  {
-    tb_jpeg_save_markers(&m_cinfo, JPEG_APP0 + 1, 0xFFFF);
-    tb_jpeg_read_header(&m_cinfo, true);
-
-    if (m_cinfo.marker_list)
-      m_orientation = GetExifOrientation(m_cinfo.marker_list->data, m_cinfo.marker_list->data_length);
-
-    // fail on images with orientation (fall back to cximage)
-    if (CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("pictures.useexifrotation") && m_orientation > 1 )
-    {
-      CLog::Log(LOGDEBUG, "JpegIO::Read - Exif orientation > 1 so falling back to CXImage");
-      return false;
-    }
-
-    m_originalwidth = m_cinfo.image_width;
-    m_originalheight = m_cinfo.image_height;
-
-    /*  libjpeg can scale the image for us if it is too big. It must be in the format
-    num/denom, where (for our purposes) that is [1-8]/8 where 8/8 is the unscaled image.
-    The only way to know how big a resulting image will be is to try a ratio and
-    test its resulting size.
-    If the res is greater than the one desired, use that one since there's no need
-    to decode a bigger one just to squish it back down. If the res is greater than
-    the gpu can hold, use the previous one.*/
-    if (minx == 0 || miny == 0)
-    {
-      miny = CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_imageRes;
-      if (CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_fanartRes > CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_imageRes)
-      { // a separate fanart resolution is specified - check if the image is exactly equal to this res
-        if (m_cinfo.image_width == (unsigned int)CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_fanartRes * 16/9 &&
-            m_cinfo.image_height == (unsigned int)CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_fanartRes)
-        { // special case for fanart res
-          miny = CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_fanartRes;
-        }
-      }
-      minx = miny * 16/9;
-    }
-
-    /* override minx/miny values based on image aspect and area of requested minx/miny
-    so that tall/wide images come out larger (geometric mean) */
-    unsigned int rminx = minx;
-    unsigned int rminy = miny;
-    unsigned int area = minx * miny;
-    float aspect = ((float) m_originalwidth) / ((float) m_originalheight);
-    minx = (unsigned int)sqrt(area * aspect);
-    miny = (unsigned int)sqrt(area / aspect);
-    CLog::Log(LOGDEBUG, "JpegIO::Read - Requested minx x miny %u x %u - using minx x miny %u x %u", rminx, rminy, minx, miny);
-
-    m_cinfo.scale_denom = 8;
-    m_cinfo.out_color_space = JCS_RGB;
-    unsigned int maxtexsize = 4096;
-    for (unsigned int scale = 1; scale <= 8; scale++)
-    {
-      m_cinfo.scale_num = scale;
-      tb_jpeg_calc_output_dimensions(&m_cinfo);
-      if ((m_cinfo.output_width > maxtexsize) || (m_cinfo.output_height > maxtexsize))
-      {
-        m_cinfo.scale_num--;
-        break;
-      }
-      if (m_cinfo.output_width >= minx || m_cinfo.output_height >= miny)
-        break;
-    }
-    tb_jpeg_calc_output_dimensions(&m_cinfo);
-    m_width  = m_cinfo.output_width;
-    m_height = m_cinfo.output_height;
-    CLog::Log(LOGDEBUG, "JpegIO::Read - Using scale_num of %i, %u x %u", m_cinfo.scale_num, m_width, m_height);
-
-    return true;
-  }
+  Close();
+  return buffer && bufSize && ReadHeader(buffer, bufSize, minx, miny);
 }
 
-bool CJpegIO::Decode(const unsigned char *pixels, unsigned int pitch, unsigned int format)
+bool CJpegIO::ReadHeader(unsigned char* buffer, unsigned int bufSize, unsigned int minx, unsigned int miny)
 {
-  unsigned char *dst = (unsigned char*)pixels;
-
+  m_orientation = 0;
   struct my_error_mgr jerr;
   m_cinfo.err = tb_jpeg_std_error(&jerr.pub);
   jerr.pub.error_exit = jpeg_error_exit;
 
   if (setjmp(jerr.setjmp_buffer))
   {
-    tb_jpeg_destroy_decompress(&m_cinfo);
+    Close();
     return false;
   }
-  else
-  {
-    tb_jpeg_start_decompress(&m_cinfo);
 
-    if (format == XB_FMT_RGB8)
+  jpeg_create_decompress(&m_cinfo);
+  if (m_source)
+    m_cinfo.src = m_source.get();
+  else
+    tb_jpeg_mem_src(&m_cinfo, buffer, bufSize);
+
+  tb_jpeg_save_markers(&m_cinfo, JPEG_APP0 + 1, 0xFFFF);
+  if (tb_jpeg_read_header(&m_cinfo, TRUE) != JPEG_HEADER_OK ||
+      (m_cinfo.jpeg_color_space != JCS_YCbCr && m_cinfo.jpeg_color_space != JCS_GRAYSCALE &&
+       m_cinfo.jpeg_color_space != JCS_RGB))
+  {
+    Close();
+    return false;
+  }
+
+  if (m_cinfo.marker_list)
+    m_orientation = GetExifOrientation(m_cinfo.marker_list->data, m_cinfo.marker_list->data_length);
+
+  // fail on images with orientation (fall back to cximage)
+  if (m_orientation > 1 &&
+      CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("pictures.useexifrotation"))
+  {
+    CLog::Log(LOGDEBUG, "JpegIO::Read - Exif orientation > 1 so falling back to CXImage");
+    Close();
+    return false;
+  }
+
+  m_originalwidth = m_cinfo.image_width;
+  m_originalheight = m_cinfo.image_height;
+
+  if (!SelectScale(minx, miny))
+  {
+    Close();
+    return false;
+  }
+  return true;
+}
+
+bool CJpegIO::SelectScale(unsigned int minx, unsigned int miny)
+{
+  if (!minx || !miny)
+  {
+    miny = CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_imageRes;
+    const unsigned int fanart = CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_fanartRes;
+    if (fanart > miny && m_originalwidth == fanart * 16 / 9 && m_originalheight == fanart)
+      miny = fanart;
+    minx = miny * 16 / 9;
+  }
+
+  // Preserve the requested area for tall and wide images.
+  const unsigned int area = minx * miny;
+  const float aspect = static_cast<float>(m_originalwidth) / m_originalheight;
+  const unsigned int targetWidth = static_cast<unsigned int>(sqrt(area * aspect));
+  const unsigned int targetHeight = static_cast<unsigned int>(sqrt(area / aspect));
+
+  // Use the smallest IDCT scale that reaches the target without exceeding
+  // the Xbox texture limit. Turbo supports scales in eighths.
+  const unsigned int maxTextureSize = 4096;
+  m_cinfo.scale_denom = 8;
+  m_cinfo.out_color_space = JCS_RGB;
+  for (unsigned int scale = 1; scale <= 8; ++scale)
+  {
+    m_cinfo.scale_num = scale;
+    tb_jpeg_calc_output_dimensions(&m_cinfo);
+    if (m_cinfo.output_width > maxTextureSize || m_cinfo.output_height > maxTextureSize)
     {
-      while (m_cinfo.output_scanline < m_height)
-      {
-        tb_jpeg_read_scanlines(&m_cinfo, &dst, 1);
-        dst += pitch;
-      }
+      if (scale == 1)
+        return false;
+      --m_cinfo.scale_num;
+      tb_jpeg_calc_output_dimensions(&m_cinfo);
+      break;
     }
-    else if (format == XB_FMT_A8R8G8B8)
+    if (m_cinfo.output_width >= targetWidth || m_cinfo.output_height >= targetHeight)
+      break;
+  }
+
+  m_width = m_cinfo.output_width;
+  m_height = m_cinfo.output_height;
+  CLog::Log(LOGDEBUG, "JpegIO: requested %ux%u, decoding %ux%u at %u/8",
+            minx, miny, m_width, m_height, m_cinfo.scale_num);
+  return true;
+}
+
+bool CJpegIO::Decode(unsigned char* pixels, unsigned int pitch, unsigned int format)
+{
+  if (!m_cinfo.mem || !pixels || (format != XB_FMT_RGB8 && format != XB_FMT_A8R8G8B8) ||
+      pitch < m_width * (format == XB_FMT_RGB8 ? 3 : 4))
+    return false;
+
+  struct my_error_mgr jerr;
+  m_cinfo.err = tb_jpeg_std_error(&jerr.pub);
+  jerr.pub.error_exit = jpeg_error_exit;
+  if (setjmp(jerr.setjmp_buffer))
+  {
+    Close();
+    return false;
+  }
+
+  // Turbo 1.2 can emit opaque BGRA directly for YCbCr and grayscale. JPEGs
+  // encoded as RGB only support RGB output, so expand just those by hand.
+  const bool expandRGB = format == XB_FMT_A8R8G8B8 && m_cinfo.jpeg_color_space == JCS_RGB;
+  m_cinfo.out_color_space = format == XB_FMT_RGB8 || expandRGB ? JCS_RGB : JCS_EXT_BGRA;
+  if (!tb_jpeg_start_decompress(&m_cinfo))
+  {
+    Close();
+    return false;
+  }
+
+  JSAMPROW rgb = NULL;
+  if (expandRGB)
+    rgb = *m_cinfo.mem->alloc_sarray(reinterpret_cast<j_common_ptr>(&m_cinfo), JPOOL_IMAGE,
+                                     m_width * 3, 1);
+  while (m_cinfo.output_scanline < m_height)
+  {
+    unsigned char* dst = pixels + m_cinfo.output_scanline * pitch;
+    JSAMPROW row = rgb ? rgb : dst;
+    if (tb_jpeg_read_scanlines(&m_cinfo, &row, 1) != 1)
     {
-      unsigned char* row = new unsigned char[m_width * 3];
-      while (m_cinfo.output_scanline < m_height)
-      {
-        tb_jpeg_read_scanlines(&m_cinfo, &row, 1);
-        unsigned char *src2 = row;
-        unsigned char *dst2 = dst;
-        for (unsigned int x = 0; x < m_width; x++, src2 += 3)
-        {
-          *dst2++ = src2[2];
-          *dst2++ = src2[1];
-          *dst2++ = src2[0];
-          *dst2++ = 0xff;
-        }
-        dst += pitch;
-      }
-      delete[] row;
-    }
-    else
-    {
-      CLog::Log(LOGWARNING, "JpegIO: Incorrect output format specified");
-      tb_jpeg_destroy_decompress(&m_cinfo);
+      Close();
       return false;
     }
-    tb_jpeg_finish_decompress(&m_cinfo);
+    if (rgb)
+    {
+      for (unsigned int x = 0; x < m_width; ++x)
+      {
+        *dst++ = rgb[x * 3 + 2];
+        *dst++ = rgb[x * 3 + 1];
+        *dst++ = rgb[x * 3];
+        *dst++ = 0xff;
+      }
+    }
   }
-  tb_jpeg_destroy_decompress(&m_cinfo);
-  return true;
+  const bool success = tb_jpeg_finish_decompress(&m_cinfo) != FALSE;
+  Close();
+  return success;
 }
 
 bool CJpegIO::CreateThumbnail(const std::string& sourceFile, const std::string& destFile, int minx, int miny)
 {
-  //Copy sourceFile to buffer, pass to CreateThumbnailFromMemory for decode+re-encode
-  if (!Open(sourceFile, minx, miny, false))
-    return false;
-
-  return CreateThumbnailFromMemory(reinterpret_cast<unsigned char*>(&m_inputBuff[0]), m_inputBuff.size(), destFile, minx, miny);
+  return Open(sourceFile, minx, miny) && EncodeThumbnail(destFile);
 }
 
 bool CJpegIO::CreateThumbnailFromMemory(unsigned char* buffer, unsigned int bufSize, const std::string& destFile, unsigned int minx, unsigned int miny)
 {
-  //Decode a jpeg residing in buffer, pass to CreateThumbnailFromSurface for re-encode
-  unsigned int pitch = 0;
-  unsigned char *sourceBuf = NULL;
+  return Read(buffer, bufSize, minx, miny) && EncodeThumbnail(destFile);
+}
 
-  if (!Read(buffer, bufSize, minx, miny))
-    return false;
-  pitch = Width() * 3;
-  sourceBuf = new unsigned char [Height() * pitch];
-
-  if (!Decode(sourceBuf,pitch,XB_FMT_RGB8))
-  {
-    delete [] sourceBuf;
-    return false;
-  }
-  if (!CreateThumbnailFromSurface(sourceBuf, Width(), Height() , XB_FMT_RGB8, pitch, destFile))
-  {
-    delete [] sourceBuf;
-    return false;
-  }
-  delete [] sourceBuf;
-  return true;
+bool CJpegIO::EncodeThumbnail(const std::string& destFile)
+{
+  const unsigned int pitch = Width() * 3;
+  boost::movelib::unique_ptr<unsigned char[]> pixels(new (std::nothrow) unsigned char[Height() * pitch]);
+  return pixels && Decode(pixels.get(), pitch, XB_FMT_RGB8) &&
+         CreateThumbnailFromSurface(pixels.get(), Width(), Height(), XB_FMT_RGB8, pitch, destFile);
 }
 
 bool CJpegIO::CreateThumbnailFromSurface(unsigned char* buffer, unsigned int width, unsigned int height, unsigned int format, unsigned int pitch, const std::string& destFile)
 {
-  //Encode raw data from buffer, save to destFile
-  struct jpeg_compress_struct cinfo;
+  if (!buffer || !width || !height || (format != XB_FMT_RGB8 && format != XB_FMT_A8R8G8B8) ||
+      width > pitch / (format == XB_FMT_RGB8 ? 3 : 4))
+    return false;
+
+  boost::movelib::unique_ptr<FileDestination> dest(new (std::nothrow) FileDestination);
+  if (!dest || !dest->file.OpenForWrite(destFile, true))
+    return false;
+
+  // Keep the mutable compressor off the stack across libjpeg's longjmp.
+  jpeg_compress_struct& cinfo = dest->compressor;
   struct my_error_mgr jerr;
-  JSAMPROW row_pointer[1];
-  long unsigned int outBufSize = width * height;
-  unsigned char* result;
-  unsigned char* src = buffer;
-  unsigned char* rgbbuf, *src2, *dst2;
-
-  if (buffer == NULL)
-  {
-    CLog::Log(LOGERROR, "JpegIO::CreateThumbnailFromSurface no buffer");
-    return false;
-  }
-
-  result = (unsigned char*) malloc(outBufSize); //Initial buffer. Grows as-needed.
-  if (result == NULL)
-  {
-    CLog::Log(LOGERROR, "JpegIO::CreateThumbnailFromSurface error allocating memory for image buffer");
-    return false;
-  }
-
-  if(format == XB_FMT_RGB8)
-  {
-    rgbbuf = buffer;
-  }
-  else if(format == XB_FMT_A8R8G8B8)
-  {
-    // create a copy for bgra -> rgb.
-    rgbbuf = new unsigned char [(width * height * 3)];
-    unsigned char* dst = rgbbuf;
-    for (unsigned int y = 0; y < height; y++)
-    {
-      dst2 = dst;
-      src2 = src;
-      for (unsigned int x = 0; x < width; x++, src2 += 4)
-      {
-        *dst2++ = src2[2];
-        *dst2++ = src2[1];
-        *dst2++ = src2[0];
-      }
-      dst += width * 3;
-      src += pitch;
-    }
-  }
-  else
-  {
-    CLog::Log(LOGWARNING, "JpegIO::CreateThumbnailFromSurface Unsupported format");
-    free(result);
-    return false;
-  }
-
   cinfo.err = tb_jpeg_std_error(&jerr.pub);
   jerr.pub.error_exit = jpeg_error_exit;
-  jpeg_create_compress(&cinfo);
-
-  if (setjmp(jerr.setjmp_buffer))
+  cinfo.client_data = NULL;
+  if (!setjmp(jerr.setjmp_buffer))
   {
-    tb_jpeg_destroy_compress(&cinfo);
-    delete [] result;
-    if(format != XB_FMT_RGB8)
-      delete [] rgbbuf;
-    return false;
-  }
-  else
-  {
-    tb_jpeg_mem_dest(&cinfo, &result, &outBufSize);
-
+    jpeg_create_compress(&cinfo);
+    cinfo.dest = dest.get();
     cinfo.image_width = width;
     cinfo.image_height = height;
-    cinfo.input_components = 3;
-    cinfo.in_color_space = JCS_RGB;
+    cinfo.input_components = format == XB_FMT_RGB8 ? 3 : 4;
+    cinfo.in_color_space = format == XB_FMT_RGB8 ? JCS_RGB : JCS_EXT_BGRA;
     tb_jpeg_set_defaults(&cinfo);
     tb_jpeg_set_quality(&cinfo, 75, TRUE);
     tb_jpeg_start_compress(&cinfo, TRUE);
 
-    while (cinfo.next_scanline < cinfo.image_height)
+    while (cinfo.next_scanline < height)
     {
-      row_pointer[0] = &rgbbuf[cinfo.next_scanline * width * 3];
-      tb_jpeg_write_scanlines(&cinfo, row_pointer, 1);
+      JSAMPROW row = buffer + cinfo.next_scanline * pitch;
+      if (tb_jpeg_write_scanlines(&cinfo, &row, 1) != 1)
+        break;
     }
-
-    tb_jpeg_finish_compress(&cinfo);
-    tb_jpeg_destroy_compress(&cinfo);
+    if (cinfo.next_scanline == height)
+      tb_jpeg_finish_compress(&cinfo);
   }
-  if(format != XB_FMT_RGB8)
-    delete [] rgbbuf;
-
-  XFILE::CFile file;
-  const bool ret = file.OpenForWrite(destFile, true) && file.Write(result, outBufSize) == outBufSize;
-  free(result);
-
-  return ret;
+  tb_jpeg_destroy_compress(&cinfo);
+  dest->file.Close();
+  if (!dest->success)
+    XFILE::CFile::Delete(destFile);
+  return dest->success;
 }
 
-// override libjpeg's error function to avoid an exit() call
+// Do not leave objects requiring destruction on the stack across longjmp.
 void CJpegIO::jpeg_error_exit(j_common_ptr cinfo)
 {
-  std::string msg;
-  msg = StringUtils::Format("Error %i: %s",cinfo->err->msg_code, cinfo->err->jpeg_message_table[cinfo->err->msg_code]);
-  CLog::Log(LOGWARNING, "JpegIO: %s", msg.c_str());
+  char message[JMSG_LENGTH_MAX];
+  cinfo->err->format_message(cinfo, message);
+  CLog::Log(LOGWARNING, "JpegIO: %s", message);
 
   my_error_mgr *myerr = (my_error_mgr*)cinfo->err;
   longjmp(myerr->setjmp_buffer, 1);
@@ -373,10 +417,11 @@ unsigned int CJpegIO::GetExifOrientation(unsigned char* exif_data, unsigned int 
   // read exif head, check for "Exif"
   //   next we want to read to current offset + length
   //   check if buffer is big enough
-  if (exif_data_size && memcmp(exif_data, ExifHeader, 6) == 0)
+  if (exif_data_size >= 14 && memcmp(exif_data, ExifHeader, 6) == 0)
   {
     //read exif body
     exif_data += 6;
+    exif_data_size -= 6;
   }
   else
   {
@@ -445,7 +490,7 @@ unsigned int CJpegIO::GetExifOrientation(unsigned char* exif_data, unsigned int 
   // Search for Orientation Tag in IFD0 - hey almost there! :D
   while(1)//hopefully this jpeg has correct exif data...
   {
-    if (offset > exif_data_size - 12)
+    if (offset + 12 > exif_data_size)
       return 0; // check end of data segment
 
     // Get Tag number

@@ -23,6 +23,11 @@
 #include <string>
 #include <stdint.h>
 
+namespace XFILE
+{
+class CFile;
+}
+
 class CDDSImage
 {
 public:
@@ -38,7 +43,8 @@ public:
   unsigned int GetSize() const;
   unsigned char *GetData() const;
 
-  bool ReadFile(const std::string &file);
+  // Leaves the file positioned at the validated DXT1 payload.
+  bool ReadHeader(XFILE::CFile& file, unsigned int maxSize);
 
 private:
   void Allocate(unsigned int width, unsigned int height, unsigned int format);
