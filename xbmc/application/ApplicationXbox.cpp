@@ -237,8 +237,6 @@ bool CApplicationXbox::OnSettingChanged(const CSetting& setting)
     else
       ILED::CLEDControl(iData);
   }
-  else if (settingId == CSettings::SETTING_TRAINER_SCAN)
-    CTrainer::ScanTrainers();
   else if (settingId == CSettings::SETTING_NETWORK_ASSIGNMENT || settingId == CSettings::SETTING_NETWORK_IPADDRESS ||
            settingId == CSettings::SETTING_NETWORK_SUBNET || settingId == CSettings::SETTING_NETWORK_GATEWAY ||
            settingId == CSettings::SETTING_NETWORK_DNS || settingId == CSettings::SETTING_NETWORK_DNS2)
@@ -258,6 +256,8 @@ bool CApplicationXbox::OnSettingAction(const CSetting& setting)
 
   if (settingId == CSettings::SETTING_UPDATER_CHECK)
     CServiceBroker::GetJobManager()->AddJob(new CUpdaterJob(false, true), NULL, CJob::PRIORITY_HIGH);
+  else if (settingId == CSettings::SETTING_TRAINER_SCAN)
+    CTrainer::ScanTrainers();
   else if (settingId == CSettings::SETTING_KARAOKE_EXPORT)
   {
     // TODO: implement this
@@ -286,8 +286,7 @@ static void GetSelfLaunchPath(std::string& folderPath, std::string& xbeName)
 void CApplicationXbox::OnCreate()
 {
   bool bNeedReboot = false;
-  if (CTrainer::RemoveTrainer())
-    bNeedReboot = true;
+  CTrainer::RemoveTrainer(); // no restart needed, the trainer memory is freed
 
   F_VIDEO ForceVideo = VIDEO_NULL;
   F_COUNTRY ForceCountry = COUNTRY_NULL;
