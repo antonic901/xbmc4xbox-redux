@@ -645,11 +645,6 @@ int CPermissions::GetFileName(LPCTSTR user, std::string filename, std::string cu
     if (index==m_UsersList.size())
         return PERMISSION_DENIED; //No user found
 
-    //If links are resolved, don't allow any operation on lnk files
-    BOOL bLnk = m_UsersList[index].ResolveLinks();
-    if (StringUtils::Right(filename, 4)==".lnk" && bLnk)
-        return PERMISSION_DENIED;
-
     //Reformat the directory
     StringUtils::Replace(filename, "\\","/");
     while(StringUtils::Replace(filename, "//","/"));
@@ -715,6 +710,14 @@ int CPermissions::GetFileName(LPCTSTR user, std::string filename, std::string cu
     if (dir=="")
         dir="/";
     filename=filename.substr(pos+1);
+#if defined(_XBOX)
+    if ((op & (FOP_WRITE | FOP_APPEND | FOP_CREATENEW)) && FTPSettings::AutoFATX())
+        filename = CUtil::GetFatXQualifiedPath(filename);
+#endif
+    // If links are resolved, don't allow operations on shortcut files.
+    if (StringUtils::Right(filename, 4) == ".lnk" && m_UsersList[index].ResolveLinks())
+        return PERMISSION_DENIED;
+
     StringUtils::ToLower(dir);
     //dir now is the absolute path (logical server path of course)
     //while filename is the filename
@@ -724,8 +727,6 @@ int CPermissions::GetFileName(LPCTSTR user, std::string filename, std::string cu
     BOOL truematch;
     int res=GetRealDirectory(dir,index,directory,truematch);
 
-    dir = directory.dir;
-    result = CIoSupport::TranslateMountPath(dir+"\\"+filename);
     if (res)
         return res;
     if (!directory.bFileRead && op&FOP_READ)
@@ -736,8 +737,9 @@ int CPermissions::GetFileName(LPCTSTR user, std::string filename, std::string cu
         res |= PERMISSION_DENIED;
     if (!truematch && !directory.bDirSubdirs)
         res |= PERMISSION_DENIED;
-    StringUtils::TrimRight(dir, "\\");
-    DWORD nAttributes = GetFileAttributes(CIoSupport::TranslateMountPath(dir+"\\"+filename).c_str());
+    StringUtils::TrimRight(directory.dir, "\\");
+    result = CIoSupport::TranslateMountPath(directory.dir + "\\" + filename);
+    DWORD nAttributes = GetFileAttributes(result.c_str());
     if (nAttributes==0xFFFFFFFF)
     {
         if (!(op&(FOP_WRITE|FOP_APPEND|FOP_CREATENEW)))

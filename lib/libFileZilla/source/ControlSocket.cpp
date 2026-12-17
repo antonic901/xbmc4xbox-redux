@@ -33,7 +33,7 @@
 
 #if defined(_XBOX)
 #include "FTPSettings.h"
-#include "Util.h"
+#include "utils/StringUtils.h"
 #include "interfaces/builtins/Builtins.h"
 #include "utils/log.h"
 
@@ -1595,10 +1595,6 @@ void CControlSocket::ParseCommand()
             {
                 std::string result;
                 int error = m_pOwner->m_pPermissions->GetFileName(m_status.user.c_str(), args, m_CurrentDir, FOP_CREATENEW, result);
-#if defined(_XBOX)
-                if (FTPSettings::AutoFATX())
-                    CUtil::GetFatXQualifiedPath(result);
-#endif
                 if (error)
                     RenName = "";
                 if (error & 1)
@@ -1619,10 +1615,6 @@ void CControlSocket::ParseCommand()
             {
                 std::string result, logical;
                 int error = m_pOwner->m_pPermissions->GetDirName(m_status.user.c_str(), args, m_CurrentDir, DOP_CREATE, result, logical);
-#if defined(_XBOX)
-                if (FTPSettings::AutoFATX())
-                    CUtil::GetFatXQualifiedPath(result);
-#endif
                 if (error)
                     RenName = "";
                 if (error & 1)
