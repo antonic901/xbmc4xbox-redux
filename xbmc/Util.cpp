@@ -125,21 +125,23 @@ static D3DGAMMARAMP oldramp, flashramp;
 XBOXDETECTION v_xboxclients;
 
 #ifdef HAS_XBOX_HARDWARE
-// This are 70 Original Data Bytes because we have to restore 70 patched Bytes, not just 57
-static BYTE rawData[70] =
+// PatchCountryVideo saves the original kernel bytes here, so RemoveKernelPatch can restore any kernel.
+#define KERNEL_PATCH_BACKUP_FILE "Q:\\System\\SystemInfo\\KernelPatchBackup.bin"
+
+static BYTE OriginalData[2][57]=
 {
-    0x55, 0x8B, 0xEC, 0x81, 0xEC, 0x04, 0x01, 0x00, 0x00, 0x8B, 0x45, 0x08, 0x3D, 0x04, 0x01, 0x00,
-    0x00, 0x53, 0x75, 0x32, 0x8B, 0x4D, 0x18, 0x85, 0xC9, 0x6A, 0x04, 0x58, 0x74, 0x02, 0x89, 0x01,
-    0x39, 0x45, 0x14, 0x73, 0x0A, 0xB8, 0x23, 0x00, 0x00, 0xC0, 0xE9, 0x59, 0x01, 0x00, 0x00, 0x8B,
-    0x4D, 0x0C, 0x89, 0x01, 0x8B, 0x45, 0x10, 0x8B, 0x0D, 0x9C, 0xFB, 0x04, 0x80, 0x89, 0x08, 0x33,
-    0xC0, 0xE9, 0x42, 0x01, 0x00, 0x00,
-};
-static BYTE OriginalData[57]=
-{
-  0x55,0x8B,0xEC,0x81,0xEC,0x04,0x01,0x00,0x00,0x8B,0x45,0x08,0x3D,0x04,0x01,0x00,
-  0x00,0x53,0x75,0x32,0x8B,0x4D,0x18,0x85,0xC9,0x6A,0x04,0x58,0x74,0x02,0x89,0x01,
-  0x39,0x45,0x14,0x73,0x0A,0xB8,0x23,0x00,0x00,0xC0,0xE9,0x59,0x01,0x00,0x00,0x8B,
-  0x4D,0x0C,0x89,0x01,0x8B,0x45,0x10,0x8B,0x0D
+  { // retail 3944 - 5101, X2 5035, X3 and Cerbios before 2.4
+    0x55,0x8B,0xEC,0x81,0xEC,0x04,0x01,0x00,0x00,0x8B,0x45,0x08,0x3D,0x04,0x01,0x00,
+    0x00,0x53,0x75,0x32,0x8B,0x4D,0x18,0x85,0xC9,0x6A,0x04,0x58,0x74,0x02,0x89,0x01,
+    0x39,0x45,0x14,0x73,0x0A,0xB8,0x23,0x00,0x00,0xC0,0xE9,0x59,0x01,0x00,0x00,0x8B,
+    0x4D,0x0C,0x89,0x01,0x8B,0x45,0x10,0x8B,0x0D
+  },
+  { // retail 5530, 5713 and 5838
+    0x55,0x8B,0xEC,0x81,0xEC,0x00,0x01,0x00,0x00,0x8B,0x45,0x08,0x3D,0x04,0x01,0x00,
+    0x00,0x53,0x75,0x32,0x8B,0x4D,0x18,0x85,0xC9,0x6A,0x04,0x58,0x74,0x02,0x89,0x01,
+    0x39,0x45,0x14,0x73,0x0A,0xB8,0x23,0x00,0x00,0xC0,0xE9,0x56,0x01,0x00,0x00,0x8B,
+    0x4D,0x0C,0x89,0x01,0x8B,0x45,0x10,0x8B,0x0D
+  }
 };
 
 static BYTE PatchData[70]=
@@ -599,18 +601,21 @@ bool CUtil::PatchCountryVideo(F_COUNTRY Country, F_VIDEO Video)
   // Searching from 0x80011000 to 0x80024000 in order that this will work on as many Kernels
   // as possible.
 
-  for(i=0x1000; i<0x14000; i++)
+  for(k=0; k<2 && j!=57; k++)
   {
-    if(Kernel[i]!=OriginalData[0])
+    for(i=0x1000; i<0x14000; i++)
+    {
+      if(Kernel[i]!=OriginalData[k][0])
         continue;
 
-    for(j=0; j<57; j++)
-    {
-        if(Kernel[i+j]!=OriginalData[j])
-            break;
-    }
-    if(j==57)
+      for(j=0; j<57; j++)
+      {
+        if(Kernel[i+j]!=OriginalData[k][j])
+          break;
+      }
+      if(j==57)
         break;
+    }
   }
 
   if(j==57)
@@ -620,6 +625,17 @@ bool CUtil::PatchCountryVideo(F_COUNTRY Country, F_VIDEO Video)
 
     j=(Kernel[i+57])+(Kernel[i+58]<<8)+(Kernel[i+59]<<16)+(Kernel[i+60]<<24);
     CountryPtr=(DWORD *)j;
+
+    // Save the original code before it's overwritten, so it can be restored later.
+    FILE *file = fopen(KERNEL_PATCH_BACKUP_FILE, "wb");
+    if (file)
+    {
+      fwrite(&i, sizeof(i), 1, file);
+      fwrite(&Kernel[i], 1, 70, file);
+      fclose(file);
+    }
+    else
+      CLog::Log(LOGERROR, "%s - Unable to save the original kernel bytes", __FUNCTION__);
   }
   else
   {
@@ -2981,27 +2997,34 @@ bool CUtil::LookForKernelPatch()
 void CUtil::RemoveKernelPatch()
 {
 #ifdef HAS_XBOX_HARDWARE
+  if (!LookForKernelPatch())
+    return;
+
   BYTE  *Kernel=(BYTE *)0x80010000;
-  DWORD i, j = 0;
+  BYTE  OriginalBytes[70];
+  DWORD i = 0, j;
 
-  for(i=0x1000; i<0x14000; i++)
+  bool bLoaded = false;
+  FILE *file = fopen(KERNEL_PATCH_BACKUP_FILE, "rb");
+  if (file)
   {
-    if(Kernel[i]!=PatchData[0])
-      continue;
-
-    for(j=0; j<25; j++)
-    {
-      if(Kernel[i+j]!=PatchData[j])
-        break;
-    }
-    if(j==25)
-    {
-      j=MmQueryAddressProtect(&Kernel[i]);
-      MmSetAddressProtect(&Kernel[i], 70, PAGE_READWRITE);
-      memcpy(&Kernel[i], &rawData[0], 70); // Reset Kernel
-      MmSetAddressProtect(&Kernel[i], 70, j);
-    }
+    bLoaded = fread(&i, sizeof(i), 1, file) == 1 && fread(OriginalBytes, 1, 70, file) == 70;
+    fclose(file);
   }
+
+  // Make sure the saved bytes belong to this kernel.
+  if (!bLoaded || i < 0x1000 || i >= 0x14000 ||
+      memcmp(&Kernel[i], PatchData, 25) != 0 ||
+      memcmp(&Kernel[i+66], &OriginalBytes[57], 4) != 0)
+  {
+    CLog::Log(LOGWARNING, "%s - No original bytes saved for this kernel, leaving the patch in place", __FUNCTION__);
+    return;
+  }
+
+  j=MmQueryAddressProtect(&Kernel[i]);
+  MmSetAddressProtect(&Kernel[i], 70, PAGE_READWRITE);
+  memcpy(&Kernel[i], OriginalBytes, 70); // Reset Kernel
+  MmSetAddressProtect(&Kernel[i], 70, j);
 #endif
 }
 
@@ -3171,6 +3194,10 @@ void CUtil::RunXBE(const char* szPath1, char* szParameters, F_VIDEO ForceVideo, 
       CServiceBroker::GetSettingsComponent()->GetProfileManager()->GetMasterProfile().getLockMode() != LOCK_MODE_EVERYONE)
     if (!g_passwordManager.IsMasterLockUnlocked(true))
       return;
+
+  // never change the video mode if switching is disabled, we wouldn't switch back afterwards
+  if (!CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("myprograms.gameautoregion"))
+    ForceVideo = VIDEO_NULL;
 
   char szPath[1024];
   strcpy(szPath, CSpecialProtocol::TranslatePath(szPath1).c_str());
