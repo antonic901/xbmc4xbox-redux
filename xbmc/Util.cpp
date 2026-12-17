@@ -1022,8 +1022,11 @@ std::string CUtil::GetFatXQualifiedPath(const std::string& strPath)
 
   std::vector<std::string> tokens = StringUtils::Split(strBasePath, sep);
   if (tokens.empty())
-    return strPath; // nothing to do here (invalid path)
-
+  {
+    ShortenFileName(strFileName);
+    RemoveIllegalChars(strFileName);
+    return strFileName;
+  }
   strFileNameAndPath = tokens.front();
   for (std::vector<std::string>::iterator token=tokens.begin()+1;token != tokens.end();++token)
   {
@@ -1040,23 +1043,9 @@ std::string CUtil::GetFatXQualifiedPath(const std::string& strPath)
 
   if (!strFileName.empty())
   {
-    CUtil::RemoveIllegalChars(strFileName);
-
-    if (strFileName.substr(0, 1) == sep)
-      strFileName.erase(0,1);
-
-    if (CUtil::ShortenFileName(strFileName))
-    {
-      std::string strExtension = URIUtils::GetExtension(strFileName);
-      std::string strNoExt(URIUtils::ReplaceExtension(strFileName, ""));
-      // remove any spaces as a result of truncation (only):
-      while (strNoExt[strNoExt.size()-1] == ' ')
-        strNoExt.erase(strNoExt.size()-1);
-
-      strFileNameAndPath += strNoExt+strExtension;
-    }
-    else
-      strFileNameAndPath += strFileName;
+    ShortenFileName(strFileName);
+    RemoveIllegalChars(strFileName);
+    strFileNameAndPath += strFileName;
   }
 
   return strFileNameAndPath;
@@ -1064,10 +1053,14 @@ std::string CUtil::GetFatXQualifiedPath(const std::string& strPath)
 
 bool CUtil::ShortenFileName(std::string& strFileNameAndPath)
 {
+  const size_t maxLength = 42;
   std::string strFile = URIUtils::GetFileName(strFileNameAndPath);
-  if (strFile.size() > 42)
+  if (strFile.size() > maxLength)
   {
     std::string strExtension = URIUtils::GetExtension(strFileNameAndPath);
+    // An extension that leaves no room for a stem must itself be truncated.
+    if (strExtension.size() >= maxLength)
+      strExtension.clear();
     std::string strPath = strFileNameAndPath.substr(0, strFileNameAndPath.size() - strFile.size());
 
     CRegExp reg;
@@ -1077,17 +1070,19 @@ bool CUtil::ShortenFileName(std::string& strFileNameAndPath)
 
     std::string strPartNumber = reg.GetReplaceString("\\1");
 
-    int partPos = 42 - strPartNumber.size() - strExtension.size();
-
-    if (matchPos > partPos )
+    const size_t stemLength = maxLength - strExtension.size();
+    if (matchPos >= 0 && strPartNumber.size() < stemLength &&
+        matchPos + strPartNumber.size() > stemLength)
     {
-       strFile = strFile.substr(0, partPos);
-       strFile += strPartNumber;
+      strFile.resize(stemLength - strPartNumber.size());
+      strFile += strPartNumber;
     }
     else
     {
-       strFile = strFile.substr(0, 42 - strExtension.size());
+      strFile.resize(stemLength);
     }
+    // Truncation can leave spaces at the end of the stem.
+    StringUtils::TrimRight(strFile, " ");
     strFile += strExtension;
 
     std::string strNewFile = strPath;
