@@ -14294,6 +14294,11 @@ msgstr ""
 #strings from id 38646 to 38669 reserved for displays
 
 #: system/settings/xbox.xml
+msgctxt "#38646"
+msgid "I2C address"
+msgstr ""
+
+#: system/settings/xbox.xml
 msgctxt "#38651"
 msgid "LCD - HD44780"
 msgstr ""
@@ -14327,6 +14332,31 @@ msgstr ""
 #: system/settings/xbox.xml
 msgctxt "#38673"
 msgid "Xecuter3"
+msgstr ""
+
+#: system/settings/xbox.xml
+msgctxt "#38674"
+msgid "Modxo (HD44780)"
+msgstr ""
+
+#: system/settings/xbox.xml
+msgctxt "#38675"
+msgid "Modxo (LCDXXXX)"
+msgstr ""
+
+#: system/settings/xbox.xml
+msgctxt "#38676"
+msgid "Modxo (SPI2PAR)"
+msgstr ""
+
+#: system/settings/xbox.xml
+msgctxt "#38677"
+msgid "Aladdin (SPI2PAR)"
+msgstr ""
+
+#: system/settings/xbox.xml
+msgctxt "#38678"
+msgid "SMBus (HD44780)"
 msgstr ""
 
 #empty string from id 38691 to 38692

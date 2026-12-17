@@ -26,8 +26,8 @@ DDRAM address      54 55 56 57 58 59 5a 5b 5c 5d 5e 5f 60 61 62 63 64 65 66 67
 
 #define SCROLL_SPEED_IN_MSEC 250
 #define DISP_O              0xF700    // Display Port
-#define DISP_O_LIGHT        0xF701    // Display Port brightness control
-#define DISP_O_CONTRAST     0xF703    // Display Port contrast control
+#define DISP_O_LIGHT        0xF701    // Display Port brightness control (bit 7 clear)
+#define DISP_O_CONTRAST     0xF701    // Display Port contrast control (bit 7 set), 0xF703 is the bank switch register
 #define DISP_CTR_TIME       2         // Controll Timing for Display routine
 
 #define DISPCON_RS          0x02      // some Display definitions
@@ -492,8 +492,8 @@ Values in between '0' and '63' defines the ratio between 'low' to 'high' time (p
 */
     float fContrast=(((float)level)/100.0f)*63.0f;
     int iNewLevel=(int)fContrast;
-    if (iNewLevel>=31) iNewLevel=32;
-    _outp(DISP_O_CONTRAST, iNewLevel&63);
+    if (iNewLevel==31) iNewLevel=32;
+    _outp(DISP_O_CONTRAST, iNewLevel&63|128);
   }
 }
 

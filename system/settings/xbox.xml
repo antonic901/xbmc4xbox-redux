@@ -730,10 +730,35 @@
               <option label="38671">0</option> <!-- MODCHIP_SMARTXX -->
               <option label="38672">1</option> <!-- MODCHIP_XENIUM -->
               <option label="38673">2</option> <!-- MODCHIP_XECUTER3 -->
+              <option label="38674">3</option> <!-- MODCHIP_MODXO_HD44780 -->
+              <option label="38675">4</option> <!-- MODCHIP_MODXO_LCDXXXX -->
+              <option label="38676">5</option> <!-- MODCHIP_MODXO_SPI2PAR -->
+              <option label="38677">6</option> <!-- MODCHIP_ALADDIN_SPI2PAR -->
+              <option label="38678">7</option> <!-- MODCHIP_SMBUS_HD44780 -->
             </options>
           </constraints>
           <dependencies>
             <dependency type="enable" setting="lcd.type" operator="!is">0</dependency>
+          </dependencies>
+          <control type="spinner" format="string" />
+        </setting>
+        <setting id="lcd.i2caddress" type="integer" label="38646" help="">
+          <level>1</level>
+          <default>32</default> <!-- 0x20 -->
+          <constraints>
+            <options>lcdi2caddresses</options>
+          </constraints>
+          <dependencies>
+            <dependency type="enable">
+              <and>
+                <condition setting="lcd.type" operator="!is">0</condition> <!-- LCD_TYPE_NONE -->
+                <or>
+                  <condition setting="lcd.modchip" operator="is">3</condition> <!-- MODCHIP_MODXO_HD44780 -->
+                  <condition setting="lcd.modchip" operator="is">4</condition> <!-- MODCHIP_MODXO_LCDXXXX -->
+                  <condition setting="lcd.modchip" operator="is">7</condition> <!-- MODCHIP_SMBUS_HD44780 -->
+                </or>
+              </and>
+            </dependency>
           </dependencies>
           <control type="spinner" format="string" />
         </setting>
@@ -746,7 +771,14 @@
             <maximum>100</maximum>
           </constraints>
           <dependencies>
-            <dependency type="enable" setting="lcd.type" operator="!is">0</dependency>
+            <dependency type="enable">
+              <and>
+                <condition setting="lcd.type" operator="!is">0</condition> <!-- LCD_TYPE_NONE -->
+                <condition setting="lcd.modchip" operator="!is">3</condition> <!-- MODCHIP_MODXO_HD44780 -->
+                <condition setting="lcd.modchip" operator="!is">4</condition> <!-- MODCHIP_MODXO_LCDXXXX -->
+                <condition setting="lcd.modchip" operator="!is">7</condition> <!-- MODCHIP_SMBUS_HD44780 -->
+              </and>
+            </dependency>
           </dependencies>
           <control type="spinner" format="string">
             <formatlabel>14047</formatlabel>
@@ -765,6 +797,7 @@
               <and>
                 <condition setting="lcd.type" operator="!is">0</condition> <!-- LCD_TYPE_NONE -->
                 <condition setting="lcd.modchip" operator="!is">2</condition> <!-- MODCHIP_XECUTER3 -->
+                <condition setting="lcd.modchip" operator="!is">4</condition> <!-- MODCHIP_MODXO_LCDXXXX -->
               </and>
             </dependency>
           </dependencies>

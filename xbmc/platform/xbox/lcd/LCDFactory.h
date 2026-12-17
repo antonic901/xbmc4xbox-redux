@@ -8,12 +8,23 @@
 
 #pragma once
 
+#include <vector>
+
+#include <boost/shared_ptr.hpp>
+
+class CSetting;
 class ILCD;
 enum LCD_MODCHIP;
+struct IntegerSettingOption;
 
 class CLCDFactory
 {
 public:
   static ILCD* Create(const LCD_MODCHIP& type);
+
+  static void SettingOptionsI2CAddressesFiller(const boost::shared_ptr<const CSetting>& setting,
+                                               std::vector<IntegerSettingOption>& list,
+                                               int& current,
+                                               void* data);
 };
 

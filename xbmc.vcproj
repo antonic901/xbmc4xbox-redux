@@ -2063,6 +2063,36 @@ bundler xbelogo\saveimage.rdf -o xbelogo\saveimage.xbx
 				<File
 					RelativePath=".\lib\libXenium\XeniumLCD.h">
 				</File>
+				<File
+					RelativePath=".\lib\Modxo\ModxoLCDHD44780.cpp">
+				</File>
+				<File
+					RelativePath=".\lib\Modxo\ModxoLCDHD44780.h">
+				</File>
+				<File
+					RelativePath=".\lib\Modxo\ModxoLCDSPI2PAR.cpp">
+				</File>
+				<File
+					RelativePath=".\lib\Modxo\ModxoLCDSPI2PAR.h">
+				</File>
+				<File
+					RelativePath=".\lib\Modxo\ModxoLCDXXXX.cpp">
+				</File>
+				<File
+					RelativePath=".\lib\Modxo\ModxoLCDXXXX.h">
+				</File>
+				<File
+					RelativePath=".\lib\Aladdin\AladdinLCDSPI2PAR.cpp">
+				</File>
+				<File
+					RelativePath=".\lib\Aladdin\AladdinLCDSPI2PAR.h">
+				</File>
+				<File
+					RelativePath=".\lib\SMBUS\SMBUSLCDHD44780.cpp">
+				</File>
+				<File
+					RelativePath=".\lib\SMBUS\SMBUSLCDHD44780.h">
+				</File>
 			</Filter>
 			<Filter
 				Name="network"

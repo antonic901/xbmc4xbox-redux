@@ -63,6 +63,7 @@ void CApplicationSettingsHandling::RegisterSettings()
   temp.insert(CSettings::SETTING_HARDDISK_APMLEVEL);
   temp.insert(CSettings::SETTING_LCD_BACKLIGHT);
   temp.insert(CSettings::SETTING_LCD_CONTRAST);
+  temp.insert(CSettings::SETTING_LCD_I2C_ADDRESS);
   temp.insert(CSettings::SETTING_LCD_MODCHIP);
   temp.insert(CSettings::SETTING_LCD_TYPE);
   temp.insert(CSettings::SETTING_TRAINER_SCAN);

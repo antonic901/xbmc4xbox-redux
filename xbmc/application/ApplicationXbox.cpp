@@ -183,6 +183,11 @@ bool CApplicationXbox::OnSettingChanged(const CSetting& setting)
     if (g_lcd)
       g_lcd->Initialize();
   }
+  else if (settingId == CSettings::SETTING_LCD_I2C_ADDRESS)
+  {
+    if (HasLCD())
+      g_lcd->Initialize();
+  }
   else if (settingId == CSettings::SETTING_LCD_BACKLIGHT)
   {
     if (HasLCD())
