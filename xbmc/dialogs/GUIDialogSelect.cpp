@@ -411,6 +411,11 @@ void CGUIDialogSelect::OnInitWindow()
 void CGUIDialogSelect::OnDeinitWindow(int nextWindowID)
 {
   m_viewControl.Clear();
+
+  // free the item layouts, they point to the list which is removed on close
+  // this doesn't happen if keepinmemory is enabled, as the list stays in memory
+  for (int i = 0; i < m_vecList->Size(); i++)
+    m_vecList->Get(i)->FreeMemory(true);
   CGUIDialogBoxBase::OnDeinitWindow(nextWindowID);
 }
 
