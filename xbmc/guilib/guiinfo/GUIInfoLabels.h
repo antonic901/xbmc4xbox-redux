@@ -491,6 +491,7 @@
 #define SYSTEM_TOTAL_SPACE_X        701
 #define SYSTEM_TOTAL_SPACE_Y        702
 #define SYSTEM_TOTAL_SPACE_Z        666
+#define SYSTEM_GPUFREQUENCY         640
 #endif
 
 #define LIBRARY_HAS_MUSIC           720

@@ -245,6 +245,7 @@ bool CSystemGUIInfo::GetLabel(std::string& value, const CFileItem *item, int con
       return true;
 #ifdef HAS_XBOX_HARDWARE
     case LCD_HDD_TEMPERATURE:
+    case SYSTEM_GPUFREQUENCY:
     case SYSTEM_AV_PACK_INFO:
     case SYSTEM_HDD_MODEL:
     case SYSTEM_HDD_SERIAL:

@@ -87,6 +87,7 @@ public:
   // info specific to xbox
   std::string xboxBios;
   std::string xboxModChip;
+  std::string gpuFrequency;
   std::string xboxversion;
   std::string avpackinfo;
   std::string xboxserial;
@@ -123,6 +124,10 @@ private:
   std::string GetInternetState();
   std::string GetSystemUpTime(bool bTotalUptime);
   std::string GetCPUFreqInfo();
+#ifdef HAS_XBOX_HARDWARE
+  double GetGPUFrequency();
+  std::string GetGPUFreqInfo();
+#endif
   std::string GetMACAddress();
   std::string GetVideoEncoder();
 

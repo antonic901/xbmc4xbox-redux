@@ -1898,6 +1898,12 @@ const infomap lcd_labels[] = {
 ///     @return The system cpu frequency.
 ///     <p>
 ///   }
+///   \table_row3{   <b>`System.GpuFrequency`</b>,
+///                  \anchor System_GpuFrequency
+///                  _string_,
+///     @return The system gpu frequency.
+///     <p>
+///   }
 ///   \table_row3{   <b>`System.ScreenResolution`</b>,
 ///                  \anchor System_ScreenResolution
 ///                  _string_,
@@ -2091,6 +2097,7 @@ const infomap system_labels[] = {
     {"hddcyclecount", SYSTEM_HDD_CYCLECOUNT},
     {"dvdinfomodel", SYSTEM_DVD_MODEL},
     {"dvdinfofirmware", SYSTEM_DVD_FIRMWARE},
+    {"gpufrequency", SYSTEM_GPUFREQUENCY},
     {"xboxversion", SYSTEM_XBOX_VERSION},
     {"xboxproduceinfo", SYSTEM_XBOX_PRODUCE_INFO},
     {"xboxserial", SYSTEM_XBOX_SERIAL},

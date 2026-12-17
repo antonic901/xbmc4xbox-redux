@@ -14581,7 +14581,10 @@ msgctxt "#38745"
 msgid "Front LED colour"
 msgstr ""
 
-#empty string with id 38746
+#: xbmc/windows/GUIWindowSystemInfo.cpp
+msgctxt "#38746"
+msgid "GPU speed:"
+msgstr ""
 
 #: system/settings/settings.xml
 msgctxt "#38747"

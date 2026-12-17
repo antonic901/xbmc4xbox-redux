@@ -168,6 +168,7 @@ void CGUIWindowSystemInfo::FrameMove()
     SetControlLabel(i++, "%s %s", 38738, SYSTEM_XBOX_VERSION);
     SetControlLabel(i++, "%s %s", 38739, SYSTEM_XBOX_SERIAL);
     SetControlLabel(i++, "%s %s", 13284, SYSTEM_CPUFREQUENCY);
+    SetControlLabel(i++, "%s %s", 38746, SYSTEM_GPUFREQUENCY);
     SetControlLabel(i++, "%s %s", 38737, SYSTEM_XBOX_BIOS);
     SET_CONTROL_LABEL(i++, CServiceBroker::GetGUI()->GetInfoManager().GetLabel(SYSTEM_XBOX_MODCHIP, INFO::DEFAULT_CONTEXT));
     SetControlLabel(i++, "%s %s", 38740, SYSTEM_XBOX_PRODUCE_INFO);
