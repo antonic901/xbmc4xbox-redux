@@ -74,8 +74,6 @@ private:
   bool inCustomMode;
   bool bIs16Box;
   CTemperature cpuTemp;
-  float cpuFrac;
-  int   cpuTempCount;
   CTemperature cpuLastTemp;
   CTemperature gpuTemp;
   CTemperature gpuLastTemp;
