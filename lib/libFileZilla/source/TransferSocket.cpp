@@ -23,10 +23,7 @@
 #include "TransferSocket.h"
 #include "ControlSocket.h"
 #include "options.h"
-#if defined(_XBOX)
-#include "util.h"
-#include "FTPSettings.h"
-#endif
+#include "utils/StringUtils.h"
 #include "ServerThread.h"
 #ifndef NOLAYERS
 #include "AsyncGssSocketLayer.h"
@@ -497,26 +494,6 @@ void CTransferSocket::OnReceive(int nErrorCode)
         {
             assert(m_Filename!="");
 #if defined(_XBOX)
-      // this to handle fat-x limitations
-      if (FTPSettings::AutoFATX())
-      {
-        /*CUtil::ShortenFileName(m_Filename); // change! addme to new ports
-        std::string strFilename = URIUtils::GetFileName(m_Filename);
-        std::string strPath;
-        URIUtils::GetDirectory(m_Filename,strPath);
-        std::vector<std::string> tokens;
-        StringUtils::Tokenize(strPath,tokens,"\\/");
-        strPath = tokens.front();
-        for (vector<std::string>::iterator iter=tokens.begin()+1; iter != tokens.end(); ++iter)
-        {
-          CUtil::ShortenFileName(*iter);
-          CUtil::RemoveIllegalChars(*iter);
-          strPath += "\\"+*iter;
-        }
-        CUtil::RemoveIllegalChars(strFilename);
-        m_Filename = strPath+"\\"+strFilename;*/
-        CUtil::GetFatXQualifiedPath(m_Filename);
-      }
             m_hFile = CreateFile(m_Filename.c_str(), GENERIC_WRITE, FILE_SHARE_READ, 0, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN, 0);
 #else
             m_hFile = CreateFile(m_Filename.c_str(), GENERIC_WRITE, FILE_SHARE_READ, 0, OPEN_ALWAYS, 0, 0);
