@@ -327,6 +327,9 @@ HRESULT CIoSupport::DetachVirtualCDROM()
     CLog::Log(LOGERROR, "%s - detach failed (0x%08X)", __FUNCTION__, result);
     return E_FAIL;
   }
+
+  HalReturnToFirmware(2);
+  
   return S_OK;
 #else
   return E_NOTIMPL;
