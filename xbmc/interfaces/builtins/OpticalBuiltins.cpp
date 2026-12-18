@@ -31,6 +31,18 @@ static int Eject(const std::vector<std::string>& params)
   return 0;
 }
 
+/*! \brief Detach the virtual ISO.
+ *  \param params (ignored)
+ */
+static int DetachISO(const std::vector<std::string>& params)
+{
+#ifdef HAS_OPTICAL_DRIVE
+  CIoSupport::DetachVirtualCDROM();
+#endif
+
+  return 0;
+}
+
 /*! \brief Rip currently inserted CD.
  *  \param params (ignored)
  */
@@ -55,6 +67,11 @@ static int RipCD(const std::vector<std::string>& params)
 ///     Function,
 ///     Description }
 ///   \table_row2_l{
+///     <b>`DetachISO`</b>
+///     ,
+///     Detaches the ISO mounted on the virtual CD-ROM drive.
+///   }
+///   \table_row2_l{
 ///     <b>`EjectTray`</b>
 ///     ,
 ///     Either opens or closes the DVD tray\, depending on its current state.
@@ -76,6 +93,9 @@ CBuiltins::CommandMap COpticalBuiltins::GetOperations() const
 
   CBuiltins::BUILT_IN builtin2 = {"Rip the currently inserted audio CD", 0, RipCD};
   commands.insert(std::make_pair("ripcd", builtin2));
+
+  CBuiltins::BUILT_IN builtin3 = {"Detach the virtual ISO", 0, DetachISO};
+  commands.insert(std::make_pair("detachiso", builtin3));
 
   return commands;
 }
