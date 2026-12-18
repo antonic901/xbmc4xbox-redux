@@ -1209,8 +1209,10 @@ static int64_t CalcLocalFolderSize(const std::string &root, CGUIDialogProgress *
 // recursively calculates the selected folder size
 int64_t CGUIWindowFileManager::CalculateFolderSize(const std::string &strDirectory, CGUIDialogProgress *pProgress)
 {
+#ifdef _XBOX
   if (strDirectory.size() > 2 && strDirectory[1] == ':')
     return CalcLocalFolderSize(strDirectory, pProgress);
+#endif
 
   const CURL pathToUrl(strDirectory);
   if (pProgress)
