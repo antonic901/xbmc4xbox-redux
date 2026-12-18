@@ -41,6 +41,10 @@
 #define NT_STATUS_OBJECT_NAME_NOT_FOUND long(0xC0000000 | 0x0034)
 #define NT_STATUS_VOLUME_DISMOUNTED     long(0xC0000000 | 0x026E)
 
+#ifndef IOCTL_VIRTUAL_CDROM_DETACH
+#define IOCTL_VIRTUAL_CDROM_DETACH 0x1EE7CD02
+#endif
+
 typedef struct
 {
   char cDriveLetter;
@@ -275,6 +279,42 @@ HRESULT CIoSupport::ToggleTray()
     return CloseTray();
   else
     return EjectTray();
+}
+
+HRESULT CIoSupport::DetachVirtualCDROM()
+{
+#ifdef _XBOX
+  HANDLE hDevice;
+  IO_STATUS_BLOCK status;
+  ANSI_STRING filename;
+  OBJECT_ATTRIBUTES attributes;
+  RtlInitAnsiString(&filename, "\\Device\\CdRom1");
+  InitializeObjectAttributes(&attributes, &filename, OBJ_CASE_INSENSITIVE, NULL);
+  if (!NT_SUCCESS(NtOpenFile(&hDevice,
+                             GENERIC_READ | SYNCHRONIZE,
+                             &attributes,
+                             &status,
+                             FILE_SHARE_READ,
+                             FILE_SYNCHRONOUS_IO_NONALERT)))
+  {
+    CLog::Log(LOGDEBUG, "%s - no virtual CD-ROM device found", __FUNCTION__);
+    return E_FAIL;
+  }
+
+  LONG result = NtDeviceIoControlFile(hDevice, NULL, NULL, NULL, &status,
+                                      IOCTL_VIRTUAL_CDROM_DETACH,
+                                      NULL, 0, NULL, 0);
+  NtClose(hDevice);
+
+  if (!NT_SUCCESS(result))
+  {
+    CLog::Log(LOGERROR, "%s - detach failed (0x%08X)", __FUNCTION__, result);
+    return E_FAIL;
+  }
+  return S_OK;
+#else
+  return E_NOTIMPL;
+#endif
 }
 
 HRESULT CIoSupport::Shutdown()
