@@ -45,6 +45,10 @@
 #define IOCTL_VIRTUAL_CDROM_DETACH 0x1EE7CD02
 #endif
 
+#ifndef IOCTL_VIRTUAL_CDROM_ID
+#define IOCTL_VIRTUAL_CDROM_ID 0x1EE7CD00
+#endif
+
 typedef struct
 {
   char cDriveLetter;
@@ -298,6 +302,18 @@ HRESULT CIoSupport::DetachVirtualCDROM()
                              FILE_SYNCHRONOUS_IO_NONALERT)))
   {
     CLog::Log(LOGDEBUG, "%s - no virtual CD-ROM device found", __FUNCTION__);
+    return E_FAIL;
+  }
+
+  BYTE idBuf[64]{};
+  IO_STATUS_BLOCK idStatus{};
+  LONG idResult = NtDeviceIoControlFile(hDevice, NULL, NULL, NULL, &idStatus,
+                                        IOCTL_VIRTUAL_CDROM_ID,
+                                        NULL, 0, idBuf, sizeof(idBuf));
+  if (!NT_SUCCESS(idResult))
+  {
+    NtClose(hDevice);
+    CLog::Log(LOGDEBUG, "%s - not a virtual CD-ROM (0x%08X)", __FUNCTION__, idResult);
     return E_FAIL;
   }
 
