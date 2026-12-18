@@ -140,6 +140,13 @@ public:
   static HRESULT CloseTray();
   static HRESULT ToggleTray();
 
+  /*! \brief Detach the ISO mounted on the virtual CD-ROM (\Device\CdRom1).
+
+   \return S_OK on success, E_FAIL if there is no virtual drive or the
+           driver rejected the request.
+   */
+  static HRESULT DetachVirtualCDROM();
+
   static void AllocReadBuffer();
   static void FreeReadBuffer();
 
