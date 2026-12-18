@@ -41,7 +41,10 @@
 #include "video/dialogs/GUIDialogVideoOSD.h"
 #include "windowing/GraphicContext.h"
 
+#include "platform/xbox/Undocumented.h"
+#include "platform/xbox/XKEEPROM.h"
 #include "platform/xbox/XKHDD.h"
+#include "platform/xbox/XKUtils.h"
 #include "platform/xbox/lcd/LCD.h"
 #include "platform/xbox/lcd/LCDFactory.h"
 #include "platform/xbox/utils/LED.h"
@@ -183,6 +186,11 @@ bool CApplicationXbox::OnSettingChanged(const CSetting& setting)
     if (g_lcd)
       g_lcd->Initialize();
   }
+  else if (settingId == CSettings::SETTING_LCD_I2C_ADDRESS)
+  {
+    if (HasLCD())
+      g_lcd->Initialize();
+  }
   else if (settingId == CSettings::SETTING_LCD_BACKLIGHT)
   {
     if (HasLCD())
@@ -229,8 +237,6 @@ bool CApplicationXbox::OnSettingChanged(const CSetting& setting)
     else
       ILED::CLEDControl(iData);
   }
-  else if (settingId == CSettings::SETTING_TRAINER_SCAN)
-    CTrainer::ScanTrainers();
   else if (settingId == CSettings::SETTING_NETWORK_ASSIGNMENT || settingId == CSettings::SETTING_NETWORK_IPADDRESS ||
            settingId == CSettings::SETTING_NETWORK_SUBNET || settingId == CSettings::SETTING_NETWORK_GATEWAY ||
            settingId == CSettings::SETTING_NETWORK_DNS || settingId == CSettings::SETTING_NETWORK_DNS2)
@@ -250,6 +256,8 @@ bool CApplicationXbox::OnSettingAction(const CSetting& setting)
 
   if (settingId == CSettings::SETTING_UPDATER_CHECK)
     CServiceBroker::GetJobManager()->AddJob(new CUpdaterJob(false, true), NULL, CJob::PRIORITY_HIGH);
+  else if (settingId == CSettings::SETTING_TRAINER_SCAN)
+    CTrainer::ScanTrainers();
   else if (settingId == CSettings::SETTING_KARAOKE_EXPORT)
   {
     // TODO: implement this
@@ -266,19 +274,61 @@ bool CApplicationXbox::OnSettingAction(const CSetting& setting)
   return true;
 }
 
+static void GetSelfLaunchPath(std::string& folderPath, std::string& xbeName)
+{
+  const std::string strPath(XeImageFileName->Buffer + 8, XeImageFileName->Length - 8);
+  const size_t lastSlash = strPath.rfind('\\');
+
+  folderPath = strPath.substr(0, lastSlash);
+  xbeName = "D:\\" + strPath.substr(lastSlash + 1);
+}
+
 void CApplicationXbox::OnCreate()
 {
   bool bNeedReboot = false;
-  if (CTrainer::RemoveTrainer())
-    bNeedReboot = true;
+  CTrainer::RemoveTrainer(); // no restart needed, the trainer memory is freed
 
   F_VIDEO ForceVideo = VIDEO_NULL;
   F_COUNTRY ForceCountry = COUNTRY_NULL;
-  // TODO: add region switching
+
+  // switch back to the console's own region if a game was launched in a different one
+  if (CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("myprograms.gameautoregion"))
+  {
+    F_VIDEO eepromVideo = VIDEO_NULL;
+    EEPROMDATA eeprom;
+    if (XKUtils::ReadEEPROMFromXBOX((LPBYTE)&eeprom))
+    {
+      switch (*(LPDWORD)&eeprom.VideoStandard)
+      {
+        case XKEEPROM::NTSC_M:
+          eepromVideo = VIDEO_NTSCM;
+          break;
+        case XKEEPROM::NTSC_J:
+          eepromVideo = VIDEO_NTSCJ;
+          break;
+        case XKEEPROM::PAL_I:
+          eepromVideo = VIDEO_PAL50;
+          break;
+      }
+    }
+
+    if (eepromVideo == VIDEO_NULL || eepromVideo == XGetVideoStandard())
+      CUtil::RemoveKernelPatch(); // already in the right mode, so the patch isn't needed anymore
+    else if (CUtil::LookForKernelPatch())
+    {
+      CLog::Log(LOGINFO, "Restarting to change the video mode from %lu back to %i", XGetVideoStandard(), eepromVideo);
+      ForceVideo = eepromVideo;
+      bNeedReboot = true;
+    }
+    else // not caused by our patch, restarting wouldn't help and could loop forever
+      CLog::Log(LOGWARNING, "Video mode %lu doesn't match the EEPROM, but it wasn't changed by us", XGetVideoStandard());
+  }
 
   if (bNeedReboot)
   {
-    CUtil::LaunchXbe("special://xbmcbin/", "default.xbe", NULL, ForceVideo, ForceCountry);
+    std::string folderPath, xbeName;
+    GetSelfLaunchPath(folderPath, xbeName);
+    CUtil::LaunchXbe(folderPath.c_str(), xbeName.c_str(), NULL, ForceVideo, ForceCountry);
   }
 }
 

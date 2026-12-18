@@ -360,7 +360,7 @@ void CGUIDialogProgramSettings::OnSettingAction(const boost::shared_ptr<const CS
       dialog->Open();
 
       if (!dialog->IsConfirmed())
-        return
+        return;
 
       // reset to initial state
       m_selectedTrainerOptions.clear();

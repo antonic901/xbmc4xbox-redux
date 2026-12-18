@@ -104,6 +104,7 @@ bool CSysInfoJob::DoWork()
   {
     m_info.videoEncoder      = GetVideoEncoder();
     m_info.cpuFrequency      = GetCPUFreqInfo();
+    m_info.gpuFrequency      = GetGPUFreqInfo();
     m_info.kernelVersion     = CSysInfo::GetKernelVersion();
     m_info.macAddress        = GetMACAddress();
 
@@ -148,6 +149,13 @@ std::string CSysInfoJob::GetCPUFreqInfo()
   strCPUFreq = StringUtils::Format("%4.2fMHz", CPUFreq);
   return strCPUFreq;
 }
+
+#ifdef HAS_XBOX_HARDWARE
+std::string CSysInfoJob::GetGPUFreqInfo()
+{
+  return StringUtils::Format("%4.2fMHz", GetGPUFrequency());
+}
+#endif
 
 std::string CSysInfoJob::GetInternetState()
 {
@@ -214,11 +222,86 @@ std::string CSysInfoJob::GetVideoEncoder()
 #endif
 }
 
+#ifdef HAS_XBOX_HARDWARE
+// Reading the CPU and GPU speeds from the hardware is based on example code and tech sheets from Team Cerbios
+// https://www.intel.com/content/dam/develop/external/us/en/documents/335592-sdm-vol-4.pdf
+// https://web.archive.org/web/20040407043044/http://www.intel.com:80/design/mobile/datashts/29834006.pdf
+namespace
+{
+const double XTAL_MHZ = 16.6666667;
+
+// CPU multiplier * 10 from the EBL_CR_POWERON MSR, 0 if it's not a known one
+unsigned int GetCPURatio()
+{
+  unsigned long value;
+  __asm
+  {
+    mov ecx, 0x2A
+    rdmsr
+    mov [value], eax
+  }
+
+  switch ((value >> 22) & 0x2F)
+  {
+  case 0x01: return 30;
+  case 0x05: return 35;
+  case 0x02: return 40;
+  case 0x06: return 45;
+  case 0x00: return 50;
+  case 0x04: return 55; // retail
+  case 0x0B: return 60;
+  case 0x0F: return 65;
+  case 0x09: return 70;
+  case 0x0D: return 75;
+  case 0x0A: return 80;
+  case 0x26: return 85;
+  case 0x20: return 90;
+  case 0x24: return 95;
+  case 0x2B: return 100;
+  case 0x2F: return 105;
+  case 0x2A: return 130;
+  case 0x2C: return 140;
+  }
+  return 0;
+}
+}
+
+double CSysInfoJob::GetGPUFrequency()
+{
+  // NVPLL coefficients: M in bits 0-7, N in bits 8-15, P in bits 16-18
+  DWORD nvpll = *(volatile DWORD*)0xFD680500;
+  unsigned int m = nvpll & 0xFF;
+  unsigned int n = (nvpll >> 8) & 0xFF;
+  unsigned int p = (nvpll >> 16) & 0x07;
+
+  double GPUSpeed = 0.0;
+  if (m != 0)
+    GPUSpeed = XTAL_MHZ * n / (1 << p) / m;
+
+  CLog::Log(LOGDEBUG, "- GPU Speed: %4.6fMHz (NVPLL 0x%08x)", GPUSpeed, nvpll);
+  return GPUSpeed;
+}
+#endif
+
 double CSysInfoJob::GetCPUFrequency()
 {
 #ifndef _XBOX
   return double (g_cpuInfo.getCPUFrequency());
 #else
+  // CPUMPLL (bus 0, slot 0x60, offset 0x6C): FSB divider in bits 0-7, multiplier in bits 8-15
+  DWORD cpumpll = 0;
+  HalReadWritePCISpace(0, 0x60, 0x6C, &cpumpll, sizeof(cpumpll), FALSE);
+  unsigned int fsbDiv = cpumpll & 0xFF;
+  unsigned int fsbMult = (cpumpll >> 8) & 0xFF;
+  unsigned int ratio = GetCPURatio();
+  if (fsbDiv != 0 && fsbMult != 0 && ratio != 0)
+  {
+    double speed = XTAL_MHZ * fsbMult / fsbDiv * ratio / 10;
+    CLog::Log(LOGDEBUG, "- CPU Speed: %4.6fMHz (CPUMPLL 0x%08x, ratio %u)", speed, cpumpll, ratio);
+    return speed;
+  }
+
+  // unknown multiplier, time it instead
   DWORD Twin_fsb, Twin_result;
   double Tcpu_fsb, Tcpu_result, Fcpu, CPUSpeed;
 
@@ -304,6 +387,8 @@ std::string CSysInfo::TranslateInfo(int info) const
     return m_info.kernelVersion;
   case SYSTEM_CPUFREQUENCY:
     return m_info.cpuFrequency;
+  case SYSTEM_GPUFREQUENCY:
+    return m_info.gpuFrequency;
   case SYSTEM_XBOX_VERSION:
     return m_info.xboxversion;
   case SYSTEM_AV_PACK_INFO:

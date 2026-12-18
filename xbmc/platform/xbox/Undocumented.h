@@ -1665,6 +1665,7 @@ extern "C"
   extern VOID WINAPI HalInitiateShutdown(VOID);
   extern VOID WINAPI HalWriteSMBusValue(BYTE, BYTE, BOOL, BYTE);
   extern VOID WINAPI HalReadSMCTrayState(DWORD* state, DWORD* count);
+  extern VOID WINAPI HalReadWritePCISpace(ULONG bus, ULONG slot, ULONG offset, PVOID buffer, ULONG length, BOOLEAN write);
 
   // Thanks and credit go to Team Evox
   extern VOID WINAPI HalReturnToFirmware(DWORD);

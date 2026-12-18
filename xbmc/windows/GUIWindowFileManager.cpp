@@ -1167,9 +1167,53 @@ bool CGUIWindowFileManager::SelectItem(int list, int &item)
   return false;
 }
 
+// no file item lists are built, so this uses a lot less memory on large local folders
+static int64_t CalcLocalFolderSize(const std::string &root, CGUIDialogProgress *pProgress)
+{
+  int64_t total = 0;
+  std::vector<std::string> pending;
+  pending.push_back(root);
+
+  while (!pending.empty())
+  {
+    std::string dir = pending.back();
+    pending.pop_back();
+    URIUtils::AddSlashAtEnd(dir);
+
+    if (pProgress)
+    {
+      pProgress->Progress();
+      pProgress->SetLine(1, dir);
+      if (pProgress->IsCanceled())
+        return -1;
+    }
+
+    WIN32_FIND_DATA fd;
+    HANDLE h = FindFirstFile((dir + "*").c_str(), &fd);
+    if (h == INVALID_HANDLE_VALUE)
+      continue;
+    do
+    {
+      if (fd.cFileName[0] == '.' && (fd.cFileName[1] == 0 || (fd.cFileName[1] == '.' && fd.cFileName[2] == 0)))
+        continue;
+      if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+        pending.push_back(dir + fd.cFileName);
+      else
+        total += ((int64_t)fd.nFileSizeHigh << 32) | fd.nFileSizeLow;
+    } while (FindNextFile(h, &fd));
+    FindClose(h);
+  }
+  return total;
+}
+
 // recursively calculates the selected folder size
 int64_t CGUIWindowFileManager::CalculateFolderSize(const std::string &strDirectory, CGUIDialogProgress *pProgress)
 {
+#ifdef _XBOX
+  if (strDirectory.size() > 2 && strDirectory[1] == ':')
+    return CalcLocalFolderSize(strDirectory, pProgress);
+#endif
+
   const CURL pathToUrl(strDirectory);
   if (pProgress)
   { // update our progress control

@@ -71,6 +71,14 @@ void SetupDriveLetters()
 
 void main()
 {
+  // clear any hardware breakpoints a game left enabled, they survive an in-game reset and would crash us
+  __asm
+  {
+    xor eax, eax
+    mov dr7, eax
+    mov dr6, eax
+  }
+
   //floating point precision to 24 bits (faster performance)
   _controlfp(_PC_24, _MCW_PC);
 

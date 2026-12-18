@@ -44,6 +44,7 @@
 #include "platform/xbox/XBAudioConfig.h"
 #include "platform/xbox/XBTimeZone.h"
 #include "platform/xbox/XBVideoConfig.h"
+#include "platform/xbox/lcd/LCDFactory.h"
 
 #define SETTINGS_XML_FOLDER "special://xbmc/system/settings/"
 
@@ -315,6 +316,7 @@ const char* CSettings::SETTING_HARDDISK_AAMLEVEL = "harddisk.aamlevel";
 const char* CSettings::SETTING_HARDDISK_APMLEVEL = "harddisk.apmlevel";
 const char* CSettings::SETTING_LCD_BACKLIGHT = "lcd.backlight";
 const char* CSettings::SETTING_LCD_CONTRAST = "lcd.contrast";
+const char* CSettings::SETTING_LCD_I2C_ADDRESS = "lcd.i2caddress";
 const char* CSettings::SETTING_LCD_MODCHIP = "lcd.modchip";
 const char* CSettings::SETTING_LCD_TYPE = "lcd.type";
 const char* CSettings::SETTING_LCD_DISABLE_ON_PLAYBACK = "lcd.disableonplayback";
@@ -614,6 +616,7 @@ void CSettings::InitializeOptionFillers()
   GetSettingsManager()->RegisterSettingOptionsFiller("skincolors", ADDON::CSkinInfo::SettingOptionsSkinColorsFiller);
   GetSettingsManager()->RegisterSettingOptionsFiller("skinfonts", ADDON::CSkinInfo::SettingOptionsSkinFontsFiller);
   GetSettingsManager()->RegisterSettingOptionsFiller("skinthemes", ADDON::CSkinInfo::SettingOptionsSkinThemesFiller);
+  GetSettingsManager()->RegisterSettingOptionsFiller("lcdi2caddresses", CLCDFactory::SettingOptionsI2CAddressesFiller);
   GetSettingsManager()->RegisterSettingOptionsFiller("targettemperatures", CFanController::SettingOptionsTemperaturesFiller);
   GetSettingsManager()->RegisterSettingOptionsFiller("timezones", XBTimeZone::SettingOptionsTimezonesFiller);
   GetSettingsManager()->RegisterSettingOptionsFiller(
@@ -655,6 +658,7 @@ void CSettings::UninitializeOptionFillers()
   GetSettingsManager()->UnregisterSettingOptionsFiller("skincolors");
   GetSettingsManager()->UnregisterSettingOptionsFiller("skinfonts");
   GetSettingsManager()->UnregisterSettingOptionsFiller("skinthemes");
+  GetSettingsManager()->UnregisterSettingOptionsFiller("lcdi2caddresses");
   GetSettingsManager()->UnregisterSettingOptionsFiller("targettemperatures");
   GetSettingsManager()->UnregisterSettingOptionsFiller("timezones");
   GetSettingsManager()->UnregisterSettingOptionsFiller("keyboardlayouts");

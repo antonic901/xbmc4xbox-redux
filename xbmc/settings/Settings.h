@@ -293,6 +293,7 @@ public:
   static const char* SETTING_HARDDISK_APMLEVEL;
   static const char* SETTING_LCD_BACKLIGHT;
   static const char* SETTING_LCD_CONTRAST;
+  static const char* SETTING_LCD_I2C_ADDRESS;
   static const char* SETTING_LCD_MODCHIP;
   static const char* SETTING_LCD_TYPE;
   static const char* SETTING_LCD_DISABLE_ON_PLAYBACK;
