@@ -19,25 +19,14 @@
 #include "cdrip/CDDARipper.h"
 #endif
 
-/*! \brief Eject the tray of an optical drive.
+/*! \brief Eject the tray of an optical drive, detaching any virtual disks first if detected.
  *  \param params (ignored)
  */
 static int Eject(const std::vector<std::string>& params)
 {
 #ifdef HAS_OPTICAL_DRIVE
-  CIoSupport::ToggleTray();
-#endif
-
-  return 0;
-}
-
-/*! \brief Detach the virtual ISO.
- *  \param params (ignored)
- */
-static int DetachISO(const std::vector<std::string>& params)
-{
-#ifdef HAS_OPTICAL_DRIVE
-  CIoSupport::DetachVirtualCDROM();
+  if (FAILED(CIoSupport::DetachVirtualCDROM()))
+    CIoSupport::ToggleTray();
 #endif
 
   return 0;
@@ -67,11 +56,6 @@ static int RipCD(const std::vector<std::string>& params)
 ///     Function,
 ///     Description }
 ///   \table_row2_l{
-///     <b>`DetachISO`</b>
-///     ,
-///     Detaches the ISO mounted on the virtual CD-ROM drive.
-///   }
-///   \table_row2_l{
 ///     <b>`EjectTray`</b>
 ///     ,
 ///     Either opens or closes the DVD tray\, depending on its current state.
@@ -88,14 +72,11 @@ CBuiltins::CommandMap COpticalBuiltins::GetOperations() const
 {
   CBuiltins::CommandMap commands;
 
-  CBuiltins::BUILT_IN builtin1 = {"Close or open the DVD tray", 0, Eject};
+  CBuiltins::BUILT_IN builtin1 = {"Close or open the DVD tray, or detach the virtual ISO", 0, Eject};
   commands.insert(std::make_pair("ejecttray", builtin1));
 
   CBuiltins::BUILT_IN builtin2 = {"Rip the currently inserted audio CD", 0, RipCD};
   commands.insert(std::make_pair("ripcd", builtin2));
-
-  CBuiltins::BUILT_IN builtin3 = {"Detach the virtual ISO", 0, DetachISO};
-  commands.insert(std::make_pair("detachiso", builtin3));
 
   return commands;
 }
