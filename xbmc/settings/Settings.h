@@ -219,6 +219,8 @@ public:
   static const char* SETTING_SERVICES_DISCORD;
   static const char* SETTING_SERVICES_DISCORD_SERVER;
   static const char* SETTING_SERVICES_DISCORD_PORT;
+  static const char* SETTING_SERVICES_DISCORD_IDENTIFIER;
+  static const char* SETTING_SERVICES_DISCORD_DASHBOARD;
   static const char* SETTING_SMB_WINSSERVER;
   static const char* SETTING_SMB_WORKGROUP;
   static const char* SETTING_VIDEOSCREEN_RESOLUTION;

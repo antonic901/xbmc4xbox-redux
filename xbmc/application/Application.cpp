@@ -1586,6 +1586,9 @@ bool CApplication::Stop(int exitCode)
 
     CServiceBroker::GetAppMessenger()->Cleanup();
 
+    // Discord Rich Presence: Clear current presence data before the network goes down
+    CDiscordPresence::SendClear();
+
     m_ServiceManager->GetNetwork().NetworkMessage(CNetwork::SERVICES_DOWN, 0);
 
     // Stop services before unloading Python
