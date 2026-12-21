@@ -487,6 +487,10 @@ void XBPython::Finalize()
 #if !(defined(TARGET_DARWIN) || defined(TARGET_WINDOWS)) || defined(_XBOX)
     DllLoaderContainer::UnloadPythonDlls();
 #endif
+#ifdef _XBOX
+    python_clear_dll();
+    m_pDll = NULL;
+#endif
 #if defined(TARGET_POSIX) && !defined(TARGET_DARWIN) && !defined(TARGET_FREEBSD)
     // we can't release it on windows, as this is done in UnloadPythonDlls() for win32 (see above).
     // The implementation for linux needs looking at - UnloadPythonDlls() currently only searches for "python27.dll"
@@ -554,17 +558,6 @@ bool XBPython::OnScriptInitialized(ILanguageInvoker *invoker)
   m_iDllScriptCounter++;
   if (!m_bInitialized)
   {
-#ifdef _XBOX
-    m_pDll = DllLoaderContainer::LoadModule(PYTHON_DLL, NULL, true);
-
-    if (!m_pDll || !python_load_dll(*m_pDll))
-    {
-      CLog::Log(LOGFATAL, "Python: error loading python27.dll");
-      Finalize();
-      return false;
-    }
-#endif
-
     // first we check if all necessary files are installed
 #ifndef TARGET_POSIX
     if (!FileExist("special://xbmc/system/python/python27.zlib") ||
@@ -579,7 +572,24 @@ bool XBPython::OnScriptInitialized(ILanguageInvoker *invoker)
       !FileExist("special://xbmc/system/python/DLLs/unicodedata.pyd"))
     {
       CLog::Log(LOGERROR, "Python: Missing files, unable to execute script");
-      Finalize();
+      return false;
+    }
+#endif
+
+#ifdef _XBOX
+    // Finalize releases m_critSection while Python runs its shutdown hooks.
+    if (m_pDll)
+    {
+      CLog::Log(LOGWARNING, "Python: interpreter shutdown in progress");
+      return false;
+    }
+
+    m_pDll = DllLoaderContainer::LoadModule(PYTHON_DLL, NULL, true);
+    if (!m_pDll || !python_load_dll(*m_pDll))
+    {
+      CLog::Log(LOGFATAL, "Python: error loading python27.dll");
+      DllLoaderContainer::ReleaseModule(m_pDll);
+      m_pDll = NULL;
       return false;
     }
 #endif
