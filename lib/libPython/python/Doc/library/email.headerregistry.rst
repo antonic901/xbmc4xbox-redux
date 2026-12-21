@@ -1,22 +1,14 @@
-:mod:`email.headerregistry`: Custom Header Objects
---------------------------------------------------
+:mod:`!email.headerregistry`: Custom Header Objects
+---------------------------------------------------
 
 .. module:: email.headerregistry
    :synopsis: Automatic Parsing of headers based on the field name
 
-.. moduleauthor:: R. David Murray <rdmurray@bitdance.com>
-.. sectionauthor:: R. David Murray <rdmurray@bitdance.com>
+**Source code:** :source:`Lib/email/headerregistry.py`
 
+--------------
 
-.. note::
-
-   The headerregistry module has been included in the standard library on a
-   :term:`provisional basis <provisional package>`. Backwards incompatible
-   changes (up to and including removal of the module) may occur if deemed
-   necessary by the core developers.
-
-.. versionadded:: 3.3
-   as a :term:`provisional module <provisional package>`.
+.. versionadded:: 3.6 [1]_
 
 Headers are represented by customized subclasses of :class:`str`.  The
 particular class used to represent a given header is determined by the
@@ -48,7 +40,7 @@ headers.
 
    *name* and *value* are passed to ``BaseHeader`` from the
    :attr:`~email.policy.EmailPolicy.header_factory` call.  The string value of
-   any header object is the *value* fully decoded to unicode.
+   any header object is the *value* fully decoded to a string.
 
    This base class defines the following read-only properties:
 
@@ -83,10 +75,11 @@ headers.
    .. method:: fold(*, policy)
 
       Return a string containing :attr:`~email.policy.Policy.linesep`
-      characters as required to correctly fold the header according
-      to *policy*.  A :attr:`~email.policy.Policy.cte_type` of
-      ``8bit`` will be treated as if it were ``7bit``, since strings
-      may not contain binary data.
+      characters as required to correctly fold the header according to
+      *policy*.  A :attr:`~email.policy.Policy.cte_type` of ``8bit`` will be
+      treated as if it were ``7bit``, since headers may not contain arbitrary
+      binary data.  If :attr:`~email.policy.EmailPolicy.utf8` is ``False``,
+      non-ASCII data will be :rfc:`2047` encoded.
 
 
    ``BaseHeader`` by itself cannot be used to create a header object.  It
@@ -100,18 +93,19 @@ headers.
    ``kwds`` is a dictionary containing one pre-initialized key, ``defects``.
    ``defects`` is an empty list.  The parse method should append any detected
    defects to this list.  On return, the ``kwds`` dictionary *must* contain
-   values for at least the keys ``decoded`` and ``defects``.  ``decoded``
-   should be the string value for the header (that is, the header value fully
-   decoded to unicode).  The parse method should assume that *string* may
-   contain transport encoded parts, but should correctly handle all valid
-   unicode characters as well so that it can parse un-encoded header values.
+   values for at least the keys ``decoded``, ``defects`` and ``parse_tree``.
+   ``decoded`` should be the string value for the header (that is, the header
+   value fully decoded to a string). ``parse_tree`` is set to the parse tree obtained
+   from parsing the header. The parse method should assume that *string* may
+   contain content-transfer-encoded parts, but should correctly handle all valid
+   Unicode characters as well so that it can parse un-encoded header values.
 
    ``BaseHeader``'s ``__new__`` then creates the header instance, and calls its
    ``init`` method.  The specialized class only needs to provide an ``init``
    method if it wishes to set additional attributes beyond those provided by
    ``BaseHeader`` itself.  Such an ``init`` method should look like this::
 
-       def init(self, *args, **kw):
+       def init(self, /, *args, **kw):
            self._myattr = kw.pop('myattr')
            super().init(*args, **kw)
 
@@ -132,11 +126,10 @@ headers.
    mechanism for encoding non-ASCII text as ASCII characters within a header
    value.  When a *value* containing encoded words is passed to the
    constructor, the ``UnstructuredHeader`` parser converts such encoded words
-   back in to the original unicode, following the :rfc:`2047` rules for
-   unstructured text.  The parser uses heuristics to attempt to decode certain
-   non-compliant encoded words.  Defects are registered in such cases, as well
-   as defects for issues such as invalid characters within the encoded words or
-   the non-encoded text.
+   into a string, following the :rfc:`2047` rules for unstructured text.  The
+   parser uses heuristics to attempt to decode certain non-compliant encoded
+   words.  Defects are registered in such cases, as well as defects for issues
+   such as invalid characters within the encoded words or the non-encoded text.
 
    This header type provides no additional attributes.
 
@@ -158,7 +151,7 @@ headers.
       specified as ``-0000`` (indicating it is in UTC but contains no
       information about the source timezone), then :attr:`.datetime` will be a
       naive :class:`~datetime.datetime`.  If a specific timezone offset is
-      found (including `+0000`), then :attr:`.datetime` will contain an aware
+      found (including ``+0000``), then :attr:`.datetime` will contain an aware
       ``datetime`` that uses :class:`datetime.timezone` to record the timezone
       offset.
 
@@ -171,7 +164,7 @@ headers.
    :class:`~datetime.datetime` instance.  This means, for example, that
    the following code is valid and does what one would expect::
 
-       msg['Date']  = datetime(2011, 7, 15, 21)
+       msg['Date'] = datetime(2011, 7, 15, 21)
 
    Because this is a naive ``datetime`` it will be interpreted as a UTC
    timestamp, and the resulting value will have a timezone of ``-0000``.  Much
@@ -210,15 +203,16 @@ headers.
       the list of addresses is "flattened" into a one dimensional list).
 
    The ``decoded`` value of the header will have all encoded words decoded to
-   unicode.  :class:`~encodings.idna` encoded domain names are also decoded to unicode.  The
-   ``decoded`` value is set by :attr:`~str.join`\ ing the :class:`str` value of
-   the elements of the ``groups`` attribute with ``', '``.
+   a string.  :class:`~encodings.idna` encoded domain names are also decoded to
+   a string.  The ``decoded`` value is set by :ref:`joining <meth-str-join>` the
+   :class:`str` value of the elements of the ``groups`` attribute with ``',
+   '``.
 
    A list of :class:`.Address` and :class:`.Group` objects in any combination
    may be used to set the value of an address header.  ``Group`` objects whose
    ``display_name`` is ``None`` will be interpreted as single addresses, which
    allows an address list to be copied with groups intact by using the list
-   obtained ``groups`` attribute of the source header.
+   obtained from the ``groups`` attribute of the source header.
 
 
 .. class:: SingleAddressHeader
@@ -264,7 +258,7 @@ variant, :attr:`~.BaseHeader.max_count` is set to 1.
 
 .. class:: ParameterizedMIMEHeader
 
-    MOME headers all start with the prefix 'Content-'.  Each specific header has
+    MIME headers all start with the prefix 'Content-'.  Each specific header has
     a certain value, described under the class for that header.  Some can
     also take a list of supplemental parameters, which have a common format.
     This class serves as a base for all the MIME headers that take parameters.
@@ -272,6 +266,10 @@ variant, :attr:`~.BaseHeader.max_count` is set to 1.
     .. attribute:: params
 
        A dictionary mapping parameter names to parameter values.
+
+       .. versionchanged:: 3.15
+          It is now a :class:`frozendict` instead of a
+          :class:`types.MappingProxyType`.
 
 
 .. class:: ContentTypeHeader
@@ -293,12 +291,12 @@ variant, :attr:`~.BaseHeader.max_count` is set to 1.
     A :class:`ParameterizedMIMEHeader` class that handles the
     :mailheader:`Content-Disposition` header.
 
-    .. attribute:: content-disposition
+    .. attribute:: content_disposition
 
        ``inline`` and ``attachment`` are the only valid values in common use.
 
 
-.. class:: ContentTransferEncoding
+.. class:: ContentTransferEncodingHeader
 
    Handles the :mailheader:`Content-Transfer-Encoding` header.
 
@@ -321,23 +319,30 @@ variant, :attr:`~.BaseHeader.max_count` is set to 1.
     class.  When *use_default_map* is ``True`` (the default), the standard
     mapping of header names to classes is copied in to the registry during
     initialization.  *base_class* is always the last class in the generated
-    class's ``__bases__`` list.
+    class's :class:`~type.__bases__` list.
 
     The default mappings are:
 
-      :subject:         UniqueUnstructuredHeader
-      :date:            UniqueDateHeader
-      :resent-date:     DateHeader
-      :orig-date:       UniqueDateHeader
-      :sender:          UniqueSingleAddressHeader
-      :resent-sender:   SingleAddressHeader
-      :to:              UniqueAddressHeader
-      :resent-to:       AddressHeader
-      :cc:              UniqueAddressHeader
-      :resent-cc:       AddressHeader
-      :from:            UniqueAddressHeader
-      :resent-from:     AddressHeader
-      :reply-to:        UniqueAddressHeader
+      :subject:                   UniqueUnstructuredHeader
+      :date:                      UniqueDateHeader
+      :resent-date:               DateHeader
+      :orig-date:                 UniqueDateHeader
+      :sender:                    UniqueSingleAddressHeader
+      :resent-sender:             SingleAddressHeader
+      :to:                        UniqueAddressHeader
+      :resent-to:                 AddressHeader
+      :cc:                        UniqueAddressHeader
+      :resent-cc:                 AddressHeader
+      :bcc:                       UniqueAddressHeader
+      :resent-bcc:                AddressHeader
+      :from:                      UniqueAddressHeader
+      :resent-from:               AddressHeader
+      :reply-to:                  UniqueAddressHeader
+      :mime-version:              MIMEVersionHeader
+      :content-type:              ContentTypeHeader
+      :content-disposition:       ContentDispositionHeader
+      :content-transfer-encoding: ContentTransferEncodingHeader
+      :message-id:                MessageIDHeader
 
     ``HeaderRegistry`` has the following methods:
 
@@ -387,7 +392,7 @@ construct structured values to assign to specific headers.
    *domain*, in which case *username* and *domain* will be parsed from the
    *addr_spec*.  An *addr_spec* must be a properly RFC quoted string; if it is
    not ``Address`` will raise an error.  Unicode characters are allowed and
-   will be property encoded when serialized.  However, per the RFCs, unicode is
+   will be property encoded when serialized.  However, per the RFCs, Unicode is
    *not* allowed in the username portion of the address.
 
    .. attribute:: display_name
@@ -451,3 +456,9 @@ construct structured values to assign to specific headers.
       ``display_name`` is none and there is a single ``Address`` in the
       ``addresses`` list, the ``str`` value will be the same as the ``str`` of
       that single ``Address``.
+
+
+.. rubric:: Footnotes
+
+.. [1] Originally added in 3.3 as a :term:`provisional module <provisional
+       package>`
