@@ -2040,28 +2040,10 @@ bundler xbelogo\saveimage.rdf -o xbelogo\saveimage.xbx
 				Name="LCD"
 				Filter="">
 				<File
-					RelativePath=".\lib\smartXX\smartxxlcd.cpp">
+					RelativePath=".\lib\Aladdin\AladdinLCDSPI2PAR.cpp">
 				</File>
 				<File
-					RelativePath=".\lib\smartXX\smartxxlcd.h">
-				</File>
-				<File
-					RelativePath=".\lib\x3lcd\x3lcd.cpp">
-				</File>
-				<File
-					RelativePath=".\lib\x3lcd\x3lcd.h">
-				</File>
-				<File
-					RelativePath=".\lib\libXenium\Xenium.cpp">
-				</File>
-				<File
-					RelativePath=".\lib\libXenium\Xenium.h">
-				</File>
-				<File
-					RelativePath=".\lib\libXenium\XeniumLCD.cpp">
-				</File>
-				<File
-					RelativePath=".\lib\libXenium\XeniumLCD.h">
+					RelativePath=".\lib\Aladdin\AladdinLCDSPI2PAR.h">
 				</File>
 				<File
 					RelativePath=".\lib\Modxo\ModxoLCDHD44780.cpp">
@@ -2082,16 +2064,34 @@ bundler xbelogo\saveimage.rdf -o xbelogo\saveimage.xbx
 					RelativePath=".\lib\Modxo\ModxoLCDXXXX.h">
 				</File>
 				<File
-					RelativePath=".\lib\Aladdin\AladdinLCDSPI2PAR.cpp">
+					RelativePath=".\lib\smartXX\smartxxlcd.cpp">
 				</File>
 				<File
-					RelativePath=".\lib\Aladdin\AladdinLCDSPI2PAR.h">
+					RelativePath=".\lib\smartXX\smartxxlcd.h">
 				</File>
 				<File
 					RelativePath=".\lib\SMBUS\SMBUSLCDHD44780.cpp">
 				</File>
 				<File
 					RelativePath=".\lib\SMBUS\SMBUSLCDHD44780.h">
+				</File>
+				<File
+					RelativePath=".\lib\x3lcd\x3lcd.cpp">
+				</File>
+				<File
+					RelativePath=".\lib\x3lcd\x3lcd.h">
+				</File>
+				<File
+					RelativePath=".\lib\libXenium\Xenium.cpp">
+				</File>
+				<File
+					RelativePath=".\lib\libXenium\Xenium.h">
+				</File>
+				<File
+					RelativePath=".\lib\libXenium\XeniumLCD.cpp">
+				</File>
+				<File
+					RelativePath=".\lib\libXenium\XeniumLCD.h">
 				</File>
 			</Filter>
 			<Filter
