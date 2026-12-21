@@ -489,6 +489,7 @@ void XBPython::Finalize()
 #endif
 #ifdef _XBOX
     python_clear_dll();
+    m_pDll = NULL;
 #endif
 #if defined(TARGET_POSIX) && !defined(TARGET_DARWIN) && !defined(TARGET_FREEBSD)
     // we can't release it on windows, as this is done in UnloadPythonDlls() for win32 (see above).
@@ -576,11 +577,19 @@ bool XBPython::OnScriptInitialized(ILanguageInvoker *invoker)
 #endif
 
 #ifdef _XBOX
+    // Finalize releases m_critSection while Python runs its shutdown hooks.
+    if (m_pDll)
+    {
+      CLog::Log(LOGWARNING, "Python: interpreter shutdown in progress");
+      return false;
+    }
+
     m_pDll = DllLoaderContainer::LoadModule(PYTHON_DLL, NULL, true);
     if (!m_pDll || !python_load_dll(*m_pDll))
     {
       CLog::Log(LOGFATAL, "Python: error loading python27.dll");
       DllLoaderContainer::ReleaseModule(m_pDll);
+      m_pDll = NULL;
       return false;
     }
 #endif
