@@ -46,6 +46,7 @@ extern "C" void* _iob();
 extern "C" void* _isctype();
 extern "C" void* dll_lseeki64();
 extern "C" void* dll_open();
+extern "C" void* dll_wopen();
 extern "C" void* dll_get_osfhandle();
 extern "C" void* dll_open_osfhandle();
 extern "C" void* dll_dup();
@@ -286,6 +287,7 @@ extern "C" void* dll_CIatan2();
 // tracker functions
 extern "C" void* track_close();
 extern "C" void* track_open();
+extern "C" void* track_wopen();
 extern "C" void* track_open_osfhandle();
 extern "C" void* track_dup();
 extern "C" void* track_free();
@@ -314,6 +316,7 @@ Export export_msvcrt[] =
   { "_chsize_s",                  -1, dll_chsize_s,                  NULL },
   { "_lseeki64",                  -1, dll_lseeki64,                  NULL },
   { "_open",                      -1, dll_open,                      track_open },
+  { "_wopen",                     -1, dll_wopen,                     track_wopen },
   { "_get_osfhandle",             -1, dll_get_osfhandle,             NULL },
   { "_open_osfhandle",            -1, dll_open_osfhandle,            track_open_osfhandle },
   { "_dup",                       -1, dll_dup,                       track_dup },

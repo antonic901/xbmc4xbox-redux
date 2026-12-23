@@ -18,6 +18,7 @@ EXPORTS
       _isctype
       _lseeki64
       _open
+      _wopen
       _get_osfhandle
       _open_osfhandle
       _dup

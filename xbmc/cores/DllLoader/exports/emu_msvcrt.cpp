@@ -457,6 +457,18 @@ extern "C"
     return -1;
   }
 
+  int dll_wopen(const wchar_t* szFileName, int iMode)
+  {
+    if (!szFileName)
+      return -1;
+
+    char name[XBMC_MAX_PATH];
+    if (!WideCharToMultiByte(CP_UTF8, 0, szFileName, -1, name, sizeof(name), NULL, NULL))
+      return -1;
+
+    return dll_open(name, iMode);
+  }
+
   int dll_get_osfhandle(int fd)
   {
     if (fd >= 0 && fd < FILE_WRAPPER_OFFSET)

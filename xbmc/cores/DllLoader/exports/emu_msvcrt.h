@@ -70,6 +70,7 @@ extern "C"
   int dll_pclose(FILE *stream);
   FILE* dll_fdopen(int i, const char* file);
   int dll_open(const char* szFileName, int iMode);
+  int dll_wopen(const wchar_t* szFileName, int iMode);
   int dll_get_osfhandle(int fd);
   int dll_open_osfhandle(int handle, int flags);
   int dll_dup(int fd);

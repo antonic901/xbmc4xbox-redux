@@ -98,6 +98,15 @@ extern "C"
     return fd;
   }
 
+  int __cdecl track_wopen(const wchar_t* sFileName, int iMode)
+  {
+    uintptr_t loc = (uintptr_t)_ReturnAddress();
+
+    int fd = dll_wopen(sFileName, iMode);
+    if (fd >= 0) tracker_file_track(loc, fd, FILE_XBMC_OPEN, "_wopen");
+    return fd;
+  }
+
   int track_open_osfhandle(intptr_t handle, int flags)
   {
     uintptr_t loc = (uintptr_t)_ReturnAddress();
