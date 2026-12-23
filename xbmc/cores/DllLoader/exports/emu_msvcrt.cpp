@@ -496,6 +496,21 @@ extern "C"
 
   int dll_write(int fd, const void* buffer, unsigned int uiSize)
   {
+    if (IS_STDOUT_DESCRIPTOR(fd) || IS_STDERR_DESCRIPTOR(fd))
+    {
+      if (uiSize == 0)
+        return 0;
+
+      if (!buffer || uiSize > INT_MAX)
+      {
+        errno = EINVAL;
+        return -1;
+      }
+
+      FILE* stream = IS_STDOUT_DESCRIPTOR(fd) ? stdout : stderr;
+      return static_cast<int>(dll_fwrite(buffer, 1, uiSize, stream));
+    }
+
     CFile* pFile = g_emuFileWrapper.GetFileXbmcByDescriptor(fd);
     if (pFile != NULL)
     {
