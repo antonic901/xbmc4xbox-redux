@@ -309,7 +309,7 @@ bool CPythonInvoker::execute(const std::string& script, std::vector<std::wstring
       //  passing a FILE* to python from an fopen has the potential to crash.
 
       PyObject* pyRealFilename = Py_BuildValue("s", realFilename.c_str());
-      FILE* fp = _Py_fopen_obj(pyRealFilename, "rb");
+      FILE* fp = Py_fopen(pyRealFilename, "rb");
       Py_DECREF(pyRealFilename);
 
       if (fp != NULL)
