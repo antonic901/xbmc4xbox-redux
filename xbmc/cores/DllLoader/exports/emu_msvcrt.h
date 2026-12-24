@@ -131,6 +131,7 @@ extern "C"
   char* dllstrerror(int iErr);
   int dll_mkdir(const char* dir);
   char* dll_getcwd(char *buffer, int maxlen);
+  wchar_t* dll_wgetcwd(wchar_t *buffer, int maxlen);
   int dll_putenv(const char* envstring);
   int dll_wputenv(const wchar_t* envstring);
   int dll_ctype(int i);

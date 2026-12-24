@@ -1703,7 +1703,13 @@ extern "C"
   char* dll_getcwd(char *buffer, int maxlen)
   {
     not_implement("msvcrt.dll fake function dll_getcwd() called\n");
-    return (char*)"Q:";
+    return strcpy(buffer, "Q:\\");
+  }
+
+  wchar_t* dll_wgetcwd(wchar_t *buffer, int maxlen)
+  {
+    not_implement("msvcrt.dll fake function dll_wgetcwd() called\n");
+    return wcscpy(buffer, L"Q:\\");
   }
 
   int dll_putenv(const char* envstring)

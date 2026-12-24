@@ -88,6 +88,8 @@ EXPORTS
       _findfirst
       _findnext
       _fullpath
+      _getcwd
+      _wgetcwd
       _pctype
       calloc
       ceil

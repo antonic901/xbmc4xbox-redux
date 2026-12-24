@@ -190,6 +190,7 @@ extern "C" void* dll_beginthreadex();
 extern "C" void* dll_endthreadex();
 extern "C" void* dll_fileno();
 extern "C" void* dll_getcwd();
+extern "C" void* dll_wgetcwd();
 extern "C" void* dll_isatty();
 extern "C" void* dll_putenv();
 extern "C" void* dll_wputenv();
@@ -468,6 +469,7 @@ Export export_msvcrt[] =
   { "_fdopen",                    -1, dll_fdopen,                    NULL },
   { "_fileno",                    -1, dll_fileno,                    NULL },
   { "_getcwd",                    -1, dll_getcwd,                    NULL },
+  { "_wgetcwd",                   -1, dll_wgetcwd,                   NULL },
   { "_isatty",                    -1, dll_isatty,                    NULL },
   { "_putenv",                    -1, dll_putenv,                    NULL },
   { "_wputenv",                   -1, dll_wputenv,                   NULL },
