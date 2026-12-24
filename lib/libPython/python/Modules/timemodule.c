@@ -445,7 +445,7 @@ static PyStructSequence_Desc struct_time_type_desc = {
     9,
 };
 
-#if defined(MS_WINDOWS)
+#if defined(MS_WINDOWS) && !defined(PY_XBOX)
 #ifndef CREATE_WAITABLE_TIMER_HIGH_RESOLUTION
   #define CREATE_WAITABLE_TIMER_HIGH_RESOLUTION 0x00000002
 #endif
@@ -2125,7 +2125,7 @@ time_exec(PyObject *module)
         utc_string = tm.tm_zone;
 #endif
 
-#if defined(MS_WINDOWS)
+#if defined(MS_WINDOWS) && !defined(PY_XBOX)
     if (timer_flags == (DWORD)-1) {
         DWORD test_flags = CREATE_WAITABLE_TIMER_HIGH_RESOLUTION;
         HANDLE timer = CreateWaitableTimerExW(NULL, NULL, test_flags,
@@ -2303,6 +2303,39 @@ pysleep(PyTime_t timeout)
         /* retry with the recomputed delay */
 #endif
     } while (1);
+
+    return 0;
+#elif defined(PY_XBOX)
+    /* Based on 3.10.x source - adjusted for 3.15.x */
+    PyTime_t deadline = _PyDeadline_Init(timeout);
+    HANDLE event = timeout && _PyOS_IsMainThread() ? _PyOS_SigintEvent() : NULL;
+    do {
+        PyTime_t ms = _PyTime_AsMilliseconds(timeout, _PyTime_ROUND_CEILING);
+        DWORD delay = (DWORD)Py_MIN(ms, INFINITE - 1);
+        DWORD result = WAIT_TIMEOUT;
+        if (event) {
+            ResetEvent(event);
+            if (PyErr_CheckSignals() < 0) {
+                return -1;
+            }
+        }
+        Py_BEGIN_ALLOW_THREADS
+        if (event) {
+            result = WaitForSingleObject(event, delay);
+        }
+        else {
+            Sleep(delay);
+        }
+        Py_END_ALLOW_THREADS
+        if (result == WAIT_FAILED) {
+            PyErr_SetFromWindowsErr(0);
+            return -1;
+        }
+        if (result == WAIT_OBJECT_0 && PyErr_CheckSignals() < 0) {
+            return -1;
+        }
+        timeout = _PyDeadline_Get(deadline);
+    } while (timeout > 0);
 
     return 0;
 #else  // MS_WINDOWS

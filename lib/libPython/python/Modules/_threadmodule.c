@@ -2791,6 +2791,7 @@ thread_module_exec(PyObject *module)
 #endif
 
 #ifdef MS_WINDOWS
+#ifndef PY_XBOX
     HMODULE kernelbase = GetModuleHandleW(L"kernelbase.dll");
     if (kernelbase != NULL) {
         if (pGetThreadDescription == NULL) {
@@ -2802,6 +2803,7 @@ thread_module_exec(PyObject *module)
                                         kernelbase, "SetThreadDescription");
         }
     }
+#endif
 
     if (pGetThreadDescription == NULL) {
         if (PyObject_DelAttrString(module, "_get_name") < 0) {

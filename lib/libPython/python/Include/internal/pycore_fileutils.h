@@ -173,9 +173,11 @@ PyAPI_FUNC(int) _Py_set_inheritable_async_safe(int fd, int inheritable,
 // Export for '_socket' shared extension
 PyAPI_FUNC(int) _Py_dup(int fd);
 
+#ifndef PY_XBOX
 extern int _Py_get_blocking(int fd);
 
 extern int _Py_set_blocking(int fd, int blocking);
+#endif
 
 #ifdef MS_WINDOWS
 extern void* _Py_get_osfhandle_noraise(int fd);

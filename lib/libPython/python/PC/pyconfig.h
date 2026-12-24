@@ -89,13 +89,18 @@ WIN32 is still required for the locale module.
 #endif
 
 /* Define to 1 if you support windows console io */
-#if defined(MS_WINDOWS_DESKTOP) || defined(MS_WINDOWS_APP) || defined(MS_WINDOWS_SYSTEM)
+#if (defined(MS_WINDOWS_DESKTOP) || defined(MS_WINDOWS_APP) || defined(MS_WINDOWS_SYSTEM)) && !defined(PY_XBOX)
 #define HAVE_WINDOWS_CONSOLE_IO 1
 #endif
 #endif /* Py_BUILD_CORE || Py_BUILD_CORE_BUILTIN || Py_BUILD_CORE_MODULE */
 
+#ifdef _XBMC
+/* Xodi resolves DLL via DLL loader. */
+#define Py_NO_ENABLE_SHARED 1
+#endif
+
 /* _DEBUG implies Py_DEBUG */
-#ifdef _DEBUG
+#if defined(_DEBUG) && !defined(_XBMC)
 #  define Py_DEBUG 1
 #endif
 
@@ -274,7 +279,7 @@ typedef int pid_t;
 
 /* ------------------------------------------------------------------------*/
 /* egcs/gnu-win32 defines __GNUC__ and _WIN32 */
-#if defined(__GNUC__) && defined(_WIN32)
+#if defined(__GNUC__) && defined(_WIN32) && !defined(PY_XBOX)
 /* XXX These defines are likely incomplete, but should be easy to fix.
    They should be complete enough to build extension modules. */
 /* Suggested by Rene Liebscher <R.Liebscher@gmx.de> to avoid a GCC 2.91.*
@@ -551,8 +556,10 @@ Py_NO_ENABLE_SHARED to find out.  Also support MS_NO_COREDLL for b/w compat */
 /* Use Python's own small-block memory-allocator. */
 #define WITH_PYMALLOC 1
 
+#ifndef PY_XBOX
 /* Define if you want to compile in mimalloc memory allocator. */
 #define WITH_MIMALLOC 1
+#endif
 
 /* Define if you have clock.  */
 /* #define HAVE_CLOCK */
@@ -778,5 +785,9 @@ Py_NO_ENABLE_SHARED to find out.  Also support MS_NO_COREDLL for b/w compat */
 
 // Truncate the thread name to 32766 characters.
 #define _PYTHREAD_NAME_MAXLEN 32766
+
+#ifdef PY_XBOX
+#define HAVE_GCC_ASM_FOR_X87 1
+#endif
 
 #endif /* !Py_CONFIG_H */

@@ -124,12 +124,16 @@ struct _inittab _PyImport_Inittab[] = {
     {"_hmac", PyInit__hmac},
 
 #ifdef WIN32
+#ifndef PY_XBOX
     {"msvcrt", PyInit_msvcrt},
+#endif
     {"_locale", PyInit__locale},
 #endif
     {"_tracemalloc", PyInit__tracemalloc},
     /* XXX Should _winapi go in a WIN32 block?  not WIN64? */
+#ifndef PY_XBOX
     {"_winapi", PyInit__winapi},
+#endif
 
     {"_codecs", PyInit__codecs},
     {"_weakref", PyInit__weakref},
@@ -140,12 +144,12 @@ struct _inittab _PyImport_Inittab[] = {
     {"itertools", PyInit_itertools},
     {"_collections", PyInit__collections},
     {"_symtable", PyInit__symtable},
-#if defined(MS_WINDOWS_DESKTOP) || defined(MS_WINDOWS_GAMES)
+#if (defined(MS_WINDOWS_DESKTOP) || defined(MS_WINDOWS_GAMES)) && !defined(PY_XBOX)
     {"mmap", PyInit_mmap},
 #endif
     {"_csv", PyInit__csv},
     {"_sre", PyInit__sre},
-#if defined(MS_WINDOWS_DESKTOP) || defined(MS_WINDOWS_SYSTEM) || defined(MS_WINDOWS_GAMES)
+#if (defined(MS_WINDOWS_DESKTOP) || defined(MS_WINDOWS_SYSTEM) || defined(MS_WINDOWS_GAMES)) && !defined(PY_XBOX)
     {"winreg", PyInit_winreg},
 #endif
     {"_struct", PyInit__struct},
@@ -164,12 +168,14 @@ struct _inittab _PyImport_Inittab[] = {
 
     /* CJK codecs */
     {"_multibytecodec", PyInit__multibytecodec},
+#ifndef PY_XBOX
     {"_codecs_cn", PyInit__codecs_cn},
     {"_codecs_hk", PyInit__codecs_hk},
     {"_codecs_iso2022", PyInit__codecs_iso2022},
     {"_codecs_jp", PyInit__codecs_jp},
     {"_codecs_kr", PyInit__codecs_kr},
     {"_codecs_tw", PyInit__codecs_tw},
+#endif
 
 /* tools/freeze/makeconfig.py marker for additional "_inittab" entries */
 /* -- ADDMODULE MARKER 2 -- */

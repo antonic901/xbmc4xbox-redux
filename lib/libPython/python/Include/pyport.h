@@ -266,6 +266,9 @@ extern "C" {
 #if defined(__GNUC__) \
     && ((__GNUC__ >= 4) || (__GNUC__ == 3) && (__GNUC_MINOR__ >= 1))
 #define Py_DEPRECATED(VERSION_UNUSED) __attribute__((__deprecated__))
+#elif defined(_XBMC)
+/* VC7.1 doesn't support the custom message syntax */
+#define Py_DEPRECATED(VERSION_UNUSED) __declspec(deprecated)
 #elif defined(_MSC_VER)
 #define Py_DEPRECATED(VERSION) __declspec(deprecated( \
                                           "deprecated in " #VERSION))

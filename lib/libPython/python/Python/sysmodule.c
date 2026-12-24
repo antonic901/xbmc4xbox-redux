@@ -1652,7 +1652,7 @@ static PyStructSequence_Desc windows_version_desc = {
 static PyObject *
 _sys_getwindowsversion_from_kernel32(void)
 {
-#ifndef MS_WINDOWS_DESKTOP
+#if !defined(MS_WINDOWS_DESKTOP) || defined(PY_XBOX)
     PyErr_SetString(PyExc_OSError, "cannot read version info on this platform");
     return NULL;
 #else

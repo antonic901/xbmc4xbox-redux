@@ -73,8 +73,13 @@ __pragma(warning(disable: 4201))
 #include "pytypedefs.h"
 #include "pybuffer.h"
 #include "pystats.h"
+#ifdef _XBMC
+/* VC7.1 lacks <intrin.h> - use forward declaration */
+typedef struct PyMutex PyMutex;
+#else
 #include "pyatomic.h"
 #include "cpython/pylock.h"
+#endif
 #include "critical_section.h"
 #include "object.h"
 #include "refcount.h"

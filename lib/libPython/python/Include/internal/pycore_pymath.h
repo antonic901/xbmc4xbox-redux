@@ -110,7 +110,7 @@ extern void _Py_set_387controlword(unsigned short);
 
 // Get and set x87 control word for VisualStudio/x86.
 // x87 is not supported in 64-bit or ARM.
-#if defined(_MSC_VER) && !defined(_WIN64) && !defined(_M_ARM)
+#if defined(_MSC_VER) && !defined(_WIN64) && !defined(_M_ARM) && !defined(PY_XBOX)
 #define HAVE_PY_SET_53BIT_PRECISION 1
 
 #include <float.h>                // __control87_2()

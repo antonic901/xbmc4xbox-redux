@@ -251,7 +251,7 @@ _io_FileIO___init___impl(fileio *self, PyObject *nameobj, const char *mode,
                          int closefd, PyObject *opener)
 /*[clinic end generated code: output=23413f68e6484bbd input=bac4efcd8f930bf3]*/
 {
-#ifdef MS_WINDOWS
+#if defined(MS_WINDOWS) && !defined(PY_XBOX)
     wchar_t *widename = NULL;
 #else
     const char *name = NULL;
@@ -304,7 +304,7 @@ _io_FileIO___init___impl(fileio *self, PyObject *nameobj, const char *mode,
     }
 
     if (fd < 0) {
-#ifdef MS_WINDOWS
+#if defined(MS_WINDOWS) && !defined(PY_XBOX)
         if (!PyUnicode_FSDecoder(nameobj, &stringobj)) {
             return -1;
         }
@@ -412,7 +412,7 @@ _io_FileIO___init___impl(fileio *self, PyObject *nameobj, const char *mode,
         if (opener == Py_None) {
             do {
                 Py_BEGIN_ALLOW_THREADS
-#ifdef MS_WINDOWS
+#if defined(MS_WINDOWS) && !defined(PY_XBOX)
                 self->fd = _wopen(widename, flags, 0666);
 #else
                 self->fd = open(name, flags, 0666);
@@ -539,7 +539,7 @@ _io_FileIO___init___impl(fileio *self, PyObject *nameobj, const char *mode,
     self->stat_atopen = NULL;
 
  done:
-#ifdef MS_WINDOWS
+#if defined(MS_WINDOWS) && !defined(PY_XBOX)
     PyMem_Free(widename);
 #endif
     Py_CLEAR(stringobj);

@@ -923,7 +923,7 @@ _Py_EncodeLocaleEx(const wchar_t *text, char **str,
 wchar_t*
 _Py_GetLocaleEncoding(void)
 {
-#ifdef _Py_FORCE_UTF8_LOCALE
+#if defined(_Py_FORCE_UTF8_LOCALE) || defined(PY_XBOX)
     // On Android langinfo.h and CODESET are missing,
     // and UTF-8 is always used in mbstowcs() and wcstombs().
     return _PyMem_RawWcsdup(L"utf-8");
@@ -1965,7 +1965,7 @@ _Py_read(int fd, void *buf, size_t count)
     do {
         Py_BEGIN_ALLOW_THREADS
         errno = 0;
-#ifdef MS_WINDOWS
+#if defined(MS_WINDOWS) && !defined(PY_XBOX)
         _doserrno = 0;
         n = read(fd, buf, (int)count);
         // read() on a non-blocking empty pipe fails with EINVAL, which is
@@ -2010,7 +2010,7 @@ _Py_write_impl(int fd, const void *buf, size_t count, int gil_held)
     int async_err = 0;
 
     _Py_BEGIN_SUPPRESS_IPH
-#ifdef MS_WINDOWS
+#if defined(MS_WINDOWS) && !defined(PY_XBOX)
     if (count > 32767) {
         /* Issue #11395: the Windows console returns an error (12: not
            enough space error) on writing into stdout if stdout mode is
@@ -2038,7 +2038,7 @@ _Py_write_impl(int fd, const void *buf, size_t count, int gil_held)
         do {
             Py_BEGIN_ALLOW_THREADS
             errno = 0;
-#ifdef MS_WINDOWS
+#if defined(MS_WINDOWS) && !defined(PY_XBOX)
             // write() on a non-blocking pipe fails with ENOSPC on Windows if
             // the pipe lacks available space for the entire buffer.
             int c = (int)count;
@@ -2064,7 +2064,7 @@ _Py_write_impl(int fd, const void *buf, size_t count, int gil_held)
     else {
         do {
             errno = 0;
-#ifdef MS_WINDOWS
+#if defined(MS_WINDOWS) && !defined(PY_XBOX)
             // write() on a non-blocking pipe fails with ENOSPC on Windows if
             // the pipe lacks available space for the entire buffer.
             int c = (int)count;
@@ -2866,6 +2866,7 @@ error:
 }
 #else   /* MS_WINDOWS */
 
+#ifndef PY_XBOX
 // The Windows Games API family doesn't expose GetNamedPipeHandleStateW so attempt
 // to load it directly from the Kernel32.dll
 #if !defined(MS_WINDOWS_APP) && !defined(MS_WINDOWS_SYSTEM)
@@ -2959,6 +2960,7 @@ _Py_set_blocking(int fd, int blocking)
     }
     return 0;
 }
+#endif
 
 void*
 _Py_get_osfhandle_noraise(int fd)
@@ -3216,7 +3218,7 @@ _Py_IsValidFD(int fd)
         close(fd2);
     }
     return (fd2 >= 0);
-#elif defined(MS_WINDOWS)
+#elif defined(MS_WINDOWS) && !defined(PY_XBOX)
     HANDLE hfile;
     _Py_BEGIN_SUPPRESS_IPH
     hfile = (HANDLE)_get_osfhandle(fd);

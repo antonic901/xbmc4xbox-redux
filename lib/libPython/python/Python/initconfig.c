@@ -2737,7 +2737,7 @@ config_init_stdio_encoding(PyConfig *config,
 
     /* Choose the default error handler based on the current locale. */
     if (config->stdio_encoding == NULL) {
-#ifdef MS_WINDOWS
+#if defined(MS_WINDOWS) && !defined(PY_XBOX)
         /* gh-86427: use the console code page.  Only one encoding can be
            specified, so the output code page is used: it affects two
            streams of three. */

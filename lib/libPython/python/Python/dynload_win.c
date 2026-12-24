@@ -145,7 +145,7 @@ static char *GetPythonImport (HINSTANCE hModule)
     return NULL;
 }
 
-#ifdef Py_ENABLE_SHARED
+#if defined(Py_ENABLE_SHARED) && !defined(PY_XBOX)
 /* Load python3.dll before loading any extension module that might refer
    to it. That way, we can be sure that always the python3.dll corresponding
    to this python DLL is loaded, not a python3.dll that might be on the path
@@ -279,7 +279,7 @@ dl_funcptr _PyImport_FindSharedFuncptrWindows(const char *prefix,
     dl_funcptr p;
     char funcname[258], *import_python;
 
-#ifdef Py_ENABLE_SHARED
+#if defined(Py_ENABLE_SHARED) && !defined(PY_XBOX)
     _Py_CheckPython3();
     _Py_CheckPython3t();
 #endif /* Py_ENABLE_SHARED */

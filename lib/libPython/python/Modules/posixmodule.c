@@ -298,7 +298,9 @@
 #    define HAVE_SYSTEM     1
 #    define HAVE_CWAIT      1
 #  endif /* MS_WINDOWS_DESKTOP | MS_WINDOWS_SYSTEM */
+#  ifndef PY_XBOX
 #  define HAVE_PIPE       1
+#  endif
 #  define HAVE_FSYNC      1
 #  define fsync _commit
 #endif
@@ -1809,7 +1811,7 @@ static PyObject *
 convertenviron(void)
 {
     PyObject *d;
-#ifdef MS_WINDOWS
+#if defined(MS_WINDOWS) && !defined(PY_XBOX)
     wchar_t **e;
 #else
     char **e;
@@ -1818,7 +1820,7 @@ convertenviron(void)
     d = PyDict_New();
     if (d == NULL)
         return NULL;
-#ifdef MS_WINDOWS
+#if defined(MS_WINDOWS) && !defined(PY_XBOX)
     /* _wenviron must be initialized in this way if the program is started
        through main() instead of wmain(). */
     (void)_wgetenv(L"");
@@ -1836,14 +1838,17 @@ convertenviron(void)
     for (; *e != NULL; e++) {
         PyObject *k;
         PyObject *v;
-#ifdef MS_WINDOWS
+#if defined(MS_WINDOWS) && !defined(PY_XBOX)
         const wchar_t *p = wcschr(*e, L'=');
 #else
         const char *p = strchr(*e, '=');
 #endif
         if (p == NULL)
             continue;
-#ifdef MS_WINDOWS
+#ifdef PY_XBOX
+        /* Xodi stores UTF-8 in environ, but os.environ on Windows requires str. */
+        k = PyUnicode_DecodeUTF8(*e, p - *e, "surrogateescape");
+#elif defined(MS_WINDOWS)
         k = PyUnicode_FromWideChar(*e, (Py_ssize_t)(p-*e));
 #else
         k = PyBytes_FromStringAndSize(*e, (Py_ssize_t)(p-*e));
@@ -1852,7 +1857,9 @@ convertenviron(void)
             Py_DECREF(d);
             return NULL;
         }
-#ifdef MS_WINDOWS
+#ifdef PY_XBOX
+        v = PyUnicode_DecodeUTF8(p + 1, strlen(p + 1), "surrogateescape");
+#elif defined(MS_WINDOWS)
         v = PyUnicode_FromWideChar(p+1, -1);
 #else
         v = PyBytes_FromStringAndSize(p+1, strlen(p+1));
@@ -2068,6 +2075,7 @@ find_data_to_file_info(WIN32_FIND_DATAW *pFileData,
         *reparse_tag = 0;
 }
 
+#ifndef PY_XBOX
 static BOOL
 attributes_from_dir(LPCWSTR pszFile, BY_HANDLE_FILE_INFORMATION *info, ULONG *reparse_tag)
 {
@@ -2357,6 +2365,7 @@ win32_xstat_impl(const wchar_t *path, struct _Py_stat_struct *result,
 
     return win32_xstat_slow_impl(path, result, traverse);
 }
+#endif
 
 static int
 win32_xstat(const wchar_t *path, struct _Py_stat_struct *result, BOOL traverse)
@@ -5803,6 +5812,7 @@ _testInfo(DWORD attributes, DWORD reparseTag, BOOL diskDevice, int testedType)
     return FALSE;
 }
 
+#ifndef PY_XBOX
 static BOOL
 _testFileTypeByHandle(HANDLE hfile, int testedType, BOOL diskOnly)
 {
@@ -5947,6 +5957,7 @@ _testFileExistsByName(LPCWSTR path, BOOL followLinks)
 
     return FALSE;
 }
+#endif
 
 
 static BOOL
@@ -10016,7 +10027,7 @@ os_setpgrp_impl(PyObject *module)
 
 #ifdef MS_WINDOWS
 #include <winternl.h>
-#include <ProcessSnapshot.h>
+#include <processsnapshot.h>
 
 // The structure definition in winternl.h may be incomplete.
 // This structure is the full version from the MSDN documentation.
@@ -13549,8 +13560,10 @@ os_truncate_impl(PyObject *module, path_t *path, Py_off_t length)
     else {
         result = _chsize_s(fd, length);
         close(fd);
-        if (result < 0)
+        if (result != 0) {
             errno = result;
+            result = -1;
+        }
     }
 #else
     result = truncate(path->narrow, length);
@@ -16250,6 +16263,7 @@ os_set_handle_inheritable_impl(PyObject *module, intptr_t handle,
 }
 #endif /* MS_WINDOWS */
 
+#ifndef PY_XBOX
 /*[clinic input]
 os.get_blocking -> bool
     fd: int
@@ -16297,6 +16311,7 @@ os_set_blocking_impl(PyObject *module, int fd, int blocking)
         return NULL;
     Py_RETURN_NONE;
 }
+#endif
 
 
 /*[clinic input]

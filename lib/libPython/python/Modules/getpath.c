@@ -237,7 +237,11 @@ getpath_isxfile(PyObject *Py_UNUSED(self), PyObject *args)
         r = (attr != INVALID_FILE_ATTRIBUTES) &&
             !(attr & FILE_ATTRIBUTE_DIRECTORY) &&
             (cchPath >= 4) &&
+#ifdef PY_XBOX
+            (_wcsicmp(path + cchPath - 4, L".exe") == 0)
+#else
             (CompareStringOrdinal(path + cchPath - 4, -1, L".exe", -1, 1 /* ignore case */) == CSTR_EQUAL)
+#endif
             ? Py_True : Py_False;
 #else
         struct stat st;
@@ -511,7 +515,7 @@ done:
     PyMem_Free((void *)path);
     PyMem_Free((void *)narrow);
     return r;
-#elif defined(MS_WINDOWS)
+#elif defined(MS_WINDOWS) && !defined(PY_XBOX)
     HANDLE hFile;
     wchar_t resolved[MAXPATHLEN+1];
     int len = 0, err;
@@ -728,7 +732,14 @@ env_to_dict(PyObject *dict, const char *key, int and_clear)
         r = PyDict_SetItemString(dict, key, Py_None) == 0;
     }
     if (r && and_clear) {
-#ifdef MS_WINDOWS
+#ifdef PY_XBOX
+        /* The loader's _wputenv takes NAME= and stores an empty value. */
+        if (v) {
+            *wp++ = L'=';
+            *wp = L'\0';
+            _wputenv(wkey);
+        }
+#elif defined(MS_WINDOWS)
         _wputenv_s(wkey, L"");
 #else
         unsetenv(&key[4]);

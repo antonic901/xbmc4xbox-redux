@@ -33,7 +33,7 @@ import marshal
 _MS_WINDOWS = (sys.platform == 'win32')
 if _MS_WINDOWS:
     import nt as _os
-    import winreg
+    # import winreg
 else:
     import posix as _os
 
@@ -683,6 +683,7 @@ class WindowsRegistryFinder:
 
     @staticmethod
     def _open_registry(key):
+        return None
         try:
             return winreg.OpenKey(winreg.HKEY_CURRENT_USER, key)
         except OSError:
@@ -690,6 +691,7 @@ class WindowsRegistryFinder:
 
     @classmethod
     def _search_registry(cls, fullname):
+        return None
         if cls.DEBUG_BUILD:
             registry_key = cls.REGISTRY_KEY_DEBUG
         else:

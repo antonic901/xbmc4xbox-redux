@@ -2982,6 +2982,14 @@ create_stdio(const PyConfig *config, PyObject* io,
     int fd, int write_mode, const char* name,
     const wchar_t* encoding, const wchar_t* errors)
 {
+#ifdef PY_XBOX
+    /* The host has no console handles. Keep the bootstrap writers until
+       the host redirects them and report stdin as unavailable. */
+    if (write_mode && fd >= 0) {
+        return PyFile_NewStdPrinter(fd);
+    }
+    Py_RETURN_NONE;
+#endif
     PyObject *buf = NULL, *stream = NULL, *text = NULL, *raw = NULL, *res;
     const char* mode;
     const char* newline;

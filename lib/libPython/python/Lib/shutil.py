@@ -46,7 +46,7 @@ if os.name == 'posix':
 elif _WINDOWS:
     import nt
 
-if sys.platform == 'win32':
+if False:
     import _winapi
 else:
     _winapi = None
@@ -1571,8 +1571,9 @@ def _win_path_needs_curdir(cmd, mode):
     if we should add the cwd to PATH when searching for executables if
     the mode is executable.
     """
-    return (not (mode & os.X_OK)) or _winapi.NeedCurrentDirectoryForExePath(
-                os.fsdecode(cmd))
+    if not (mode & os.X_OK):
+        return True
+    return _winapi is not None and _winapi.NeedCurrentDirectoryForExePath(os.fsdecode(cmd))
 
 
 def which(cmd, mode=os.F_OK | os.X_OK, path=None):

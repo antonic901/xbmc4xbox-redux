@@ -1465,7 +1465,7 @@ _Py_InitDumpStack(void)
 void
 _Py_DumpTraceback_Init(void)
 {
-#ifdef MS_WINDOWS
+#if defined(MS_WINDOWS) && !defined(PY_XBOX)
     if (pGetThreadDescription != NULL) {
         return;
     }

@@ -62,7 +62,7 @@
 #endif
 
 
-#if defined(_MSC_VER)
+#if defined(_MSC_VER) && !defined(PY_XBOX)
   #define ALWAYS_INLINE __forceinline
 #elif defined (__IBMC__) || defined(LEGACY_COMPILER)
   #define ALWAYS_INLINE
