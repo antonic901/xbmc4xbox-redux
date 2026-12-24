@@ -142,6 +142,15 @@ extern "C"
     return fd;
   }
   
+  FILE* track_wfopen(const wchar_t* sFileName, const wchar_t* mode)
+  {
+    uintptr_t loc = (uintptr_t)_ReturnAddress();
+
+    FILE* fd = dll_wfopen(sFileName, mode);
+    if (fd) tracker_file_track(loc, (unsigned)fd, FILE_XBMC_FOPEN, "_wfopen");
+    return fd;
+  }
+
   int track_fclose(FILE* stream)
   {
     uintptr_t loc = (uintptr_t)_ReturnAddress();

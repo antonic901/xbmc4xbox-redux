@@ -96,6 +96,7 @@ EXPORTS
       feof
       fgets
       fopen
+      _wfopen
       fputc
       fputs
       fread

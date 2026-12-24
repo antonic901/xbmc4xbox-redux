@@ -35,6 +35,7 @@ extern "C"
   int track_dup(int fd);
   int track_close(int fd);
   FILE* track_fopen(const char* sFileName, const char* mode);
+  FILE* track_wfopen(const wchar_t* sFileName, const wchar_t* mode);
   int track_fclose(FILE* stream);
   FILE* track_freopen(const char *path, const char *mode, FILE *stream);
 }

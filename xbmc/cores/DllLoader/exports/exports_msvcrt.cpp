@@ -132,6 +132,7 @@ extern "C" void* dll_fclose();
 extern "C" void* dll_feof();
 extern "C" void* dll_fgets();
 extern "C" void* dll_fopen();
+extern "C" void* dll_wfopen();
 extern "C" void* dll_fputc();
 extern "C" void* dll_fputs();
 extern "C" void* dll_fread();
@@ -298,6 +299,7 @@ extern "C" void* track_strdup();
 extern "C" void* track_calloc();
 extern "C" void* track_fclose();
 extern "C" void* track_fopen();
+extern "C" void* track_wfopen();
 extern "C" void* track_freopen();
 
 Export export_msvcrt[] =
@@ -406,6 +408,7 @@ Export export_msvcrt[] =
   { "feof",                       -1, dll_feof,                      NULL },
   { "fgets",                      -1, dll_fgets,                     NULL },
   { "fopen",                      -1, dll_fopen,                     track_fopen },
+  { "_wfopen",                    -1, dll_wfopen,                    track_wfopen },
   { "fgetc",                      -1, dll_getc,                      NULL },
   { "putc",                       -1, dll_putc,                      NULL },
   { "fputc",                      -1, dll_fputc,                     NULL },

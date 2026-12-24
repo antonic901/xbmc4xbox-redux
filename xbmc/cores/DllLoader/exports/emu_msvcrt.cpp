@@ -940,6 +940,22 @@ extern "C"
     return file;
   }
 
+  FILE* dll_wfopen(const wchar_t* filename, const wchar_t* mode)
+  {
+    if (!filename || !mode || !*mode)
+      return NULL;
+
+    char cmode[10];
+    if (!WideCharToMultiByte(CP_UTF8, 0, mode, -1, cmode, sizeof(cmode), NULL, NULL))
+      return NULL;
+
+    char name[XBMC_MAX_PATH];
+    if (!WideCharToMultiByte(CP_UTF8, 0, filename, -1, name, sizeof(name), NULL, NULL))
+      return NULL;
+
+    return dll_fopen(name, cmode);
+  }
+
   int dll_putc(int c, FILE *stream)
   {
     if (g_emuFileWrapper.StreamIsEmulatedFile(stream) || IS_STD_STREAM(stream))
