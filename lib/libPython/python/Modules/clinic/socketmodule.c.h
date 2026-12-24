@@ -462,7 +462,7 @@ exit:
 
 #endif /* defined(HAVE_INET_NTOA) */
 
-#if (defined(HAVE_IF_NAMEINDEX) || defined(MS_WINDOWS))
+#if ((defined(HAVE_IF_NAMEINDEX) || defined(MS_WINDOWS)) && !defined(PY_XBOX))
 
 PyDoc_STRVAR(_socket_if_nametoindex__doc__,
 "if_nametoindex($module, oname, /)\n"
@@ -494,9 +494,9 @@ exit:
     return return_value;
 }
 
-#endif /* (defined(HAVE_IF_NAMEINDEX) || defined(MS_WINDOWS)) */
+#endif /* ((defined(HAVE_IF_NAMEINDEX) || defined(MS_WINDOWS)) && !defined(PY_XBOX)) */
 
-#if (defined(HAVE_IF_NAMEINDEX) || defined(MS_WINDOWS))
+#if ((defined(HAVE_IF_NAMEINDEX) || defined(MS_WINDOWS)) && !defined(PY_XBOX))
 
 PyDoc_STRVAR(_socket_if_indextoname__doc__,
 "if_indextoname($module, if_index, /)\n"
@@ -525,7 +525,7 @@ exit:
     return return_value;
 }
 
-#endif /* (defined(HAVE_IF_NAMEINDEX) || defined(MS_WINDOWS)) */
+#endif /* ((defined(HAVE_IF_NAMEINDEX) || defined(MS_WINDOWS)) && !defined(PY_XBOX)) */
 
 #ifndef _SOCKET_SOCKET_SENDMSG_METHODDEF
     #define _SOCKET_SOCKET_SENDMSG_METHODDEF
@@ -542,4 +542,4 @@ exit:
 #ifndef _SOCKET_IF_INDEXTONAME_METHODDEF
     #define _SOCKET_IF_INDEXTONAME_METHODDEF
 #endif /* !defined(_SOCKET_IF_INDEXTONAME_METHODDEF) */
-/*[clinic end generated code: output=116cf1cf631becf2 input=a9049054013a1b77]*/
+/*[clinic end generated code: output=d4977905cdaf9bee input=a9049054013a1b77]*/

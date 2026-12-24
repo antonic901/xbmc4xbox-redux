@@ -287,6 +287,16 @@ shutdown(how) -- shut down traffic in one or both directions\n\
 #  include <fcntl.h>
 # endif
 
+#ifdef PY_XBOX
+/* The Xbox loader provides IPv4 Winsock without desktop socket extensions. */
+#define NO_DUP
+#undef MS_WINDOWS_DESKTOP
+#undef HAVE_AF_HYPERV
+#undef HAVE_INET_PTON
+#undef ENABLE_IPV6
+#undef SIO_RCVALL
+#undef SIO_TCP_SET_ACK_FREQUENCY
+#else
 /* Helpers needed for AF_HYPERV */
 # include <Rpc.h>
 
@@ -326,6 +336,7 @@ shutdown(how) -- shut down traffic in one or both directions\n\
 #include <versionhelpers.h>
 // For if_nametoindex() and if_indextoname()
 #include <iphlpapi.h>
+#endif
 
 /* remove some flags on older version Windows during run-time.
    https://msdn.microsoft.com/en-us/library/windows/desktop/ms738596.aspx */
@@ -631,7 +642,7 @@ _PyLong_##NAME##_Converter(PyObject *obj, void *ptr)                \
     return 1;                                                       \
 }
 
-#if defined(HAVE_IF_NAMEINDEX) || defined(MS_WINDOWS)
+#if (defined(HAVE_IF_NAMEINDEX) || defined(MS_WINDOWS)) && !defined(PY_XBOX)
 # ifdef MS_WINDOWS
     UNSIGNED_INT_CONVERTER(NetIfindex, NET_IFINDEX)
 # else
@@ -1347,12 +1358,16 @@ setipaddr(socket_state *state, const char *name, struct sockaddr *addr_ret,
 static PyObject *
 make_ipv4_addr(const struct sockaddr_in *addr)
 {
+#ifdef PY_XBOX
+    return PyUnicode_FromString(inet_ntoa(addr->sin_addr));
+#else
     char buf[INET_ADDRSTRLEN];
     if (inet_ntop(AF_INET, &addr->sin_addr, buf, sizeof(buf)) == NULL) {
         PyErr_SetFromErrno(PyExc_OSError);
         return NULL;
     }
     return PyUnicode_FromString(buf);
+#endif
 }
 
 #ifdef ENABLE_IPV6
@@ -3408,7 +3423,7 @@ sock_setsockopt(PyObject *self, PyObject *args)
         if (!PyArg_Parse(optval, "i", &flag)) {
             return NULL;
         }
-#ifdef MS_WINDOWS
+#if defined(MS_WINDOWS) && !defined(PY_XBOX)
         if (optname == SIO_TCP_SET_ACK_FREQUENCY) {
             DWORD dummy;
             res = WSAIoctl(get_sock_fd(s), SIO_TCP_SET_ACK_FREQUENCY, &flag,
@@ -3510,7 +3525,7 @@ sock_getsockopt(PyObject *self, PyObject *args)
             return PyLong_FromUnsignedLong(vflag);
         }
 #endif
-#ifdef MS_WINDOWS
+#if defined(MS_WINDOWS) && !defined(PY_XBOX)
         if (optname == SIO_TCP_SET_ACK_FREQUENCY) {
             return PyLong_FromLong(s->quickack);
         }
@@ -5393,7 +5408,7 @@ SIO_KEEPALIVE_VALS:  'option' is a tuple of (onoff, timeout, interval).\n\
 SIO_LOOPBACK_FAST_PATH: 'option' is a boolean value, and is disabled by default");
 #endif
 
-#if defined(MS_WINDOWS)
+#if defined(MS_WINDOWS) && !defined(PY_XBOX)
 static PyObject*
 sock_share(PyObject *self, PyObject *arg)
 {
@@ -5450,7 +5465,7 @@ static PyMethodDef sock_methods[] = {
 #if defined(MS_WINDOWS) && defined(SIO_RCVALL)
     {"ioctl", sock_ioctl, METH_VARARGS, sock_ioctl_doc},
 #endif
-#if defined(MS_WINDOWS)
+#if defined(MS_WINDOWS) && !defined(PY_XBOX)
     {"share", sock_share, METH_VARARGS, sock_share_doc},
 #endif
 #ifdef HAVE_LISTEN
@@ -5661,7 +5676,7 @@ sock_initobj_impl(PySocketSockObject *self, int family, int type, int proto,
 #endif
 #endif
 
-#ifdef MS_WINDOWS
+#if defined(MS_WINDOWS) && !defined(PY_XBOX)
     /* In this case, we don't use the family, type and proto args */
     if (fdobj == NULL || fdobj == Py_None)
 #endif
@@ -5673,7 +5688,7 @@ sock_initobj_impl(PySocketSockObject *self, int family, int type, int proto,
     }
 
     if (fdobj != NULL && fdobj != Py_None) {
-#ifdef MS_WINDOWS
+#if defined(MS_WINDOWS) && !defined(PY_XBOX)
         /* recreate a socket that was duplicated */
         if (PyBytes_Check(fdobj)) {
             WSAPROTOCOL_INFOW info;
@@ -5797,9 +5812,13 @@ sock_initobj_impl(PySocketSockObject *self, int family, int type, int proto,
         }
 #ifdef MS_WINDOWS
         Py_BEGIN_ALLOW_THREADS
+#ifdef PY_XBOX
+        fd = socket(family, type, proto);
+#else
         fd = WSASocketW(family, type, proto,
                         NULL, 0,
                         WSA_FLAG_OVERLAPPED | WSA_FLAG_NO_HANDLE_INHERIT);
+#endif
         Py_END_ALLOW_THREADS
 
         if (fd == INVALID_SOCKET) {
@@ -5888,7 +5907,7 @@ socket_gethostname(PyObject *self, PyObject *unused)
         return NULL;
     }
 
-#ifdef MS_WINDOWS
+#if defined(MS_WINDOWS) && !defined(PY_XBOX)
     /* Don't use winsock's gethostname, as this returns the ANSI
        version of the hostname, whereas we need a Unicode string.
        Otherwise, gethostname apparently also returns the DNS name. */
@@ -7226,7 +7245,7 @@ Set the default timeout in seconds (real number) for new socket objects.\n\
 A value of None indicates that new socket objects have no timeout.\n\
 When the socket module is first imported, the default is None.");
 
-#if defined(HAVE_IF_NAMEINDEX) || defined(MS_WINDOWS)
+#if (defined(HAVE_IF_NAMEINDEX) || defined(MS_WINDOWS)) && !defined(PY_XBOX)
 /* Python API for getting interface indices and names */
 
 static PyObject *
@@ -7503,7 +7522,7 @@ static PyMethodDef socket_methods[] = {
      METH_NOARGS, getdefaulttimeout_doc},
     {"setdefaulttimeout",       socket_setdefaulttimeout,
      METH_O, setdefaulttimeout_doc},
-#if defined(HAVE_IF_NAMEINDEX) || defined(MS_WINDOWS)
+#if (defined(HAVE_IF_NAMEINDEX) || defined(MS_WINDOWS)) && !defined(PY_XBOX)
     {"if_nameindex", socket_if_nameindex,
      METH_NOARGS, if_nameindex_doc},
     _SOCKET_IF_NAMETOINDEX_METHODDEF
