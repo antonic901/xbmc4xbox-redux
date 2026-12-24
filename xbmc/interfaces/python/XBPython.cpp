@@ -480,10 +480,8 @@ void XBPython::Finalize()
     m_mainThreadState = NULL; // clear the main thread state before releasing the lock
     {
       CSingleExit exit(m_critSection);
-      PyEval_AcquireThread(curTs);
-
+      PyEval_RestoreThread(curTs);
       Py_Finalize();
-      PyEval_ReleaseLock();
     }
 
     UnloadExtensionLibs();
