@@ -99,10 +99,14 @@ extern "C" void* strtol();
 extern "C" void* strtoul();
 extern "C" void* wcschr();
 extern "C" void* wcscpy();
+extern "C" void* wcsftime();
+extern "C" void* wcsncmp();
 extern "C" void* wcsncpy();
 extern "C" void* wcsrchr();
 extern "C" void* wcstok();
+extern "C" void* wcstol();
 extern "C" void* wcstombs();
+extern "C" void* wcsxfrm();
 extern "C" void* mbstowcs();
 extern "C" void* tan();
 extern "C" void* tanh();
@@ -374,10 +378,14 @@ Export export_msvcrt[] =
   { "strtoul",                    -1, strtoul,                       NULL },
   { "wcschr",                     -1, wcschr,                        NULL },
   { "wcscpy",                     -1, wcscpy,                        NULL },
+  { "wcsftime",                   -1, wcsftime,                      NULL },
+  { "wcsncmp",                    -1, wcsncmp,                       NULL },
   { "wcsncpy",                    -1, wcsncpy,                       NULL },
   { "wcsrchr",                    -1, wcsrchr,                       NULL },
   { "wcstok",                     -1, wcstok,                        NULL },
+  { "wcstol",                     -1, wcstol,                        NULL },
   { "wcstombs",                   -1, wcstombs,                      NULL },
+  { "wcsxfrm",                    -1, wcsxfrm,                       NULL },
   { "mbstowcs",                   -1, mbstowcs,                      NULL },
   { "tan",                        -1, tan,                           NULL },
   { "tanh",                       -1, tanh,                          NULL },

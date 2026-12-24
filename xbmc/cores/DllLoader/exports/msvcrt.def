@@ -120,6 +120,10 @@ EXPORTS
       strerror
       strncat
       strncmp
+      wcsftime
+      wcsncmp
+      wcstol
+      wcsxfrm
       strpbrk
       strstr
       tolower
