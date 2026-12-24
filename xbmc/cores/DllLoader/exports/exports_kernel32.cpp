@@ -110,6 +110,7 @@ Export export_kernel32[] =
   { "lstrlenA",                                     -1, lstrlenA,                                     NULL },
   { "lstrlenW",                                     -1, lstrlenW,                                     NULL },
   { "LoadLibraryExA",                               -1, dllLoadLibraryExA,                            track_LoadLibraryExA },
+  { "LoadLibraryExW",                               -1, dllLoadLibraryExW,                            track_LoadLibraryExW },
 
   { "DeleteFileA",                                  -1, DeleteFileA,                                  NULL },
   { "GetModuleFileNameA",                           -1, dllGetModuleFileNameA,                        NULL },

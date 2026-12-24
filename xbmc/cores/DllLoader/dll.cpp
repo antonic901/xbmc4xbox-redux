@@ -132,6 +132,20 @@ extern "C" HMODULE __stdcall dllLoadLibraryExA(LPCSTR lpLibFileName, HANDLE hFil
   return dllLoadLibraryExExtended(lpLibFileName, hFile, dwFlags, NULL);
 }
 
+extern "C" HMODULE __stdcall dllLoadLibraryExExtendedW(LPCWSTR lpLibFileName, HANDLE hFile, DWORD dwFlags, LPCSTR sourcedll)
+{
+  char path[MAX_PATH];
+  if (!WideCharToMultiByte(CP_UTF8, 0, lpLibFileName, -1, path, sizeof(path), NULL, NULL))
+    return NULL;
+
+  return dllLoadLibraryExExtended(path, hFile, dwFlags, sourcedll);
+}
+
+extern "C" HMODULE __stdcall dllLoadLibraryExW(LPCWSTR lpLibFileName, HANDLE hFile, DWORD dwFlags)
+{
+  return dllLoadLibraryExExtendedW(lpLibFileName, hFile, dwFlags, NULL);
+}
+
 extern "C" BOOL __stdcall dllFreeLibrary(HINSTANCE hLibModule)
 {
   LibraryLoader* dllhandle = DllLoaderContainer::GetModule(hLibModule);
