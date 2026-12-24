@@ -38,6 +38,9 @@ typedef struct stEmuFileObject
   bool    used;
   FILE    file_emu;
   XFILE::CFile*  file_xbmc;
+  // CPython can push back three bytes while checking for a UTF-8 BOM.
+  unsigned char pushback[3];
+  unsigned char pushbackCount;
 } EmuFileObject;
   
 class CEmuFileWrapper

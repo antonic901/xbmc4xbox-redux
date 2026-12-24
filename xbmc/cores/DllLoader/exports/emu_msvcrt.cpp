@@ -714,10 +714,9 @@ extern "C"
 
   void dll_rewind(FILE* stream)
   {
-    int fd = g_emuFileWrapper.GetDescriptorByStream(stream);
-    if (fd >= 0)
+    if (g_emuFileWrapper.StreamIsEmulatedFile(stream))
     {
-      dll_lseeki64(fd, (__int64)0, SEEK_SET);
+      dll_fseek(stream, 0, SEEK_SET);
     }
     else if (!IS_STD_STREAM(stream))
     {
@@ -855,18 +854,33 @@ extern "C"
 
   char* dll_fgets(char* pszString, int num ,FILE * stream)
   {
-    CFile* pFile = g_emuFileWrapper.GetFileXbmcByStream(stream);
-    if (pFile != NULL)
+    EmuFileObject* file = g_emuFileWrapper.GetFileObjectByStream(stream);
+    if (file != NULL)
     {
-      if (pFile->GetPosition() < pFile->GetLength())
+      if (!pszString || num <= 0)
+        return NULL;
+
+      if (file->pushbackCount || num == 1)
       {
-        bool bRead = pFile->ReadString(pszString, num);
-        if (bRead)
+        int i = 0;
+        while (i < num - 1)
         {
-          return pszString;
+          int c = dll_fgetc(stream);
+          if (c == EOF)
+            break;
+          pszString[i++] = static_cast<char>(c);
+          if (c == '\n')
+            break;
         }
+        pszString[i] = '\0';
+        return pszString;
       }
-      else return NULL; //eof
+
+      CFile* pFile = file->file_xbmc;
+      if (pFile->GetPosition() >= pFile->GetLength())
+        return NULL;
+      if (pFile->ReadString(pszString, num))
+        return pszString;
     }
     else if (!IS_STD_STREAM(stream))
     {
@@ -880,11 +894,11 @@ extern "C"
 
   int dll_feof(FILE * stream)
   {
-    CFile* pFile = g_emuFileWrapper.GetFileXbmcByStream(stream);
-    if (pFile != NULL)
+    EmuFileObject* file = g_emuFileWrapper.GetFileObjectByStream(stream);
+    if (file != NULL)
     {
-      if (pFile->GetPosition() < pFile->GetLength()) return 0;
-      else return 1;
+      CFile* pFile = file->file_xbmc;
+      return !file->pushbackCount && pFile->GetPosition() >= pFile->GetLength();
     }
     else if (!IS_STD_STREAM(stream))
     {
@@ -898,16 +912,24 @@ extern "C"
 
   int dll_fread(void * buffer, size_t size, size_t count, FILE * stream)
   {
-    int fd = g_emuFileWrapper.GetDescriptorByStream(stream);
-    if (fd >= 0)
+    EmuFileObject* file = g_emuFileWrapper.GetFileObjectByStream(stream);
+    if (file != NULL)
     {
-      int iItemsRead = dll_read(fd, buffer, count * size);
-      if (iItemsRead >= 0)
+      if (!buffer || !size || !count || count > INT_MAX / size)
+        return 0;
+
+      unsigned char* dest = static_cast<unsigned char*>(buffer);
+      const size_t bytes = size * count;
+      size_t done = 0;
+      while (done < bytes && file->pushbackCount)
+        dest[done++] = file->pushback[--file->pushbackCount];
+      if (done < bytes)
       {
-        if (size)
-          iItemsRead /= size;
-        return iItemsRead;
+        const ssize_t n = file->file_xbmc->Read(dest + done, bytes - done);
+        if (n > 0)
+          done += n;
       }
+      return static_cast<int>(done / size);
     }
     else if (!IS_STD_STREAM(stream))
     {
@@ -1078,17 +1100,23 @@ extern "C"
     return EOF;
   }
 
+  // The descriptor stays ahead of the stream until the pushed bytes are read
+  // or a successful seek discards them.
+  static int SeekStream(EmuFileObject* file, __int64 offset, int origin)
+  {
+    if (origin == SEEK_CUR)
+      offset -= file->pushbackCount;
+    if (file->file_xbmc->Seek(offset, origin) < 0)
+      return -1;
+    file->pushbackCount = 0;
+    return 0;
+  }
+
   int dll_fseek(FILE* stream, long offset, int origin)
   {
-    int fd = g_emuFileWrapper.GetDescriptorByStream(stream);
-    if (fd >= 0)
-    {
-      if (dll_lseek(fd, offset, origin) != -1)
-      {
-        return 0;
-      }
-      else return -1;
-    }
+    EmuFileObject* file = g_emuFileWrapper.GetFileObjectByStream(stream);
+    if (file != NULL)
+      return SeekStream(file, offset, origin);
     else if (!IS_STD_STREAM(stream))
     {
       // it might be something else than a file, or the file is not emulated
@@ -1101,26 +1129,15 @@ extern "C"
 
   int dll_ungetc(int c, FILE* stream)
   {
-    if (g_emuFileWrapper.StreamIsEmulatedFile(stream))
+    EmuFileObject* file = g_emuFileWrapper.GetFileObjectByStream(stream);
+    if (file != NULL)
     {
-      // it is a emulated file
-      char szString[10];
-      if (dll_fseek(stream, -1, SEEK_CUR)!=0)
-      {
-        return -1;
-      }
-      if (dll_fread(&szString[0], 1, 1, stream) <= 0)
-      {
-        return -1;
-      }
-      if (dll_feof(stream))
-      {
-        return -1;
-      }
+      if (c == EOF || file->pushbackCount == sizeof(file->pushback))
+        return EOF;
 
-      byte byKar = (byte)szString[0];
-      int iKar = byKar;
-      return iKar;
+      const unsigned char value = static_cast<unsigned char>(c);
+      file->pushback[file->pushbackCount++] = value;
+      return value;
     }
     else if (!IS_STD_STREAM(stream))
     {
@@ -1139,10 +1156,11 @@ extern "C"
 
   off64_t dll_ftell64(FILE *stream)
   {
-    CFile* pFile = g_emuFileWrapper.GetFileXbmcByStream(stream);
-    if (pFile != NULL)
+    EmuFileObject* file = g_emuFileWrapper.GetFileObjectByStream(stream);
+    if (file != NULL)
     {
-       return (off64_t)pFile->GetPosition();
+      const off64_t pos = file->file_xbmc->GetPosition();
+      return pos < file->pushbackCount ? -1 : pos - file->pushbackCount;
     }
     else if (!IS_STD_STREAM(stream))
     {
@@ -1347,24 +1365,23 @@ extern "C"
   int dll_fgetpos(FILE* stream, fpos_t* pos)
   {
     fpos64_t tmpPos;
-    int ret;
-
-    ret = dll_fgetpos64(stream, &tmpPos);
+    int ret = dll_fgetpos64(stream, &tmpPos);
+    if (ret != 0)
+      return ret;
 #if !defined(_LINUX) || defined(__APPLE__)
     *pos = (fpos_t)tmpPos;
 #else
     pos->__pos = (off_t)tmpPos.__pos;
 #endif
-    return ret;
+    return 0;
   }
 
   int dll_fgetpos64(FILE *stream, fpos64_t *pos)
   {
-    CFile* pFile = g_emuFileWrapper.GetFileXbmcByStream(stream);
-    if (pFile != NULL)
+    if (g_emuFileWrapper.StreamIsEmulatedFile(stream))
     {
-      *pos = pFile->GetPosition();
-      return 0;
+      *pos = dll_ftell64(stream);
+      return *pos == -1 ? EINVAL : 0;
     }
     else if (!IS_STD_STREAM(stream))
     {
@@ -1378,19 +1395,11 @@ extern "C"
 
   int dll_fsetpos(FILE* stream, const fpos_t* pos)
   {
-    int fd = g_emuFileWrapper.GetDescriptorByStream(stream);
-    if (fd >= 0)
-    {
-      if (dll_lseeki64(fd, *pos, SEEK_SET) >= 0)
-      {
-        return 0;
-      }
-      else
-      {
-        return EINVAL;
-      }
-    }
-    else if (!IS_STD_STREAM(stream))
+    EmuFileObject* file = g_emuFileWrapper.GetFileObjectByStream(stream);
+    if (file != NULL)
+      return SeekStream(file, *pos, SEEK_SET) == 0 ? 0 : EINVAL;
+
+    if (!IS_STD_STREAM(stream))
     {
       // it might be something else than a file, or the file is not emulated
       // let the operating system handle it
