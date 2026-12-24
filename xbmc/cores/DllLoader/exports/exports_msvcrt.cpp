@@ -32,6 +32,8 @@
 #endif
 
 extern "C" void* dll_close();
+extern "C" void* dll_chsize();
+extern "C" void* dll_chsize_s();
 extern "C" void* dll_lseek();
 extern "C" void* dll_read();
 extern "C" void* dll_write();
@@ -304,6 +306,8 @@ Export export_msvcrt[] =
   { "_ftime",                     -1, _ftime,                        NULL },
   { "_iob",                       -1, _iob,                          NULL },
   { "_isctype",                   -1, _isctype,                      NULL },
+  { "_chsize",                    -1, dll_chsize,                    NULL },
+  { "_chsize_s",                  -1, dll_chsize_s,                  NULL },
   { "_lseeki64",                  -1, dll_lseeki64,                  NULL },
   { "_open",                      -1, dll_open,                      track_open },
   { "_snprintf",                  -1, _snprintf,                     NULL },

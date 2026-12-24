@@ -4,6 +4,8 @@ VERSION 1.0
 
 EXPORTS
       _close
+      _chsize
+      _chsize_s
       _lseek
       _read
       _write

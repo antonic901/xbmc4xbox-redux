@@ -547,6 +547,54 @@ extern "C"
     return -1;
   }
 
+  int dll_chsize(int fd, long size)
+  {
+    if (fd < 0 || IS_STD_DESCRIPTOR(fd))
+    {
+      errno = EBADF;
+      return -1;
+    }
+
+    if (size < 0)
+    {
+      errno = EINVAL;
+      return -1;
+    }
+
+    if (!g_emuFileWrapper.DescriptorIsEmulatedFile(fd))
+      return _chsize(fd, size);
+
+    // A closed slot in the emulated range must never reach the native CRT.
+    CFile* file = g_emuFileWrapper.GetFileXbmcByDescriptor(fd);
+    if (!file)
+    {
+      errno = EBADF;
+      return -1;
+    }
+
+    errno = 0;
+    int result = file->Truncate(size);
+    if (result < 0 && !errno)
+      errno = EIO;
+    return result;
+  }
+
+  int dll_chsize_s(int fd, __int64 size)
+  {
+    if (size < 0 || size > LONG_MAX)
+    {
+      errno = size < 0 ? EINVAL : EFBIG;
+      return errno;
+    }
+
+    errno = 0;
+    if (dll_chsize(fd, (long)size) == 0)
+      return 0;
+    if (!errno)
+      errno = EIO;
+    return errno;
+  }
+
   __int64 dll_lseeki64(int fd, __int64 lPos, int iWhence)
   {
     CFile* pFile = g_emuFileWrapper.GetFileXbmcByDescriptor(fd);
