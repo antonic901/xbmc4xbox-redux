@@ -449,11 +449,13 @@ extern "C"
       {
         pFile->Close();
         delete pFile;
+        errno = EMFILE;
         return -1;
       }
       return g_emuFileWrapper.GetDescriptorByStream(&object->file_emu);
     }
     delete pFile;
+    errno = bWrite ? EIO : ENOENT;
     return -1;
   }
 
