@@ -72,7 +72,7 @@ Export export_kernel32[] =
   { "DeleteCriticalSection",                        -1, dllDeleteCriticalSection,                     track_DeleteCriticalSection },
   { "InitializeCriticalSection",                    -1, dllInitializeCriticalSection,                 track_InitializeCriticalSection },
   { "GetSystemInfo",                                -1, dllGetSystemInfo,                             NULL },
-  { "CloseHandle",                                  -1, CloseHandle,                                  NULL },
+  { "CloseHandle",                                  -1, dllCloseHandle,                               NULL },
   { "GetPrivateProfileIntA",                        -1, dllGetPrivateProfileIntA,                     NULL },
   { "WaitForMultipleObjects",                       -1, dllWaitForMultipleObjects,                    NULL },
   { "SetEvent",                                     -1, SetEvent,                                     NULL },

@@ -7818,6 +7818,12 @@ bundler xbelogo\saveimage.rdf -o xbelogo\saveimage.xbx
 						<File
 							RelativePath=".\xbmc\cores\DllLoader\exports\util\EmuFileWrapper.h">
 						</File>
+						<File
+							RelativePath=".\xbmc\cores\DllLoader\exports\util\lockfile.cpp">
+						</File>
+						<File
+							RelativePath=".\xbmc\cores\DllLoader\exports\util\lockfile.h">
+						</File>
 					</Filter>
 					<Filter
 						Name="emu_socket"
