@@ -211,6 +211,30 @@ extern "C" HANDLE WINAPI dllGetCurrentThread(void)
   return retval;
 }
 
+extern "C" void WINAPI dllGetCurrentThreadStackLimits(PULONG_PTR lowLimit, PULONG_PTR highLimit)
+{
+  // DllLoader repurposes NT_TIB.Self, so read the stack fields directly from FS.
+  __asm
+  {
+    mov eax, fs:[0]NT_TIB.StackLimit
+    mov ecx, lowLimit
+    mov [ecx], eax
+    mov eax, fs:[0]NT_TIB.StackBase
+    mov ecx, highLimit
+    mov [ecx], eax
+  }
+}
+
+extern "C" BOOL WINAPI dllSetThreadStackGuarantee(PULONG stackSize)
+{
+  if (stackSize && *stackSize == 0)
+    return TRUE;
+
+  not_implement("kernel32.dll incomplete function SetThreadStackGuarantee called\n");
+  SetLastError(ERROR_INVALID_FUNCTION);
+  return FALSE;
+}
+
 extern "C" DWORD WINAPI dllGetCurrentProcessId(void)
 {
 #ifndef _XBOX

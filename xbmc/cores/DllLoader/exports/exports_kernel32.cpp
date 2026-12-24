@@ -43,6 +43,8 @@ Export export_kernel32[] =
   { "SleepEx",                                      -1, SleepEx,                                      NULL },
   { "TerminateThread",                              -1, dllTerminateThread,                           NULL },
   { "GetCurrentThread",                             -1, dllGetCurrentThread,                          NULL },
+  { "GetCurrentThreadStackLimits",                  -1, dllGetCurrentThreadStackLimits,               NULL },
+  { "SetThreadStackGuarantee",                      -1, dllSetThreadStackGuarantee,                   NULL },
   { "QueryPerformanceCounter",                      -1, QueryPerformanceCounter,                      NULL },
 #ifdef _XBOX
   { "QueryPerformanceFrequency",                    -1, QueryPerformanceFrequencyXbox,                NULL },

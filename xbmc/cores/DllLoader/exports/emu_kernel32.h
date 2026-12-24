@@ -541,6 +541,8 @@ extern "C" HANDLE WINAPI dllCreateThread(LPSECURITY_ATTRIBUTES lpThreadAttribute
 extern "C" BOOL WINAPI dllTerminateThread(HANDLE tHread, DWORD dwExitCode);
 extern "C" HANDLE WINAPI dllGetCurrentThread(void);
 extern "C" DWORD WINAPI dllGetCurrentThreadId(VOID);
+extern "C" void WINAPI dllGetCurrentThreadStackLimits(PULONG_PTR lowLimit, PULONG_PTR highLimit);
+extern "C" BOOL WINAPI dllSetThreadStackGuarantee(PULONG stackSize);
 extern "C" DWORD WINAPI dllGetCurrentProcessId(void);
 extern "C" BOOL WINAPI dllDisableThreadLibraryCalls(HANDLE);
 
