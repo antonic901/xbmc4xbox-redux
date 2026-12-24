@@ -101,6 +101,7 @@ extern "C"
 
   BOOL WINAPI dllCryptAcquireContextA(HCRYPTPROV* phProv, LPCTSTR pszContainer, LPCTSTR pszProvider, DWORD dwProvType, DWORD dwFlags);
   BOOL WINAPI dllCryptGenRandom(HCRYPTPROV hProv, DWORD dwLen, BYTE* pbBuffer);
+  LONG WINAPI dllBCryptGenRandom(PVOID provider, PUCHAR buffer, ULONG size, ULONG flags);
   BOOL WINAPI dllCryptReleaseContext(HCRYPTPROV hProv, DWORD dwFlags);
 
 #ifdef __cplusplus

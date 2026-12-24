@@ -1553,9 +1553,13 @@ typedef struct _DISK_GEOMETRY {
     VOID
   );
 
+#define BCRYPT_RNG_USE_ENTROPY_IN_BUFFER  0x00000001UL
+#define BCRYPT_USE_SYSTEM_PREFERRED_RNG   0x00000002UL
+
   // Error codes
 #define STATUS_SUCCESS     0x00000000
 #define STATUS_UNSUCCESSFUL    0xC0000001
+#define STATUS_INVALID_PARAMETER   0xC000000D
 #define STATUS_UNRECOGNIZED_MEDIA  0xC0000014
   // The SCSI input buffer was too large (not necessarily an error!)
 #define STATUS_DATA_OVERRUN    0xC000003C

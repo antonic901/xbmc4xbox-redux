@@ -34,6 +34,8 @@
 #include "emu_registry.h"
 #include "emu_dummy.h"
 
+#include "platform/xbox/Undocumented.h"
+
 //can use this global overide default path name
 char* regpathname = NULL;
 
@@ -728,6 +730,31 @@ BOOL WINAPI dllCryptGenRandom(HCRYPTPROV hProv, DWORD dwLen, BYTE* pbBuffer)
     pbBuffer[i] = rand() & 0xFF;
   }
   return 1;
+}
+
+LONG WINAPI dllBCryptGenRandom(PVOID provider, PUCHAR buffer, ULONG size, ULONG flags)
+{
+  if (provider)
+    return STATUS_INVALID_HANDLE;
+
+  if (!buffer || (flags & ~BCRYPT_RNG_USE_ENTROPY_IN_BUFFER) != BCRYPT_USE_SYSTEM_PREFERRED_RNG)
+    return STATUS_INVALID_PARAMETER;
+
+  if (size == 0)
+    return STATUS_SUCCESS;
+
+  int error = XNetStartup(NULL);
+  if (!error)
+  {
+    error = XNetRandom(buffer, size);
+    XNetCleanup();
+  }
+  if (error)
+  {
+    SetLastError(error);
+    return STATUS_UNSUCCESSFUL;
+  }
+  return STATUS_SUCCESS;
 }
 
 BOOL WINAPI dllCryptReleaseContext(HCRYPTPROV hProv, DWORD dwFlags)
