@@ -2361,6 +2361,9 @@ win32_xstat_impl(const wchar_t *path, struct _Py_stat_struct *result,
 static int
 win32_xstat(const wchar_t *path, struct _Py_stat_struct *result, BOOL traverse)
 {
+#ifdef PY_XBOX
+    return _PyXbox_Stat(path, -1, result);
+#else
     /* Protocol violation: we explicitly clear errno, instead of
        setting it to a POSIX error. Callers should use GetLastError. */
     int code = win32_xstat_impl(path, result, traverse);
@@ -2370,6 +2373,7 @@ win32_xstat(const wchar_t *path, struct _Py_stat_struct *result, BOOL traverse)
     result->st_ctime = result->st_birthtime;
     result->st_ctime_nsec = result->st_birthtime_nsec;
     return code;
+#endif
 }
 /* About the following functions: win32_lstat_w, win32_stat, win32_stat_w
 
@@ -2965,7 +2969,11 @@ posix_do_stat(PyObject *module, const char *function_name, path_t *path,
 #endif
 
     if (result != 0) {
+#ifdef PY_XBOX
+        return posix_path_error(path);
+#else
         return path_error(path);
+#endif
     }
 
     return _pystat_fromstructstat(module, &st);
@@ -5950,6 +5958,10 @@ _testFileExists(path_t *path, BOOL followLinks)
     }
 
     Py_BEGIN_ALLOW_THREADS
+#ifdef PY_XBOX
+    STRUCT_STAT st;
+    result = _PyXbox_Stat(path->wide, path->fd, &st) == 0;
+#else
     if (path->is_fd) {
         HANDLE hfile = _Py_get_osfhandle_noraise(path->fd);
         if (hfile != INVALID_HANDLE_VALUE) {
@@ -5961,6 +5973,7 @@ _testFileExists(path_t *path, BOOL followLinks)
     else if (path->wide) {
         result = _testFileExistsByName(path->wide, followLinks);
     }
+#endif
     Py_END_ALLOW_THREADS
 
     return result;
@@ -5976,6 +5989,12 @@ _testFileType(path_t *path, int testedType)
     }
 
     Py_BEGIN_ALLOW_THREADS
+#ifdef PY_XBOX
+    STRUCT_STAT st;
+    if (_PyXbox_Stat(path->wide, path->fd, &st) == 0) {
+        result = _testInfo(st.st_file_attributes, 0, TRUE, testedType);
+    }
+#else
     if (path->is_fd) {
         HANDLE hfile = _Py_get_osfhandle_noraise(path->fd);
         if (hfile != INVALID_HANDLE_VALUE) {
@@ -5985,6 +6004,7 @@ _testFileType(path_t *path, int testedType)
     else if (path->wide) {
         result = _testFileTypeByName(path->wide, testedType);
     }
+#endif
     Py_END_ALLOW_THREADS
 
     return result;

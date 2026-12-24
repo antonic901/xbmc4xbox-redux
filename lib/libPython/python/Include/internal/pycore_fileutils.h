@@ -96,6 +96,10 @@ PyAPI_FUNC(int) _Py_fstat_noraise(
     int fd,
     struct _Py_stat_struct *status);
 
+#ifdef PY_XBOX
+extern int _PyXbox_Stat(const wchar_t *path, int fd, struct _Py_stat_struct *status);
+#endif
+
 // Export for '_tkinter' shared extension
 PyAPI_FUNC(int) _Py_stat(
     PyObject *path,

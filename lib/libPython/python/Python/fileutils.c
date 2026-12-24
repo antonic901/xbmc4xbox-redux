@@ -1241,6 +1241,41 @@ _Py_stat_basic_info_to_stat(FILE_STAT_BASIC_INFORMATION *info,
 
 #endif
 
+#ifdef PY_XBOX
+/* Xodi's _wstat and _fstat wrappers use the XDK's struct _stat, which
+   matches struct _stat32. CPython's Windows _Py_stat_struct has a 64-bit
+   st_size and different field offsets, so copy the fields individually.
+   Zero-initialize info because _fstat only sets st_mode and st_size for
+   virtual files. */
+int
+_PyXbox_Stat(const wchar_t *path, int fd, struct _Py_stat_struct *status)
+{
+    struct _stat32 info = {0};
+    static_assert(sizeof(info) == 36 && offsetof(struct _stat32, st_size) == 20,
+                  "expected the VC7 stat layout");
+    errno = 0;
+    if ((path ? _wstat32(path, &info) : _fstat32(fd, &info)) < 0) {
+        if (!errno) {
+            errno = path ? ENOENT : EBADF;
+        }
+        SetLastError(path ? ERROR_FILE_NOT_FOUND : ERROR_INVALID_HANDLE);
+        return -1;
+    }
+    memset(status, 0, sizeof(*status));
+    status->st_dev = info.st_dev;
+    status->st_ino = info.st_ino;
+    status->st_mode = info.st_mode;
+    status->st_nlink = info.st_nlink;
+    status->st_size = info.st_size;
+    status->st_atime = info.st_atime;
+    status->st_mtime = info.st_mtime;
+    status->st_birthtime = status->st_ctime = info.st_ctime;
+    status->st_file_attributes = (info.st_mode & _S_IFMT) == _S_IFDIR
+                                 ? FILE_ATTRIBUTE_DIRECTORY : FILE_ATTRIBUTE_NORMAL;
+    return 0;
+}
+#endif
+
 /* Return information about a file.
 
    On POSIX, use fstat().
@@ -1256,7 +1291,9 @@ _Py_stat_basic_info_to_stat(FILE_STAT_BASIC_INFORMATION *info,
 int
 _Py_fstat_noraise(int fd, struct _Py_stat_struct *status)
 {
-#ifdef MS_WINDOWS
+#ifdef PY_XBOX
+    return _PyXbox_Stat(NULL, fd, status);
+#elif defined(MS_WINDOWS)
     BY_HANDLE_FILE_INFORMATION info;
     FILE_BASIC_INFO basicInfo;
     FILE_ID_INFO idInfo;
@@ -1426,7 +1463,16 @@ _Py_stat(PyObject *path, struct stat *statbuf)
 static int
 get_inheritable(int fd, int raise)
 {
-#ifdef MS_WINDOWS
+#ifdef PY_XBOX
+    struct _Py_stat_struct info;
+    if (_Py_fstat_noraise(fd, &info) < 0) {
+        if (raise) {
+            PyErr_SetFromErrno(PyExc_OSError);
+        }
+        return -1;
+    }
+    return 0;
+#elif defined(MS_WINDOWS)
     HANDLE handle;
     DWORD flags;
 
@@ -1500,7 +1546,17 @@ set_inheritable(int fd, int inheritable, int raise, int *atomic_flag_works)
             return 0;
     }
 
-#ifdef MS_WINDOWS
+#ifdef PY_XBOX
+    /* Xodi's virtual descriptors cannot be inherited by child processes. */
+    if (!inheritable) {
+        return get_inheritable(fd, raise);
+    }
+    errno = ENOSYS;
+    if (raise) {
+        PyErr_SetFromErrno(PyExc_OSError);
+    }
+    return -1;
+#elif defined(MS_WINDOWS)
     handle = _Py_get_osfhandle_noraise(fd);
     if (handle == INVALID_HANDLE_VALUE) {
         if (raise)
