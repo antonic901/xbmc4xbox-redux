@@ -1714,6 +1714,22 @@ extern "C"
     return added ? 0 : -1;
   }
 
+  int dll_wputenv(const wchar_t* envstring)
+  {
+    if (!envstring)
+      return -1;
+
+    DWORD ret;
+    char* value;
+
+    ret = WideCharToMultiByte(65001, 0x0, envstring, -1, NULL, 0, NULL, NULL);
+    value = (char*)malloc(ret);
+    ret = WideCharToMultiByte(65001, 0x0, envstring, -1, value, ret, NULL, NULL);
+
+    int result = dll_putenv(value);
+    free(value);
+    return result;
+  }
 
 #ifdef _XBOX
   char *getenv(const char *s)

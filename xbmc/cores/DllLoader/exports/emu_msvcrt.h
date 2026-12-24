@@ -130,6 +130,7 @@ extern "C"
   int dll_mkdir(const char* dir);
   char* dll_getcwd(char *buffer, int maxlen);
   int dll_putenv(const char* envstring);
+  int dll_wputenv(const wchar_t* envstring);
   int dll_ctype(int i);
   int dll_system(const char *command);
   void (__cdecl * dll_signal(int sig, void (__cdecl *func)(int)))(int);

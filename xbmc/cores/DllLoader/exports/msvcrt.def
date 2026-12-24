@@ -103,6 +103,10 @@ EXPORTS
       ftell
       getc
       getenv
+      _wgetenv
+      _putenv
+      _wputenv
+      __p__environ
       putc
       rand
       remove

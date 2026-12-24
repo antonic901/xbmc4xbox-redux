@@ -186,6 +186,7 @@ extern "C" void* dll_fileno();
 extern "C" void* dll_getcwd();
 extern "C" void* dll_isatty();
 extern "C" void* dll_putenv();
+extern "C" void* dll_wputenv();
 extern "C" void* _atoi64();
 extern "C" void* dll_ctype();
 extern "C" void* _filbuf();
@@ -455,6 +456,7 @@ Export export_msvcrt[] =
   { "_getcwd",                    -1, dll_getcwd,                    NULL },
   { "_isatty",                    -1, dll_isatty,                    NULL },
   { "_putenv",                    -1, dll_putenv,                    NULL },
+  { "_wputenv",                   -1, dll_wputenv,                   NULL },
   { "_atoi64",                    -1, _atoi64,                       NULL },
   { "_ctype",                     -1, dll_ctype,                     NULL },
   { "_filbuf",                    -1, _filbuf,                       NULL },
