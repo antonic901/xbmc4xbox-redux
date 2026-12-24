@@ -1282,6 +1282,14 @@ extern "C"
     return -1;
   }
 
+  int dll_isatty(int fd)
+  {
+    if (fd < 0 || IS_STD_DESCRIPTOR(fd) || g_emuFileWrapper.DescriptorIsEmulatedFile(fd))
+      return 0;
+
+    return _isatty(fd);
+  }
+
   void dll_clearerr(FILE* stream)
   {
     if (g_emuFileWrapper.StreamIsEmulatedFile(stream))

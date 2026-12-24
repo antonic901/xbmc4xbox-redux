@@ -105,6 +105,7 @@ extern "C"
   int dll_fgetpos64(FILE *stream, fpos64_t *pos);
   int dll_fsetpos(FILE* stream, const fpos_t* pos);
   int dll_fileno(FILE* stream);
+  int dll_isatty(int fd);
   void dll_clearerr(FILE* stream);
   int dll_initterm(PFV * start, PFV * end);
   HANDLE dll_beginthreadex(LPSECURITY_ATTRIBUTES lpThreadAttributes, DWORD dwStackSize,

@@ -178,7 +178,7 @@ extern "C" void* dll_beginthreadex();
 extern "C" void* dll_endthreadex();
 extern "C" void* dll_fileno();
 extern "C" void* dll_getcwd();
-extern "C" void* _isatty();
+extern "C" void* dll_isatty();
 extern "C" void* dll_putenv();
 extern "C" void* _atoi64();
 extern "C" void* dll_ctype();
@@ -439,7 +439,7 @@ Export export_msvcrt[] =
   { "_fdopen",                    -1, dll_fdopen,                    NULL },
   { "_fileno",                    -1, dll_fileno,                    NULL },
   { "_getcwd",                    -1, dll_getcwd,                    NULL },
-  { "_isatty",                    -1, _isatty,                       NULL },
+  { "_isatty",                    -1, dll_isatty,                    NULL },
   { "_putenv",                    -1, dll_putenv,                    NULL },
   { "_atoi64",                    -1, _atoi64,                       NULL },
   { "_ctype",                     -1, dll_ctype,                     NULL },
