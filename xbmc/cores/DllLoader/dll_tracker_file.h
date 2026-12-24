@@ -30,6 +30,8 @@ extern "C" void tracker_file_free_all(DllTrackInfo* pInfo);
 extern "C"
 {
   int track_open(const char* sFileName, int iMode);
+  int track_open_osfhandle(intptr_t handle, int flags);
+  int track_dup(int fd);
   int track_close(int fd);
   FILE* track_fopen(const char* sFileName, const char* mode);
   int track_fclose(FILE* stream);

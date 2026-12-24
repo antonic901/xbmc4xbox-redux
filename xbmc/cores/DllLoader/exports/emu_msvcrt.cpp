@@ -457,6 +457,35 @@ extern "C"
     return -1;
   }
 
+  int dll_get_osfhandle(int fd)
+  {
+    if (fd >= 0 && fd < FILE_WRAPPER_OFFSET)
+      return _get_osfhandle(fd);
+
+    errno = fd >= 0 && g_emuFileWrapper.GetFileXbmcByDescriptor(fd) ? ENOSYS : EBADF;
+    return -1;
+  }
+
+  int dll_open_osfhandle(int handle, int flags)
+  {
+    if (handle == -1 || IS_STD_DESCRIPTOR(handle))
+    {
+      errno = EBADF;
+      return -1;
+    }
+
+    return _open_osfhandle(handle, flags);
+  }
+
+  int dll_dup(int fd)
+  {
+    if (fd >= 0 && fd < FILE_WRAPPER_OFFSET)
+      return _dup(fd);
+
+    errno = fd >= 0 && g_emuFileWrapper.GetFileXbmcByDescriptor(fd) ? ENOSYS : EBADF;
+    return -1;
+  }
+
   FILE* dll_freopen(const char *path, const char *mode, FILE *stream)
   {
     if (g_emuFileWrapper.StreamIsEmulatedFile(stream))

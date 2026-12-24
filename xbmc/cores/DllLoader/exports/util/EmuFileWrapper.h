@@ -26,7 +26,7 @@
 #include "threads/CriticalSection.h"
 
 #define MAX_EMULATED_FILES    50
-#define FILE_WRAPPER_OFFSET   0x00000100
+#define FILE_WRAPPER_OFFSET   0x00000800 // The XDK CRT can allocate 64 blocks of 32 native descriptors.
 
 namespace XFILE
 {

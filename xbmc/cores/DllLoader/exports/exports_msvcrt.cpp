@@ -46,6 +46,9 @@ extern "C" void* _iob();
 extern "C" void* _isctype();
 extern "C" void* dll_lseeki64();
 extern "C" void* dll_open();
+extern "C" void* dll_get_osfhandle();
+extern "C" void* dll_open_osfhandle();
+extern "C" void* dll_dup();
 extern "C" void* _snprintf();
 extern "C" void* _stricmp();
 extern "C" void* _strnicmp();
@@ -209,7 +212,6 @@ extern "C" void* isxdigit();
 extern "C" void* pow();
 extern "C" void* dll_onexit();
 extern "C" void* modf();
-extern "C" void* _get_osfhandle();
 extern "C" void* _itoa();
 extern "C" void* memcmp();
 extern "C" void* _except_handler3();
@@ -284,6 +286,8 @@ extern "C" void* dll_CIatan2();
 // tracker functions
 extern "C" void* track_close();
 extern "C" void* track_open();
+extern "C" void* track_open_osfhandle();
+extern "C" void* track_dup();
 extern "C" void* track_free();
 extern "C" void* track_malloc();
 extern "C" void* track_realloc();
@@ -310,6 +314,9 @@ Export export_msvcrt[] =
   { "_chsize_s",                  -1, dll_chsize_s,                  NULL },
   { "_lseeki64",                  -1, dll_lseeki64,                  NULL },
   { "_open",                      -1, dll_open,                      track_open },
+  { "_get_osfhandle",             -1, dll_get_osfhandle,             NULL },
+  { "_open_osfhandle",            -1, dll_open_osfhandle,            track_open_osfhandle },
+  { "_dup",                       -1, dll_dup,                       track_dup },
   { "_snprintf",                  -1, _snprintf,                     NULL },
   { "_stricmp",                   -1, _stricmp,                      NULL },
   { "_strnicmp",                  -1, _strnicmp,                     NULL },
@@ -465,7 +472,6 @@ Export export_msvcrt[] =
   { "ungetc",                     -1, dll_ungetc,                    NULL },
   { "system",                     -1, dll_system,                    NULL },
   { "_flsbuf",                    -1, _flsbuf,                       NULL },
-  { "_get_osfhandle",             -1, _get_osfhandle,                NULL },
   { "strspn",                     -1, strspn,                        NULL },
   { "strcspn",                    -1, strcspn,                       NULL },
   { "wcslen",                     -1, wcslen,                        NULL },

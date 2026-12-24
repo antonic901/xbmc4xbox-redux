@@ -98,6 +98,24 @@ extern "C"
     return fd;
   }
 
+  int track_open_osfhandle(intptr_t handle, int flags)
+  {
+    uintptr_t loc = (uintptr_t)_ReturnAddress();
+
+    int fd = dll_open_osfhandle(handle, flags);
+    if (fd >= 0) tracker_file_track(loc, fd, FILE_XBMC_OPEN, "_open_osfhandle");
+    return fd;
+  }
+
+  int track_dup(int fd)
+  {
+    uintptr_t loc = (uintptr_t)_ReturnAddress();
+
+    int duplicate = dll_dup(fd);
+    if (duplicate >= 0) tracker_file_track(loc, duplicate, FILE_XBMC_OPEN, "_dup");
+    return duplicate;
+  }
+
   int track_close(int fd)
   {
     uintptr_t loc = (uintptr_t)_ReturnAddress();
