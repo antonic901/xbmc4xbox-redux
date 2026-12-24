@@ -558,13 +558,14 @@ bool XBPython::OnScriptInitialized(ILanguageInvoker* invoker)
 #ifdef _XBOX
     if (!FileExist("special://xbmc/system/python/python315.zlib") ||
       !FileExist("special://xbmc/system/python/DLLs/_bz2.pyd") ||
-      !FileExist("special://xbmc/system/python/DLLs/_ctypes.pyd") ||
       !FileExist("special://xbmc/system/python/DLLs/_decimal.pyd") ||
       !FileExist("special://xbmc/system/python/DLLs/_elementtree.pyd") ||
       !FileExist("special://xbmc/system/python/DLLs/_hashlib.pyd") ||
+      !FileExist("special://xbmc/system/python/DLLs/_queue.pyd") ||
       !FileExist("special://xbmc/system/python/DLLs/_socket.pyd") ||
       !FileExist("special://xbmc/system/python/DLLs/_sqlite3.pyd") ||
       !FileExist("special://xbmc/system/python/DLLs/_ssl.pyd") ||
+      !FileExist("special://xbmc/system/python/DLLs/_zoneinfo.pyd") ||
       !FileExist("special://xbmc/system/python/DLLs/pyexpat.pyd") ||
       !FileExist("special://xbmc/system/python/DLLs/select.pyd") ||
       !FileExist("special://xbmc/system/python/DLLs/unicodedata.pyd"))
