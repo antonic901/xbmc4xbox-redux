@@ -112,7 +112,7 @@ extern "C" void __stdcall init_emu_environ()
 #else
   dll_putenv("OS=unknown");
 #endif
-  dll_putenv("PYTHONPATH=Q:\\system\\python\\python34.zlib;Q:\\system\\python\\DLLs;Q:\\system\\python\\Lib");
+  dll_putenv("PYTHONPATH=Q:\\system\\python\\python315.zlib;Q:\\system\\python\\DLLs;Q:\\system\\python\\Lib");
   dll_putenv("PYTHONHOME=Q:\\system\\python");
   dll_putenv("PYTHONTZPATH=Q:\\system\\python\\zoneinfo");
   dll_putenv("SSL_CERT_FILE=Q:\\system\\certs\\cacert.pem");

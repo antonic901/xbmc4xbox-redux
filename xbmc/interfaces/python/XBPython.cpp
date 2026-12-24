@@ -558,7 +558,7 @@ bool XBPython::OnScriptInitialized(ILanguageInvoker* invoker)
   if (!m_bInitialized)
   {
 #ifdef _XBOX
-    if (!FileExist("special://xbmc/system/python/python34.zlib") ||
+    if (!FileExist("special://xbmc/system/python/python315.zlib") ||
       !FileExist("special://xbmc/system/python/DLLs/_bz2.pyd") ||
       !FileExist("special://xbmc/system/python/DLLs/_ctypes.pyd") ||
       !FileExist("special://xbmc/system/python/DLLs/_decimal.pyd") ||
@@ -582,10 +582,10 @@ bool XBPython::OnScriptInitialized(ILanguageInvoker* invoker)
       return false;
     }
 
-    m_pDll = DllLoaderContainer::LoadModule("special://xbmc/system/python/python34.dll", NULL, true);
+    m_pDll = DllLoaderContainer::LoadModule("Q:\\system\\python\\python315.dll", NULL, true);
     if (!m_pDll || !python_load_dll(*m_pDll))
     {
-      CLog::Log(LOGFATAL, "Python: error loading python34.dll");
+      CLog::Log(LOGFATAL, "Python: error loading python315.dll");
       DllLoaderContainer::ReleaseModule(m_pDll);
       m_pDll = NULL;
       return false;

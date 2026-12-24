@@ -30,8 +30,8 @@ def precompile(source, target):
 
 def main():
     folder = xbmcvfs.translatePath("special://xbmc/system/python")
-    source = os.path.join(folder, "python34.zlib")
-    target = os.path.join(folder, "python34-precompiled.zlib")
+    source = os.path.join(folder, "python315.zlib")
+    target = os.path.join(folder, "python315-precompiled.zlib")
     precompile(source, target)
 
 
