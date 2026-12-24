@@ -74,6 +74,7 @@ extern "C"
   int dll_get_osfhandle(int fd);
   int dll_open_osfhandle(int handle, int flags);
   int dll_dup(int fd);
+  int dll_dup2(int fd, int fd2);
   int dll_read(int fd, void* buffer, unsigned int uiSize);
   int dll_write(int fd, const void* buffer, unsigned int uiSize);
   int dll_close(int fd);

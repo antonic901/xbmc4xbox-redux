@@ -50,6 +50,7 @@ extern "C" void* dll_wopen();
 extern "C" void* dll_get_osfhandle();
 extern "C" void* dll_open_osfhandle();
 extern "C" void* dll_dup();
+extern "C" void* dll_dup2();
 extern "C" void* _snprintf();
 extern "C" void* _stricmp();
 extern "C" void* _strnicmp();
@@ -296,6 +297,7 @@ extern "C" void* track_open();
 extern "C" void* track_wopen();
 extern "C" void* track_open_osfhandle();
 extern "C" void* track_dup();
+extern "C" void* track_dup2();
 extern "C" void* track_free();
 extern "C" void* track_malloc();
 extern "C" void* track_realloc();
@@ -327,6 +329,7 @@ Export export_msvcrt[] =
   { "_get_osfhandle",             -1, dll_get_osfhandle,             NULL },
   { "_open_osfhandle",            -1, dll_open_osfhandle,            track_open_osfhandle },
   { "_dup",                       -1, dll_dup,                       track_dup },
+  { "_dup2",                      -1, dll_dup2,                      track_dup2 },
   { "_snprintf",                  -1, _snprintf,                     NULL },
   { "_stricmp",                   -1, _stricmp,                      NULL },
   { "_strnicmp",                  -1, _strnicmp,                     NULL },

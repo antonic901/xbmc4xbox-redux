@@ -41,24 +41,30 @@ extern "C" void tracker_file_track(uintptr_t caller, unsigned handle, TrackedFil
   }
 }
 
+static bool RemoveTrackedFile(DllTrackInfo* pInfo, unsigned handle, TrackedFileType type)
+{
+  for (FileListIter it = pInfo->fileList.begin(); it != pInfo->fileList.end(); ++it)
+  {
+    TrackedFile* file = *it;
+    if (file->handle == handle && file->type == type)
+    {
+      free(file->name);
+      delete file;
+      pInfo->fileList.erase(it);
+      return true;
+    }
+  }
+  return false;
+}
+
 extern "C" void tracker_file_free(uintptr_t caller, unsigned handle, TrackedFileType type)
 {
   DllTrackInfo* pInfo = tracker_get_dlltrackinfo(caller);
   if (pInfo)
   {
     CSingleLock lock(g_trackerLock);
-    TrackedFile* file;
-    for (FileListIter it = pInfo->fileList.begin(); it != pInfo->fileList.end(); ++it)
-    {
-      file = *it;
-      if (file->handle == handle && file->type == type)
-      {
-        free(file->name);
-        delete file;
-        pInfo->fileList.erase(it);
-        return;
-      }
-    }
+    if (RemoveTrackedFile(pInfo, handle, type))
+      return;
   }
   CLog::Log(LOGWARNING, "unable to remove tracked file from tracker");
 }
@@ -123,6 +129,25 @@ extern "C"
     int duplicate = dll_dup(fd);
     if (duplicate >= 0) tracker_file_track(loc, duplicate, FILE_XBMC_OPEN, "_dup");
     return duplicate;
+  }
+
+  int track_dup2(int fd, int fd2)
+  {
+    uintptr_t loc = (uintptr_t)_ReturnAddress();
+
+    CSingleLock lock(g_trackerLock);
+    int result = dll_dup2(fd, fd2);
+    if (result != 0 || fd == fd2)
+      return result;
+
+    for (TrackedDllsIter it = g_trackedDlls.begin(); it != g_trackedDlls.end(); ++it)
+    {
+      if (RemoveTrackedFile(*it, fd2, FILE_XBMC_OPEN))
+        break;
+    }
+
+    tracker_file_track(loc, fd2, FILE_XBMC_OPEN, "_dup2");
+    return 0;
   }
 
   int track_close(int fd)

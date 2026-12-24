@@ -498,6 +498,46 @@ extern "C"
     return -1;
   }
 
+  int dll_dup2(int fd, int fd2)
+  {
+    if (fd < 0 || fd2 < 0)
+    {
+      errno = EBADF;
+      return -1;
+    }
+
+    if (fd >= FILE_WRAPPER_OFFSET && !g_emuFileWrapper.GetFileXbmcByDescriptor(fd))
+    {
+      errno = EBADF;
+      return -1;
+    }
+
+    if (fd2 >= FILE_WRAPPER_OFFSET && !g_emuFileWrapper.GetFileXbmcByDescriptor(fd2))
+    {
+      errno = EBADF;
+      return -1;
+    }
+
+    // _dup2 unlocks both descriptors even when they are identical.
+    if (fd == fd2)
+    {
+      if (IS_STD_DESCRIPTOR(fd) || fd >= FILE_WRAPPER_OFFSET)
+        return 0;
+
+      return _get_osfhandle(fd) == -1 ? -1 : 0;
+    }
+
+    // Xodi handles standard streams and virtual files outside the CRT.
+    if (IS_STD_DESCRIPTOR(fd) || IS_STD_DESCRIPTOR(fd2) ||
+        fd >= FILE_WRAPPER_OFFSET || fd2 >= FILE_WRAPPER_OFFSET)
+    {
+      errno = ENOSYS;
+      return -1;
+    }
+
+    return _dup2(fd, fd2);
+  }
+
   FILE* dll_freopen(const char *path, const char *mode, FILE *stream)
   {
     if (g_emuFileWrapper.StreamIsEmulatedFile(stream))

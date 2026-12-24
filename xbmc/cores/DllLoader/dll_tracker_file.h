@@ -33,6 +33,7 @@ extern "C"
   int track_wopen(const wchar_t* sFileName, int iMode);
   int track_open_osfhandle(intptr_t handle, int flags);
   int track_dup(int fd);
+  int track_dup2(int fd, int fd2);
   int track_close(int fd);
   FILE* track_fopen(const char* sFileName, const char* mode);
   FILE* track_wfopen(const wchar_t* sFileName, const wchar_t* mode);

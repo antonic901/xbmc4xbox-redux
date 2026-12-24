@@ -22,6 +22,7 @@ EXPORTS
       _get_osfhandle
       _open_osfhandle
       _dup
+      _dup2
       _snprintf
       _stricmp
       _strnicmp
