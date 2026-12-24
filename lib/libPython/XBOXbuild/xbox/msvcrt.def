@@ -1,0 +1,16 @@
+LIBRARY msvcrt.dll
+EXPORTS
+    __acrt_iob_func
+    __daylight
+    __sys_errlist
+    __sys_nerr
+    __timezone
+    _chsize
+    _chsize_s
+    _gmtime32_s
+    _localtime32_s
+    _set_abort_behavior
+    wcscat_s
+    wcscpy_s
+    wcsnlen
+    wcstok_s

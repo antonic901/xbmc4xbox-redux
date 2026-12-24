@@ -1,27 +1,27 @@
 #!/bin/sh
-DEST="../../system/python"
-OUT="$DEST/python34.zlib"
+set -eu
 
-cp -v "python/XBOXbuild/Release/python34.dll" "$DEST/"
-cp -v "python/XBOXbuild/Release/"*.pyd "$DEST/DLLs"
-rm "$OUT"
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+BUILD=${1:-"$ROOT/XBOXbuild/ai/BUILD/cmake/Release"}
+DEST=${2:-"$ROOT/../../system/python"}
 
-cd python/Lib/
-zip "../../$OUT" \
-  -r . \
-  -i \*.py \
-  -x \
-    plat-\* \
-    distutils/\* \
-    curses/\* \
-    lib-tk/\* \
-    lib2to3/\* \
-    idlelib/\* \
-    test/\* \
-    unittest/\* \
-    multiprocessing/\* \
-    \*/tests/\* \
-    \*/test/\*
+# Check the complete runtime required by XBPython before replacing any files.
+set --
+for module in _bz2 _decimal _elementtree _hashlib _queue _socket _sqlite3 _ssl \
+              _zoneinfo pyexpat select unicodedata; do
+  set -- "$@" "$BUILD/$module.pyd"
+done
+for file in "$BUILD/python315.dll" "$@"; do
+  if [ ! -f "$file" ]; then
+    echo "Missing Python build output: $file" >&2
+    exit 1
+  fi
+done
 
-zip "../../$OUT" \
-  distutils/version.py
+python3 "$ROOT/XBOXbuild/ai/build.py" --stdlib-only "$DEST"
+mkdir -p "$DEST/DLLs"
+cp -v "$BUILD/python315.dll" "$DEST/"
+cp -v "$@" "$DEST/DLLs/"
+if [ -d "$BUILD/zoneinfo" ]; then
+  cp -R "$BUILD/zoneinfo" "$DEST/"
+fi

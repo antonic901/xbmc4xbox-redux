@@ -1,0 +1,5 @@
+add_python_module(_hashlib _hashopenssl.c)
+add_dependencies(_hashlib openssl)
+target_include_directories(_hashlib PRIVATE "${openssl_build}/include" "${openssl_src}/include")
+target_link_libraries(_hashlib PRIVATE "${openssl_build}/libcrypto.a" compat)
+target_link_options(_hashlib PRIVATE /alternatename:__stat32=__stat /alternatename:__gmtime32=_gmtime)
