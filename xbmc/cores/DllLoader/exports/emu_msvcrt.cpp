@@ -114,6 +114,7 @@ extern "C" void __stdcall init_emu_environ()
 #endif
   dll_putenv("PYTHONPATH=Q:\\system\\python\\python34.zlib;Q:\\system\\python\\DLLs;Q:\\system\\python\\Lib");
   dll_putenv("PYTHONHOME=Q:\\system\\python");
+  dll_putenv("PYTHONTZPATH=Q:\\system\\python\\zoneinfo");
   dll_putenv("PATH=.;Q:\\;Q:\\system\\python");
   //dll_putenv("PYTHONCASEOK=1");
   //dll_putenv("PYTHONDEBUG=1");
@@ -378,6 +379,11 @@ extern "C"
   {
     not_implement("msvcrt.dll fake function _pclose(...) called\n");        //warning
     return 0;
+  }
+
+  FILE* dll_acrt_iob_func(unsigned index)
+  {
+    return &_iob[index];
   }
 
   FILE* dll_fdopen(int fd, const char* mode)

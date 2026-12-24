@@ -68,6 +68,7 @@ extern "C"
   char *_fullpath(char *absPath, const char *relPath, size_t maxLength);
   FILE *dll_popen(const char *command, const char *mode);
   int dll_pclose(FILE *stream);
+  FILE* dll_acrt_iob_func(unsigned index);
   FILE* dll_fdopen(int i, const char* file);
   int dll_open(const char* szFileName, int iMode);
   int dll_wopen(const wchar_t* szFileName, int iMode);

@@ -43,6 +43,7 @@ extern "C" void* _assert();
 extern "C" void* _errno();
 extern "C" void* _ftime();
 extern "C" void* _iob();
+extern "C" void* dll_acrt_iob_func();
 extern "C" void* _isctype();
 extern "C" void* dll_lseeki64();
 extern "C" void* dll_open();
@@ -321,6 +322,7 @@ Export export_msvcrt[] =
   { "_errno",                     -1, _errno,                        NULL },
   { "_ftime",                     -1, _ftime,                        NULL },
   { "_iob",                       -1, _iob,                          NULL },
+  { "__acrt_iob_func",            -1, dll_acrt_iob_func,             NULL },
   { "_isctype",                   -1, _isctype,                      NULL },
   { "_chsize",                    -1, dll_chsize,                    NULL },
   { "_chsize_s",                  -1, dll_chsize_s,                  NULL },
