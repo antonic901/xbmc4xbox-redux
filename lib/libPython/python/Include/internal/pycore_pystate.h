@@ -88,7 +88,11 @@ _Py_ThreadCanHandleSignals(PyInterpreterState *interp)
 /* Variable and static inline functions for in-line access to current thread
    and interpreter state */
 
-#if !defined(Py_BUILD_CORE_MODULE)
+#ifdef PY_XBOX
+/* Xodi loads PE images without initializing compiler-generated TLS. */
+extern Py_tss_t _PyXbox_tstate, _PyXbox_gilstate, _PyXbox_pkgcontext;
+extern void _PyXbox_SetTSS(Py_tss_t *key, const void *value);
+#elif !defined(Py_BUILD_CORE_MODULE)
 extern _Py_thread_local PyThreadState *_Py_tss_tstate;
 extern _Py_thread_local PyInterpreterState *_Py_tss_interp;
 #endif
@@ -114,7 +118,9 @@ PyAPI_FUNC(PyThreadState *) _PyThreadState_GetCurrent(void);
 static inline PyThreadState*
 _PyThreadState_GET(void)
 {
-#if !defined(Py_BUILD_CORE_MODULE)
+#if defined(PY_XBOX) && !defined(Py_BUILD_CORE_MODULE)
+    return (PyThreadState *)PyThread_tss_get(&_PyXbox_tstate);
+#elif !defined(Py_BUILD_CORE_MODULE)
     return _Py_tss_tstate;
 #else
     return _PyThreadState_GetCurrent();
@@ -226,7 +232,10 @@ static inline PyInterpreterState* _PyInterpreterState_GET(void) {
     PyThreadState *tstate = _PyThreadState_GET();
     _Py_EnsureTstateNotNULL(tstate);
 #endif
-#if !defined(Py_BUILD_CORE_MODULE)
+#ifdef PY_XBOX
+    PyThreadState *current = _PyThreadState_GET();
+    return current ? current->interp : NULL;
+#elif !defined(Py_BUILD_CORE_MODULE)
     return _Py_tss_interp;
 #else
     return _PyThreadState_GET()->interp;

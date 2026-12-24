@@ -906,9 +906,16 @@ _PyImport_ClearModulesByIndex(PyInterpreterState *interp)
    substitute this (if the name actually matches).
 */
 
+#ifdef PY_XBOX
+# undef PKGCONTEXT
+# define PKGCONTEXT ((const char *)PyThread_tss_get(&_PyXbox_pkgcontext))
+# define SET_PKGCONTEXT(value) _PyXbox_SetTSS(&_PyXbox_pkgcontext, (value))
+#else
 static _Py_thread_local const char *pkgcontext = NULL;
 # undef PKGCONTEXT
 # define PKGCONTEXT pkgcontext
+# define SET_PKGCONTEXT(value) (pkgcontext = (value))
+#endif
 
 const char *
 _PyImport_ResolveNameWithPackageContext(const char *name)
@@ -917,7 +924,7 @@ _PyImport_ResolveNameWithPackageContext(const char *name)
         const char *p = strrchr(PKGCONTEXT, '.');
         if (p != NULL && strcmp(name, p+1) == 0) {
             name = PKGCONTEXT;
-            PKGCONTEXT = NULL;
+            SET_PKGCONTEXT(NULL);
         }
     }
     return name;
@@ -927,7 +934,7 @@ const char *
 _PyImport_SwapPackageContext(const char *newcontext)
 {
     const char *oldcontext = PKGCONTEXT;
-    PKGCONTEXT = newcontext;
+    SET_PKGCONTEXT(newcontext);
     return oldcontext;
 }
 

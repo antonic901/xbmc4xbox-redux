@@ -137,6 +137,12 @@ _PyRuntime_Initialize(void)
     if (runtime_initialized) {
         return _PyStatus_OK();
     }
+#ifdef PY_XBOX
+    /* Xodi's loader can ignore a failed DLL_PROCESS_ATTACH. */
+    if (!PyThread_tss_is_created(&_PyXbox_tstate)) {
+        return _PyStatus_ERR("could not allocate Python thread-local storage");
+    }
+#endif
     runtime_initialized = 1;
 
     return _PyRuntimeState_Init(&_PyRuntime);

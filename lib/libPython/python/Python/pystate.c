@@ -69,6 +69,7 @@ to avoid the expense of doing their own locking).
  */
 
 
+#ifndef PY_XBOX
 /* The attached thread state for the current thread. */
 _Py_thread_local PyThreadState *_Py_tss_tstate = NULL;
 
@@ -79,27 +80,40 @@ _Py_thread_local PyThreadState *_Py_tss_gilstate = NULL;
 /* The interpreter of the attached thread state,
    and is same as tstate->interp. */
 _Py_thread_local PyInterpreterState *_Py_tss_interp = NULL;
+#endif
 
 static inline PyThreadState *
 current_fast_get(void)
 {
+#ifdef PY_XBOX
+    return _PyThreadState_GET();
+#else
     return _Py_tss_tstate;
+#endif
 }
 
 static inline void
 current_fast_set(_PyRuntimeState *Py_UNUSED(runtime), PyThreadState *tstate)
 {
     assert(tstate != NULL);
+#ifdef PY_XBOX
+    _PyXbox_SetTSS(&_PyXbox_tstate, tstate);
+#else
     _Py_tss_tstate = tstate;
     assert(tstate->interp != NULL);
     _Py_tss_interp = tstate->interp;
+#endif
 }
 
 static inline void
 current_fast_clear(_PyRuntimeState *Py_UNUSED(runtime))
 {
+#ifdef PY_XBOX
+    _PyXbox_SetTSS(&_PyXbox_tstate, NULL);
+#else
     _Py_tss_tstate = NULL;
     _Py_tss_interp = NULL;
+#endif
 }
 
 #define tstate_verify_not_active(tstate) \
@@ -127,20 +141,32 @@ _PyThreadState_GetCurrent(void)
 static inline PyThreadState *
 gilstate_get(void)
 {
+#ifdef PY_XBOX
+    return PyThread_tss_get(&_PyXbox_gilstate);
+#else
     return _Py_tss_gilstate;
+#endif
 }
 
 static inline void
 gilstate_set(PyThreadState *tstate)
 {
     assert(tstate != NULL);
+#ifdef PY_XBOX
+    _PyXbox_SetTSS(&_PyXbox_gilstate, tstate);
+#else
     _Py_tss_gilstate = tstate;
+#endif
 }
 
 static inline void
 gilstate_clear(void)
 {
+#ifdef PY_XBOX
+    _PyXbox_SetTSS(&_PyXbox_gilstate, NULL);
+#else
     _Py_tss_gilstate = NULL;
+#endif
 }
 
 
@@ -1441,7 +1467,11 @@ PyInterpreterState*
 PyInterpreterState_Get(void)
 {
     _Py_AssertHoldsTstate();
+#ifdef PY_XBOX
+    PyInterpreterState *interp = _PyInterpreterState_GET();
+#else
     PyInterpreterState *interp = _Py_tss_interp;
+#endif
     if (interp == NULL) {
         Py_FatalError("no current interpreter");
     }
