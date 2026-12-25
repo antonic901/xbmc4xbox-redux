@@ -632,6 +632,7 @@ extern "C" DWORD WINAPI dllGetTimeZoneInformation(LPTIME_ZONE_INFORMATION lpTime
 
 extern "C" DWORD WINAPI dllGetFileAttributesA(LPCSTR lpFileName);
 extern "C" DWORD WINAPI dllGetFileAttributesW(LPCWSTR lpFileName);
+extern "C" BOOL WINAPI dllGetFileAttributesExW(LPCWSTR lpFileName, GET_FILEEX_INFO_LEVELS fInfoLevelId, LPVOID lpFileInformation);
 
 extern "C" UINT WINAPI dllGetCurrentDirectoryA(UINT c, LPSTR s);
 extern "C" UINT WINAPI dllSetCurrentDirectoryA(const char *pathname);
@@ -642,6 +643,9 @@ extern "C" int WINAPI dllSetUnhandledExceptionFilter(void* filter);
 
 extern "C" int WINAPI dllSetEnvironmentVariableA(const char *name, const char *value);
 extern "C" int WINAPI dllCreateDirectoryA(const char *pathname, void *sa);
+extern "C" BOOL WINAPI dllCreateDirectoryW(LPCWSTR lpPathName, LPSECURITY_ATTRIBUTES lpSecurityAttributes);
+extern "C" BOOL WINAPI dllMoveFileExW(LPCWSTR lpExistingFileName, LPCWSTR lpNewFileName, DWORD dwFlags);
+extern "C" BOOL WINAPI dllDeleteFileW(LPCWSTR lpFileName);
 
 extern "C" DWORD WINAPI dllWaitForSingleObject(HANDLE hHandle, DWORD dwMiliseconds);
 extern "C" DWORD WINAPI dllWaitForSingleObjectEx(HANDLE hHandle, DWORD dwMiliseconds, BOOL bAlertable);

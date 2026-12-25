@@ -37,6 +37,8 @@ Export export_kernel32[] =
   { "FindNextFileA",                                -1, FindNextFileA,                                NULL },
   { "GetFileAttributesA",                           -1, dllGetFileAttributesA,                        NULL },
   { "GetFileAttributesW",                           -1, dllGetFileAttributesW,                        NULL },
+  { "GetFileAttributesExA",                         -1, GetFileAttributesExA,                         NULL },
+  { "GetFileAttributesExW",                         -1, dllGetFileAttributesExW,                      NULL },
   { "GetLastError",                                 -1, GetLastError,                                 NULL },
   { "SetUnhandledExceptionFilter",                  -1, dllSetUnhandledExceptionFilter,               NULL },
   { "Sleep",                                        -1, dllSleep,                                     NULL },
@@ -114,6 +116,9 @@ Export export_kernel32[] =
   { "LoadLibraryExW",                               -1, dllLoadLibraryExW,                            track_LoadLibraryExW },
 
   { "DeleteFileA",                                  -1, DeleteFileA,                                  NULL },
+  { "DeleteFileW",                                  -1, dllDeleteFileW,                               NULL },
+  { "MoveFileExA",                                  -1, MoveFileExA,                                  NULL },
+  { "MoveFileExW",                                  -1, dllMoveFileExW,                               NULL },
   { "GetModuleFileNameA",                           -1, dllGetModuleFileNameA,                        NULL },
   { "GetModuleFileNameW",                           -1, dllGetModuleFileNameW,                        NULL },
   { "GlobalAlloc",                                  -1, GlobalAlloc,                                  NULL },
@@ -194,6 +199,7 @@ Export export_kernel32[] =
 
   { "SetEnvironmentVariableA",                      -1, dllSetEnvironmentVariableA,                   NULL },
   { "CreateDirectoryA",                             -1, dllCreateDirectoryA,                          NULL },
+  { "CreateDirectoryW",                             -1, dllCreateDirectoryW,                          NULL },
 
   { "GetProcessAffinityMask",                       -1, dllGetProcessAffinityMask,                    NULL },
 

@@ -122,6 +122,15 @@ extern "C" DWORD WINAPI dllGetFileAttributesW(LPCWSTR lpFileName)
   return ERROR_SUCCESS;
 }
 
+extern "C" BOOL WINAPI dllGetFileAttributesExW(LPCWSTR lpFileName, GET_FILEEX_INFO_LEVELS fInfoLevelId, LPVOID lpFileInformation)
+{
+  char path[XBMC_MAX_PATH];
+  if (!WideCharToMultiByte(CP_UTF8, 0, lpFileName, -1, path, sizeof(path), NULL, NULL))
+    return FALSE;
+
+  return GetFileAttributesExA(path, fInfoLevelId, lpFileInformation);
+}
+
 struct SThreadWrapper
 {
   LPTHREAD_START_ROUTINE lpStartAddress;
@@ -849,6 +858,15 @@ extern "C" int WINAPI dllCreateDirectoryA(const char *pathname, void *sa)
   return 1;
 }
 
+extern "C" BOOL WINAPI dllCreateDirectoryW(LPCWSTR lpPathName, LPSECURITY_ATTRIBUTES lpSecurityAttributes)
+{
+  char path[XBMC_MAX_PATH];
+  if (!WideCharToMultiByte(CP_UTF8, 0, lpPathName, -1, path, sizeof(path), NULL, NULL))
+    return FALSE;
+
+  return CreateDirectoryA(path, lpSecurityAttributes);
+}
+
 extern "C" DWORD WINAPI dllWaitForSingleObject(HANDLE hHandle, DWORD dwMiliseconds)
 {
 #ifdef API_DEBUG
@@ -1067,6 +1085,25 @@ extern "C" HANDLE WINAPI dllCreateFileW(
 
   return dllCreateFileA(path, dwDesiredAccess, dwShareMode, lpSecurityAttributes,
                         dwCreationDisposition, dwFlagsAndAttributes, hTemplateFile);
+}
+
+extern "C" BOOL WINAPI dllMoveFileExW(LPCWSTR lpExistingFileName, LPCWSTR lpNewFileName, DWORD dwFlags)
+{
+  char from[XBMC_MAX_PATH], to[XBMC_MAX_PATH];
+  if (!WideCharToMultiByte(CP_UTF8, 0, lpExistingFileName, -1, from, sizeof(from), NULL, NULL) ||
+      !WideCharToMultiByte(CP_UTF8, 0, lpNewFileName, -1, to, sizeof(to), NULL, NULL))
+    return FALSE;
+
+  return MoveFileExA(from, to, dwFlags);
+}
+
+extern "C" BOOL WINAPI dllDeleteFileW(LPCWSTR lpFileName)
+{
+  char path[XBMC_MAX_PATH];
+  if (!WideCharToMultiByte(CP_UTF8, 0, lpFileName, -1, path, sizeof(path), NULL, NULL))
+    return FALSE;
+
+  return DeleteFileA(path);
 }
 
 extern "C" BOOL WINAPI dllCloseHandle(HANDLE handle)
