@@ -98,6 +98,7 @@ Export export_kernel32[] =
   { "GetVersionExW",                                -1, dllGetVersionExW,                             NULL },
   { "GetProfileIntA",                               -1, dllGetProfileIntA,                            NULL },
   { "CreateFileA",                                  -1, dllCreateFileA,                               NULL },
+  { "CreateFileW",                                  -1, dllCreateFileW,                               NULL },
   { "DeviceIoControl",                              -1, DeviceIoControl,                              NULL },
   { "ReadFile",                                     -1, ReadFile,                                     NULL },
   { "dllDVDReadFile",                               -1, dllDVDReadFileLayerChangeHack,                NULL },

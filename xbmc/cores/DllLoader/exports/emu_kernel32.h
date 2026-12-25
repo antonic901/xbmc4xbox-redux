@@ -679,6 +679,15 @@ extern "C" HANDLE WINAPI dllCreateFileA(
     IN DWORD dwFlagsAndAttributes,
     IN HANDLE hTemplateFile
     );
+extern "C" HANDLE WINAPI dllCreateFileW(
+    IN LPCWSTR lpFileName,
+    IN DWORD dwDesiredAccess,
+    IN DWORD dwShareMode,
+    IN LPSECURITY_ATTRIBUTES lpSecurityAttributes,
+    IN DWORD dwCreationDisposition,
+    IN DWORD dwFlagsAndAttributes,
+    IN HANDLE hTemplateFile
+    );
 
 extern "C" DWORD WINAPI dllGetTempPathA(DWORD nBufferLength, LPTSTR lpBuffer);
 

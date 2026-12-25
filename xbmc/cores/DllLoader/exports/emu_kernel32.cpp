@@ -1041,6 +1041,24 @@ extern "C" HANDLE WINAPI dllCreateFileA(
   return file;
 }
 
+extern "C" HANDLE WINAPI dllCreateFileW(
+    IN LPCWSTR lpFileName,
+    IN DWORD dwDesiredAccess,
+    IN DWORD dwShareMode,
+    IN LPSECURITY_ATTRIBUTES lpSecurityAttributes,
+    IN DWORD dwCreationDisposition,
+    IN DWORD dwFlagsAndAttributes,
+    IN HANDLE hTemplateFile
+    )
+{
+  char path[XBMC_MAX_PATH];
+  if (!WideCharToMultiByte(CP_UTF8, 0, lpFileName, -1, path, sizeof(path), NULL, NULL))
+    return INVALID_HANDLE_VALUE;
+
+  return dllCreateFileA(path, dwDesiredAccess, dwShareMode, lpSecurityAttributes,
+                        dwCreationDisposition, dwFlagsAndAttributes, hTemplateFile);
+}
+
 extern "C" BOOL WINAPI dllCloseHandle(HANDLE handle)
 {
   RemoveLockMap(handle);
