@@ -927,6 +927,10 @@ extern "C" UINT WINAPI dllGetConsoleOutputCP()
 // however, this is only desired when cbMultiByte has the value -1
 extern "C" int WINAPI dllMultiByteToWideChar(UINT CodePage, DWORD dwFlags, LPCSTR lpMultiByteStr, int cbMultiByte, LPWSTR lpWideCharStr, int cchWideChar)
 {
+  // The XDK's UTF-8 converter already counts the terminator only when requested.
+  if (CodePage == CP_UTF8)
+    return MultiByteToWideChar(CodePage, dwFlags, lpMultiByteStr, cbMultiByte, lpWideCharStr, cchWideChar);
+
   // first fix, on windows cchWideChar and cbMultiByte may be the same.
   // xbox fails, because it expects cbMultiByte to be at least one character bigger
   // solution, create a new buffer to can hold the new data and copy it (without the 0 termination)
