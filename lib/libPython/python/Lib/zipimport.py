@@ -31,6 +31,9 @@ class ZipImportError(ImportError):
 # _read_directory() cache
 _zip_directory_cache = {}
 
+# Xodi ships this archive with bytecode only.
+_xbox_stdlib = r'Q:\system\python\python315.zlib'
+
 END_CENTRAL_DIR_SIZE = 22
 END_CENTRAL_DIR_SIZE_64 = 56
 END_CENTRAL_DIR_LOCATOR_SIZE_64 = 20
@@ -651,6 +654,9 @@ def _get_data(archive, toc_entry):
         raise ZipImportError('negative data size')
 
     with _io.open_code(archive) as fp:
+        # Avoid 128 KiB of read-ahead for each small ZIP member.
+        if archive == _xbox_stdlib and type(fp) is _io.BufferedReader:
+            fp = fp.raw
         # Check to make sure the local file header is correct
         try:
             fp.seek(file_offset)
@@ -823,7 +829,7 @@ def _get_module_code(self, fullname, *, compile_source=True):
             pass
         else:
             modpath = toc_entry[0]
-            if not isbytecode and not compile_source:
+            if not compile_source and (not isbytecode or self.archive == _xbox_stdlib):
                 return None, ispackage, modpath
             data = _get_data(self.archive, toc_entry)
             code = None
