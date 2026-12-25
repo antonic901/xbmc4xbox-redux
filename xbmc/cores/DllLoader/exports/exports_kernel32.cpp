@@ -171,6 +171,7 @@ Export export_kernel32[] =
   { "GetThreadLocale",                              -1, dllGetThreadLocale,                           NULL },
   { "SetPriorityClass",                             -1, dllSetPriorityClass,                          NULL },
   { "FormatMessageA",                               -1, dllFormatMessageA,                            NULL },
+  { "FormatMessageW",                               -1, dllFormatMessageW,                            NULL },
   { "GetFullPathNameA",                             -1, dllGetFullPathNameA,                          NULL },
 #ifdef _XBOX
   { "SignalObjectAndWait",                          -1, SignalObjectAndWait,                          NULL },

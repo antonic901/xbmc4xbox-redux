@@ -642,7 +642,13 @@ extern "C" BOOL WINAPI dllSetPriorityClass(HANDLE hProcess, DWORD dwPriorityClas
 
 extern "C" DWORD WINAPI dllFormatMessageA(DWORD dwFlags, LPCVOID lpSource, DWORD dwMessageId, DWORD dwLanguageId, LPTSTR lpBuffer, DWORD nSize, va_list* Arguments)
 {
-  not_implement("kernel32.dll fake function FormatMessage called\n"); //warning
+  not_implement("kernel32.dll fake function FormatMessageA called\n"); //warning
+  return 0;
+}
+
+extern "C" DWORD WINAPI dllFormatMessageW(DWORD dwFlags, LPCVOID lpSource, DWORD dwMessageId, DWORD dwLanguageId, LPWSTR lpBuffer, DWORD nSize, va_list* Arguments)
+{
+  not_implement("kernel32.dll fake function FormatMessageW called\n"); //warning
   return 0;
 }
 
