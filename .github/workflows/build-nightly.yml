@@ -63,6 +63,8 @@ jobs:
           $template = Get-Content ".\xbmc\svn_rev.tmpl" -Raw
           $rev = git rev-parse --short HEAD
           if ($LASTEXITCODE -ne 0) { throw "Failed to read the build revision." }
+          $commitDate = git log -1 --format=%cd --date=format:%Y%m%d HEAD
+          if ($LASTEXITCODE -ne 0) { throw "Failed to read the commit date." }
           $date = Get-Date -Format "yyyy-MM-dd HH:mm"
           $version = "$env:APP_VERSION_MAJOR.$env:APP_VERSION_MINOR.$env:APP_VERSION_PATCH"
           $output = $template.Replace('$APP_CHANNEL$', 'nightly-py3').
@@ -70,6 +72,7 @@ jobs:
             Replace('$APP_VERSION_MINOR$', $env:APP_VERSION_MINOR).
             Replace('$APP_VERSION_PATCH$', $env:APP_VERSION_PATCH).
             Replace('$APP_VERSION_CODE$', $version).
+            Replace('$APP_VERSION_GIT$', "$commitDate-$rev").
             Replace('$WCREV$', $rev).
             Replace('$WCDATE$', $date)
           $output | Set-Content ".\xbmc\svn_rev.h" -Encoding ASCII
