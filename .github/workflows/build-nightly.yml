@@ -1,4 +1,4 @@
-name: (Xodi - Python 2) Build Nightly
+name: (Xodi) Build Nightly
 
 on:
   workflow_dispatch:
@@ -65,7 +65,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Failed to read the build revision." }
           $date = Get-Date -Format "yyyy-MM-dd HH:mm"
           $version = "$env:APP_VERSION_MAJOR.$env:APP_VERSION_MINOR.$env:APP_VERSION_PATCH"
-          $output = $template.Replace('$APP_CHANNEL$', 'nightly-py2').
+          $output = $template.Replace('$APP_CHANNEL$', 'nightly-py3').
             Replace('$APP_VERSION_MAJOR$', $env:APP_VERSION_MAJOR).
             Replace('$APP_VERSION_MINOR$', $env:APP_VERSION_MINOR).
             Replace('$APP_VERSION_PATCH$', $env:APP_VERSION_PATCH).
@@ -85,7 +85,7 @@ jobs:
       - name: Create Nightly Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: nightly-py2
+          tag_name: nightly-py3
           name: Nightly build
           files: |
             Xodi.zip

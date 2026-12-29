@@ -34,9 +34,7 @@ I'm seeking for Xbox Development Kit (DVT3/4). Consider buying me a coffee so I 
 **Xodi (Stable)**: [Download Link](https://github.com/antonic901/xbmc4xbox-redux/releases/latest)
 <br/>
 
-**Xodi (Nightly) - Python 2**: Not available at this point.
-<br/>
-**Xodi (Nightly) - Python 3**: Not available at this point. - **EXPERIMENTAL!**
+**Xodi (Nightly)**: [Download Link](https://github.com/antonic901/xbmc4xbox-redux/releases/download/nightly-py3/Xodi.zip)
 
 ## Give your media the love it deserves
 XBMC is your all-in-one solution for enjoying almost all popular audio, video, and gaming formats. Whether you're streaming multimedia from anywhere in your home or directly from the internet, XBMC handles it effortlessly, supporting virtually any protocol available.
