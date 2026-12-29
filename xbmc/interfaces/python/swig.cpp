@@ -19,7 +19,68 @@ namespace PythonBindings
   TypeInfo::TypeInfo(const std::type_info& ti) : swigType(NULL), parentType(NULL), typeIndex(ti)
   {
 #ifndef _XBOX
-    static PyTypeObject py_type_object_header = { PyObject_HEAD_INIT(NULL) 0};
+    static PyTypeObject py_type_object_header = {
+      PyVarObject_HEAD_INIT(NULL, 0) 0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+#if PY_VERSION_HEX > 0x03080000
+      0,
+      0,
+#endif
+#if PY_VERSION_HEX < 0x03090000
+      0,
+#endif
+#if PY_VERSION_HEX >= 0x030C00A1
+      0,
+#endif
+#if PY_VERSION_HEX >= 0x030D00A4
+      0,
+#endif
+    };
+
     static int size = (long*)&(py_type_object_header.tp_name) - (long*)&py_type_object_header;
     memcpy(&(this->pythonType), &py_type_object_header, size);
 #endif
@@ -28,7 +89,68 @@ namespace PythonBindings
 #ifdef _XBOX
   void TypeInfo::reset()
   {
-    static PyTypeObject py_type_object_header = { PyObject_HEAD_INIT(NULL) 0};
+    static PyTypeObject py_type_object_header = {
+      PyVarObject_HEAD_INIT(NULL, 0) 0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+#if PY_VERSION_HEX > 0x03080000
+      0,
+      0,
+#endif
+#if PY_VERSION_HEX < 0x03090000
+      0,
+#endif
+#if PY_VERSION_HEX >= 0x030C00A1
+      0,
+#endif
+#if PY_VERSION_HEX >= 0x030D00A4
+      0,
+#endif
+    };
+
     int size = (long*)&(py_type_object_header.tp_name) - (long*)&py_type_object_header;
     memset(&(this->pythonType), 0, sizeof(PyTypeObject));
     memcpy(&(this->pythonType), &py_type_object_header, size);
@@ -64,18 +186,14 @@ namespace PythonBindings
       // Python unicode objects are UCS2 or UCS4 depending on compilation
       // options, wchar_t is 16-bit or 32-bit depending on platform.
       // Avoid the complexity by just letting python convert the string.
-      PyObject *utf8_pyString = PyUnicode_AsUTF8String(pObject);
 
-      if (utf8_pyString)
-      {
-        buf = PyString_AsString(utf8_pyString);
-        Py_DECREF(utf8_pyString);
-        return;
-      }
+      buf = PyUnicode_AsUTF8(pObject);
+      return;
     }
-    if (PyString_Check(pObject))
+
+    if (PyBytes_Check(pObject)) // If pobject is of type Bytes
     {
-      buf = PyString_AsString(pObject);
+      buf = PyBytes_AsString(pObject);
       return;
     }
 
@@ -111,7 +229,7 @@ namespace PythonBindings
     std::string ns(methodNamespacePrefix);
     // cut off trailing '::'
     if (ns.size() > 2 && ns[ns.size() - 1] == ':' && ns[ns.size() - 2] == ':')
-      ns = ns.substr(0,ns.size()-2);
+      ns.resize(ns.size() - 2);
 
     bool done = false;
     while(! done)
@@ -154,7 +272,7 @@ namespace PythonBindings
     std::string msg;
     std::string type, value, traceback;
     if (!ParsePythonException(type, value, traceback))
-      UncheckedException::SetMessage("Strange: No Python exception occured");
+      UncheckedException::SetMessage("Strange: No Python exception occurred");
     else
       SetMessage(type, value, traceback);
   }
@@ -179,26 +297,24 @@ namespace PythonBindings
 
     // See https://docs.python.org/3/c-api/exceptions.html#c.PyErr_NormalizeException
     PyErr_NormalizeException(&exc_type, &exc_value, &exc_traceback);
-#if PY_MAJOR_VERSION > 2
     if (exc_traceback != NULL) {
       PyException_SetTraceback(exc_value, exc_traceback);
     }
-#endif
 
     exceptionType.clear();
     exceptionValue.clear();
     exceptionTraceback.clear();
 
-    if (exc_type != NULL && (pystring = PyObject_Str(exc_type)) != NULL && PyString_Check(pystring))
+    if (exc_type != NULL && (pystring = PyObject_Str(exc_type)) != NULL && PyUnicode_Check(pystring))
     {
-      char *str = PyString_AsString(pystring);
+      const char* str = PyUnicode_AsUTF8(pystring);
       if (str != NULL)
         exceptionType = str;
 
       pystring = PyObject_Str(exc_value);
       if (pystring != NULL)
       {
-        str = PyString_AsString(pystring);
+        str = PyUnicode_AsUTF8(pystring);
         exceptionValue = str;
       }
 
@@ -211,7 +327,7 @@ namespace PythonBindings
 
         if (tbList)
         {
-          PyObject *emptyString = PyString_FromString("");
+          PyObject* emptyString = PyUnicode_FromString("");
           char method[] = "join";
           char format[] = "O";
           PyObject *strRetval = PyObject_CallMethod(emptyString, method, format, tbList);
@@ -219,7 +335,7 @@ namespace PythonBindings
 
           if (strRetval)
           {
-            str = PyString_AsString(strRetval);
+            str = PyUnicode_AsUTF8(strRetval);
             if (str != NULL)
               exceptionTraceback = str;
             Py_DECREF(strRetval);
@@ -386,10 +502,6 @@ namespace PythonBindings
 
   void registerAddonClassTypeInformation(const TypeInfo* classInfo)
   {
-#ifdef _XBOX
-    if (typeInfoLookup.find(classInfo->typeIndex) != typeInfoLookup.end())
-      return;
-#endif
     typeInfoLookup[classInfo->typeIndex] = classInfo;
   }
 
@@ -399,5 +511,9 @@ namespace PythonBindings
     return typeInfoLookup[ti];
   }
 
+  int dummy_tp_init(PyObject* self, PyObject* args, PyObject* kwds)
+  {
+    return 0;
+  }
 }
 

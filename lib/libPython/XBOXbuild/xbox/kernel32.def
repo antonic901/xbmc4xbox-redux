@@ -1,0 +1,23 @@
+LIBRARY kernel32.dll
+EXPORTS
+    AddDllDirectory@4
+    CreateSymbolicLinkW@12
+    FindFirstFileW@8
+    FindNextFileW@8
+    FormatMessageW@28
+    GetActiveProcessorCount@4
+    GetCurrentDirectoryW@8
+    GetCurrentThreadStackLimits@8
+    GetFileInformationByHandleEx@16
+    GetFinalPathNameByHandleW@16
+    GetFullPathNameW@16
+    GetModuleHandleW@4
+    GetSystemTimePreciseAsFileTime@4
+    PssCaptureSnapshot@16
+    PssFreeSnapshot@8
+    PssQuerySnapshot@16
+    RemoveDllDirectory@4
+    SetCurrentDirectoryW@4
+    SetFileInformationByHandle@16
+    SetThreadStackGuarantee@4
+    SwitchToThread@0

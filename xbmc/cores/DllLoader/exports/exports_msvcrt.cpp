@@ -32,6 +32,8 @@
 #endif
 
 extern "C" void* dll_close();
+extern "C" void* dll_chsize();
+extern "C" void* dll_chsize_s();
 extern "C" void* dll_lseek();
 extern "C" void* dll_read();
 extern "C" void* dll_write();
@@ -41,9 +43,15 @@ extern "C" void* _assert();
 extern "C" void* _errno();
 extern "C" void* _ftime();
 extern "C" void* _iob();
+extern "C" void* dll_acrt_iob_func();
 extern "C" void* _isctype();
 extern "C" void* dll_lseeki64();
 extern "C" void* dll_open();
+extern "C" void* dll_wopen();
+extern "C" void* dll_get_osfhandle();
+extern "C" void* dll_open_osfhandle();
+extern "C" void* dll_dup();
+extern "C" void* dll_dup2();
 extern "C" void* _snprintf();
 extern "C" void* _stricmp();
 extern "C" void* _strnicmp();
@@ -91,6 +99,17 @@ extern "C" void* strtod();
 extern "C" void* strtok();
 extern "C" void* strtol();
 extern "C" void* strtoul();
+extern "C" void* wcschr();
+extern "C" void* wcscpy();
+extern "C" void* wcsftime();
+extern "C" void* wcsncmp();
+extern "C" void* wcsncpy();
+extern "C" void* wcsrchr();
+extern "C" void* wcstok();
+extern "C" void* wcstol();
+extern "C" void* wcstombs();
+extern "C" void* wcsxfrm();
+extern "C" void* mbstowcs();
 extern "C" void* tan();
 extern "C" void* tanh();
 extern "C" void* time();
@@ -103,6 +122,7 @@ extern "C" void* dll_pclose();
 extern "C" void* dll_popen();
 extern "C" void* dll_sleep();
 extern "C" void* dll_stat();
+extern "C" void* dll_wstat();
 extern "C" void* dll_strdup();
 extern "C" void* _swab();
 extern "C" void* dll_findclose();
@@ -118,6 +138,7 @@ extern "C" void* dll_fclose();
 extern "C" void* dll_feof();
 extern "C" void* dll_fgets();
 extern "C" void* dll_fopen();
+extern "C" void* dll_wfopen();
 extern "C" void* dll_fputc();
 extern "C" void* dll_fputs();
 extern "C" void* dll_fread();
@@ -125,6 +146,7 @@ extern "C" void* dll_fseek();
 extern "C" void* dll_ftell();
 extern "C" void* dll_getc();
 extern "C" void* dll_getenv();
+extern "C" void* dll__wgetenv();
 extern "C" void* dll_putc();
 extern "C" void* rand();
 extern "C" void* remove();
@@ -169,8 +191,10 @@ extern "C" void* dll_beginthreadex();
 extern "C" void* dll_endthreadex();
 extern "C" void* dll_fileno();
 extern "C" void* dll_getcwd();
-extern "C" void* _isatty();
+extern "C" void* dll_wgetcwd();
+extern "C" void* dll_isatty();
 extern "C" void* dll_putenv();
+extern "C" void* dll_wputenv();
 extern "C" void* _atoi64();
 extern "C" void* dll_ctype();
 extern "C" void* _filbuf();
@@ -198,7 +222,6 @@ extern "C" void* isxdigit();
 extern "C" void* pow();
 extern "C" void* dll_onexit();
 extern "C" void* modf();
-extern "C" void* _get_osfhandle();
 extern "C" void* _itoa();
 extern "C" void* memcmp();
 extern "C" void* _except_handler3();
@@ -268,10 +291,15 @@ extern "C" void* _aligned_malloc();
 extern "C" void* _aligned_free();
 extern "C" void* _aligned_realloc();
 extern "C" void* _callnewh();
+extern "C" void* dll_CIatan2();
 
 // tracker functions
 extern "C" void* track_close();
 extern "C" void* track_open();
+extern "C" void* track_wopen();
+extern "C" void* track_open_osfhandle();
+extern "C" void* track_dup();
+extern "C" void* track_dup2();
 extern "C" void* track_free();
 extern "C" void* track_malloc();
 extern "C" void* track_realloc();
@@ -279,6 +307,7 @@ extern "C" void* track_strdup();
 extern "C" void* track_calloc();
 extern "C" void* track_fclose();
 extern "C" void* track_fopen();
+extern "C" void* track_wfopen();
 extern "C" void* track_freopen();
 
 Export export_msvcrt[] =
@@ -293,9 +322,17 @@ Export export_msvcrt[] =
   { "_errno",                     -1, _errno,                        NULL },
   { "_ftime",                     -1, _ftime,                        NULL },
   { "_iob",                       -1, _iob,                          NULL },
+  { "__acrt_iob_func",            -1, dll_acrt_iob_func,             NULL },
   { "_isctype",                   -1, _isctype,                      NULL },
+  { "_chsize",                    -1, dll_chsize,                    NULL },
+  { "_chsize_s",                  -1, dll_chsize_s,                  NULL },
   { "_lseeki64",                  -1, dll_lseeki64,                  NULL },
   { "_open",                      -1, dll_open,                      track_open },
+  { "_wopen",                     -1, dll_wopen,                     track_wopen },
+  { "_get_osfhandle",             -1, dll_get_osfhandle,             NULL },
+  { "_open_osfhandle",            -1, dll_open_osfhandle,            track_open_osfhandle },
+  { "_dup",                       -1, dll_dup,                       track_dup },
+  { "_dup2",                      -1, dll_dup2,                      track_dup2 },
   { "_snprintf",                  -1, _snprintf,                     NULL },
   { "_stricmp",                   -1, _stricmp,                      NULL },
   { "_strnicmp",                  -1, _strnicmp,                     NULL },
@@ -345,6 +382,17 @@ Export export_msvcrt[] =
   { "strtok",                     -1, strtok,                        NULL },
   { "strtol",                     -1, strtol,                        NULL },
   { "strtoul",                    -1, strtoul,                       NULL },
+  { "wcschr",                     -1, wcschr,                        NULL },
+  { "wcscpy",                     -1, wcscpy,                        NULL },
+  { "wcsftime",                   -1, wcsftime,                      NULL },
+  { "wcsncmp",                    -1, wcsncmp,                       NULL },
+  { "wcsncpy",                    -1, wcsncpy,                       NULL },
+  { "wcsrchr",                    -1, wcsrchr,                       NULL },
+  { "wcstok",                     -1, wcstok,                        NULL },
+  { "wcstol",                     -1, wcstol,                        NULL },
+  { "wcstombs",                   -1, wcstombs,                      NULL },
+  { "wcsxfrm",                    -1, wcsxfrm,                       NULL },
+  { "mbstowcs",                   -1, mbstowcs,                      NULL },
   { "tan",                        -1, tan,                           NULL },
   { "tanh",                       -1, tanh,                          NULL },
   { "time",                       -1, time,                          NULL },
@@ -358,6 +406,7 @@ Export export_msvcrt[] =
   { "_popen",                     -1, dll_popen,                     NULL },
   { "_sleep",                     -1, dll_sleep,                     NULL },
   { "_stat",                      -1, dll_stat,                      NULL },
+  { "_wstat",                     -1, dll_wstat,                     NULL },
   { "_strdup",                    -1, _strdup,                       track_strdup },
   { "_swab",                      -1, _swab,                         NULL },
   { "_findclose",                 -1, dll_findclose,                 NULL },
@@ -373,6 +422,7 @@ Export export_msvcrt[] =
   { "feof",                       -1, dll_feof,                      NULL },
   { "fgets",                      -1, dll_fgets,                     NULL },
   { "fopen",                      -1, dll_fopen,                     track_fopen },
+  { "_wfopen",                    -1, dll_wfopen,                    track_wfopen },
   { "fgetc",                      -1, dll_getc,                      NULL },
   { "putc",                       -1, dll_putc,                      NULL },
   { "fputc",                      -1, dll_fputc,                     NULL },
@@ -382,6 +432,7 @@ Export export_msvcrt[] =
   { "ftell",                      -1, dll_ftell,                     NULL },
   { "getc",                       -1, dll_getc,                      NULL },
   { "getenv",                     -1, dll_getenv,                    NULL },
+  { "_wgetenv",                   -1, dll__wgetenv,                  NULL },
   { "rand",                       -1, rand,                          NULL },
   { "remove",                     -1, remove,                        NULL },
   { "rewind",                     -1, dll_rewind,                    NULL },
@@ -420,8 +471,10 @@ Export export_msvcrt[] =
   { "_fdopen",                    -1, dll_fdopen,                    NULL },
   { "_fileno",                    -1, dll_fileno,                    NULL },
   { "_getcwd",                    -1, dll_getcwd,                    NULL },
-  { "_isatty",                    -1, _isatty,                       NULL },
+  { "_wgetcwd",                   -1, dll_wgetcwd,                   NULL },
+  { "_isatty",                    -1, dll_isatty,                    NULL },
   { "_putenv",                    -1, dll_putenv,                    NULL },
+  { "_wputenv",                   -1, dll_wputenv,                   NULL },
   { "_atoi64",                    -1, _atoi64,                       NULL },
   { "_ctype",                     -1, dll_ctype,                     NULL },
   { "_filbuf",                    -1, _filbuf,                       NULL },
@@ -442,7 +495,6 @@ Export export_msvcrt[] =
   { "ungetc",                     -1, dll_ungetc,                    NULL },
   { "system",                     -1, dll_system,                    NULL },
   { "_flsbuf",                    -1, _flsbuf,                       NULL },
-  { "_get_osfhandle",             -1, _get_osfhandle,                NULL },
   { "strspn",                     -1, strspn,                        NULL },
   { "strcspn",                    -1, strcspn,                       NULL },
   { "wcslen",                     -1, wcslen,                        NULL },
@@ -515,6 +567,7 @@ Export export_msvcrt[] =
   { "_aligned_free",              -1, _aligned_free,                 NULL },
   { "_aligned_realloc",           -1, _aligned_realloc,              NULL },
   { "_callnewh",                  -1, _callnewh,                     NULL },
+  { "_CIatan2",                   -1, dll_CIatan2,                   NULL },
   { NULL,                         -1, NULL,                          NULL }
 };
 

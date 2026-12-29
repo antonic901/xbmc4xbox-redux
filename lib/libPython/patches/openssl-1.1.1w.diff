@@ -1,0 +1,43 @@
+--- a/crypto/bio/b_addr.c
++++ b/crypto/bio/b_addr.c
+@@ -217,6 +217,6 @@
+ # endif
+             {
++                SYSerr(SYS_F_GETNAMEINFO, ret);
+                 BIOerr(BIO_F_ADDR_STRINGS, ERR_R_SYS_LIB);
+-                ERR_add_error_data(1, gai_strerror(ret));
+             }
+             return 0;
+@@ -728,6 +728,6 @@
+             }
+ # endif
++            SYSerr(SYS_F_GETADDRINFO, old_ret ? old_ret : gai_ret);
+             BIOerr(BIO_F_BIO_LOOKUP_EX, ERR_R_SYS_LIB);
+-            ERR_add_error_data(1, gai_strerror(old_ret ? old_ret : gai_ret));
+             break;
+         }
+--- a/crypto/threads_win.c
++++ b/crypto/threads_win.c
+@@ -25,5 +25,5 @@
+     }
+
+-# if !defined(_WIN32_WCE)
++# if !defined(_WIN32_WCE) && !defined(_XBOX)
+     /* 0x400 is the spin count value suggested in the documentation */
+     if (!InitializeCriticalSectionAndSpinCount(lock, 0x400)) {
+--- a/ssl/d1_lib.c
++++ b/ssl/d1_lib.c
+@@ -417,5 +417,4 @@
+ {
+ #if defined(_WIN32)
+-    SYSTEMTIME st;
+     union {
+         unsigned __int64 ul;
+@@ -423,6 +422,5 @@
+     } now;
+
+-    GetSystemTime(&st);
+-    SystemTimeToFileTime(&st, &now.ft);
++    GetSystemTimeAsFileTime(&now.ft);
+     /* re-bias to 1/1/1970 */
+ # ifdef  __MINGW32__

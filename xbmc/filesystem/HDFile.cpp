@@ -235,6 +235,26 @@ int64_t CHDFile::GetLength()
   return m_i64FileLen;
 }
 
+int CHDFile::Truncate(int64_t toSize)
+{
+  if (m_hFile == INVALID_HANDLE_VALUE)
+    return -1;
+
+  int64_t prevPos = GetPosition();
+  if (prevPos < 0)
+    return -1;
+
+  if (Seek(toSize) != toSize)
+  {
+    Seek(prevPos);
+    return -1;
+  }
+  const int ret = (SetEndOfFile(m_hFile) != 0) ? 0 : -1;
+  Seek(prevPos);
+
+  return ret;
+}
+
 int64_t CHDFile::GetPosition()
 {
   return m_i64FilePos;

@@ -68,14 +68,23 @@ extern "C"
   char *_fullpath(char *absPath, const char *relPath, size_t maxLength);
   FILE *dll_popen(const char *command, const char *mode);
   int dll_pclose(FILE *stream);
+  FILE* dll_acrt_iob_func(unsigned index);
   FILE* dll_fdopen(int i, const char* file);
   int dll_open(const char* szFileName, int iMode);
+  int dll_wopen(const wchar_t* szFileName, int iMode);
+  int dll_get_osfhandle(int fd);
+  int dll_open_osfhandle(int handle, int flags);
+  int dll_dup(int fd);
+  int dll_dup2(int fd, int fd2);
   int dll_read(int fd, void* buffer, unsigned int uiSize);
   int dll_write(int fd, const void* buffer, unsigned int uiSize);
   int dll_close(int fd);
+  int dll_chsize(int fd, long size);
+  int dll_chsize_s(int fd, __int64 size);
   __off64_t dll_lseeki64(int fd, __off64_t lPos, int iWhence);
   __off_t dll_lseek(int fd, __off_t lPos, int iWhence);
   char* dll_getenv(const char* szKey);
+  wchar_t* dll__wgetenv(const wchar_t* szKey);
   int dll_fclose (FILE * stream);
   intptr_t dll_findfirst(const char *file, struct _finddata_t *data);
   int dll_findnext(intptr_t f, _finddata_t* data);
@@ -86,6 +95,7 @@ extern "C"
   int dll_fread (void * buffer, size_t size, size_t count, FILE * stream);
   int dll_getc (FILE * stream);
   FILE * dll_fopen (const char * filename, const char * mode);
+  FILE* dll_wfopen(const wchar_t* filename, const wchar_t* mode);
   int dll_fputc (int character, FILE * stream);
   int dll_putcchar (int character);
   int dll_fputs (const char * szLine , FILE* stream);
@@ -104,6 +114,7 @@ extern "C"
   int dll_fgetpos64(FILE *stream, fpos64_t *pos);
   int dll_fsetpos(FILE* stream, const fpos_t* pos);
   int dll_fileno(FILE* stream);
+  int dll_isatty(int fd);
   void dll_clearerr(FILE* stream);
   int dll_initterm(PFV * start, PFV * end);
   HANDLE dll_beginthreadex(LPSECURITY_ATTRIBUTES lpThreadAttributes, DWORD dwStackSize,
@@ -113,6 +124,7 @@ extern "C"
   int dll_stati64(const char *path, struct _stati64 *buffer);
   int dll_stat64(const char *path, struct __stat64 *buffer);
   int dll_stat(const char *path, struct _stat *buffer);
+  int dll_wstat(const wchar_t *path, struct _stat *buffer);
   int dll_fstat(int fd, struct stat *buffer);
   int dll_fstati64(int fd, struct _stati64 *buffer);
   int dll_setmode(int handle, int mode );
@@ -120,7 +132,9 @@ extern "C"
   char* dllstrerror(int iErr);
   int dll_mkdir(const char* dir);
   char* dll_getcwd(char *buffer, int maxlen);
+  wchar_t* dll_wgetcwd(wchar_t *buffer, int maxlen);
   int dll_putenv(const char* envstring);
+  int dll_wputenv(const wchar_t* envstring);
   int dll_ctype(int i);
   int dll_system(const char *command);
   void (__cdecl * dll_signal(int sig, void (__cdecl *func)(int)))(int);
@@ -130,6 +144,7 @@ extern "C"
   FILE* dll_freopen(const char *path, const char *mode, FILE *stream);
   int dll_fscanf(FILE *stream, const char *format , ...);
   int dll_setvbuf(FILE *stream, char *buf, int type, size_t size);
+  double dll_CIatan2(double y, double x);
 
 }
 

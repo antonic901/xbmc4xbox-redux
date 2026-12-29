@@ -1,0 +1,77 @@
+--- a/sqlite3.c
++++ b/sqlite3.c
+@@ -23805,5 +23805,5 @@
+   ** ticket #2685.
+   */
+-#if defined(_WIN32_WINNT) && _WIN32_WINNT >= 0x0400
++#if SQLITE_OS_WINNT && defined(_WIN32_WINNT) && _WIN32_WINNT >= 0x0400
+   assert( winMutex_isInit==1 );
+   assert( winMutex_isNt>=-1 && winMutex_isNt<=1 );
+@@ -37670,5 +37670,5 @@
+  */
+
+-#if SQLITE_OS_WINCE || SQLITE_OS_WINRT
++#if SQLITE_OS_WINCE || SQLITE_OS_WINRT || defined(PY_XBOX)
+ #  define osAreFileApisANSI()       1
+ #endif
+@@ -37685,5 +37685,5 @@
+   sqlite3_syscall_ptr pDefault; /* Default value */
+ } aSyscall[] = {
+-#if !SQLITE_OS_WINCE && !SQLITE_OS_WINRT
++#if !SQLITE_OS_WINCE && !SQLITE_OS_WINRT && !defined(PY_XBOX)
+   { "AreFileApisANSI",         (SYSCALL)AreFileApisANSI,         0 },
+ #else
+@@ -37831,5 +37831,5 @@
+ #define osGetCurrentProcessId ((DWORD(WINAPI*)(VOID))aSyscall[17].pCurrent)
+
+-#if !SQLITE_OS_WINCE && defined(SQLITE_WIN32_HAS_ANSI)
++#if !SQLITE_OS_WINCE && defined(SQLITE_WIN32_HAS_ANSI) && !defined(PY_XBOX)
+   { "GetDiskFreeSpaceA",       (SYSCALL)GetDiskFreeSpaceA,       0 },
+ #else
+@@ -38020,5 +38020,5 @@
+         LPCVOID))aSyscall[41].pCurrent)
+
+-#if !SQLITE_OS_WINRT
++#if !SQLITE_OS_WINRT && defined(SQLITE_WIN32_MALLOC)
+   { "HeapValidate",            (SYSCALL)HeapValidate,            0 },
+ #else
+@@ -38029,5 +38029,5 @@
+         LPCVOID))aSyscall[42].pCurrent)
+
+-#if !SQLITE_OS_WINCE && !SQLITE_OS_WINRT
++#if !SQLITE_OS_WINCE && !SQLITE_OS_WINRT && defined(SQLITE_WIN32_MALLOC)
+   { "HeapCompact",             (SYSCALL)HeapCompact,             0 },
+ #else
+@@ -38130,5 +38130,9 @@
+ #define osSleep ((VOID(WINAPI*)(DWORD))aSyscall[55].pCurrent)
+
++#if SQLITE_OS_WINCE
+   { "SystemTimeToFileTime",    (SYSCALL)SystemTimeToFileTime,    0 },
++#else
++  { "SystemTimeToFileTime",    (SYSCALL)0,                       0 },
++#endif
+
+ #define osSystemTimeToFileTime ((BOOL(WINAPI*)(CONST SYSTEMTIME*, \
+@@ -38146,5 +38150,5 @@
+ #endif
+
+-#if !SQLITE_OS_WINCE
++#if !SQLITE_OS_WINCE && SQLITE_OS_WINNT
+   { "UnlockFileEx",            (SYSCALL)UnlockFileEx,            0 },
+ #else
+@@ -38898,4 +38902,9 @@
+ }
+
++#ifdef PY_XBOX
++/* Xbox file APIs accept the original filename bytes. */
++#define winMbcsToUtf8(zText, useAnsi) sqlite3DbStrDup(0, zText)
++#define winUtf8ToMbcs(zText, useAnsi) sqlite3DbStrDup(0, zText)
++#else
+ /*
+ ** Convert an ANSI string to Microsoft Unicode, using the ANSI or OEM
+@@ -38990,4 +38999,5 @@
+   return zTextMbcs;
+ }
++#endif
+
+ /*

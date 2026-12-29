@@ -8,50 +8,50 @@
 
 #pragma once
 
-#include "ServiceBroker.h"
-#include "cores/IPlayer.h"
+#include "cores/IPlayerCallback.h"
 #include "interfaces/IAnnouncer.h"
 #include "interfaces/generic/ILanguageInvocationHandler.h"
 #include "threads/CriticalSection.h"
 #include "threads/Event.h"
 #include "threads/Thread.h"
 
-#include <boost/shared_ptr.hpp>
+#include <memory>
 #include <vector>
-
-#define g_pythonParser CServiceBroker::GetXBPython()
 
 class CPythonInvoker;
 class CVariant;
 
-typedef struct {
+typedef struct
+{
   int id;
   bool bDone;
   CPythonInvoker* pyThread;
-}PyElem;
+} PyElem;
 
 class LibraryLoader;
 
 namespace XBMCAddon
 {
-  namespace xbmc
-  {
-    class Monitor;
-  }
+namespace xbmc
+{
+class Monitor;
 }
+} // namespace XBMCAddon
 
-template <class T> struct LockableType : public T, public CCriticalSection
-{ bool hadSomethingRemoved; };
+template<class T>
+struct LockableType : public T, public CCriticalSection
+{
+  bool hadSomethingRemoved;
+};
 
 typedef LockableType<std::vector<void*> > PlayerCallbackList;
 typedef LockableType<std::vector<XBMCAddon::xbmc::Monitor*> > MonitorCallbackList;
 typedef LockableType<std::vector<PyElem> > PyList;
 typedef std::vector<LibraryLoader*> PythonExtensionLibraries;
 
-class XBPython :
-  public IPlayerCallback,
-  public ANNOUNCEMENT::IAnnouncer,
-  public ILanguageInvocationHandler
+class XBPython : public IPlayerCallback,
+                 public ANNOUNCEMENT::IAnnouncer,
+                 public ILanguageInvocationHandler
 {
 public:
   XBPython();
@@ -67,60 +67,58 @@ public:
   virtual void OnPlayBackSeekChapter(int iChapter);
   virtual void OnQueueNextItem();
 
-  virtual void Announce(ANNOUNCEMENT::AnnouncementFlag flag, const std::string& sender, const std::string& message, const CVariant &data);
+  virtual void Announce(ANNOUNCEMENT::AnnouncementFlag flag,
+                const std::string& sender,
+                const std::string& message,
+                const CVariant& data);
   void RegisterPythonPlayerCallBack(IPlayerCallback* pCallback);
   void UnregisterPythonPlayerCallBack(IPlayerCallback* pCallback);
   void RegisterPythonMonitorCallBack(XBMCAddon::xbmc::Monitor* pCallback);
   void UnregisterPythonMonitorCallBack(XBMCAddon::xbmc::Monitor* pCallback);
-  void OnSettingsChanged(const std::string &strings);
+  void OnSettingsChanged(const std::string& strings);
   void OnScreensaverActivated();
   void OnScreensaverDeactivated();
   void OnDPMSActivated();
   void OnDPMSDeactivated();
-  void OnScanStarted(const std::string &library);
-  void OnScanFinished(const std::string &library);
-  void OnCleanStarted(const std::string &library);
-  void OnCleanFinished(const std::string &library);
-  void OnNotification(const std::string &sender, const std::string &method, const std::string &data);
+  void OnScanStarted(const std::string& library);
+  void OnScanFinished(const std::string& library);
+  void OnCleanStarted(const std::string& library);
+  void OnCleanFinished(const std::string& library);
+  void OnNotification(const std::string& sender,
+                      const std::string& method,
+                      const std::string& data);
 
   virtual void Process();
   virtual void PulseGlobalEvent();
   virtual void Uninitialize();
-  virtual bool OnScriptInitialized(ILanguageInvoker *invoker);
-  virtual void OnScriptStarted(ILanguageInvoker *invoker);
-  virtual void NotifyScriptAborting(ILanguageInvoker *invoker);
-  virtual void OnExecutionEnded(ILanguageInvoker *invoker);
-  virtual void OnScriptFinalized(ILanguageInvoker *invoker);
+  virtual bool OnScriptInitialized(ILanguageInvoker* invoker);
+  virtual void OnScriptStarted(ILanguageInvoker* invoker);
+  virtual void NotifyScriptAborting(ILanguageInvoker* invoker);
+  virtual void OnExecutionEnded(ILanguageInvoker* invoker);
+  virtual void OnScriptFinalized(ILanguageInvoker* invoker);
   virtual ILanguageInvoker* CreateInvoker();
 
   bool WaitForEvent(CEvent& hEvent, unsigned int milliseconds);
 
-  void RegisterExtensionLib(LibraryLoader *pLib);
-  void UnregisterExtensionLib(LibraryLoader *pLib);
+private:
+#ifdef _XBOX
   void UnloadExtensionLibs();
+  void Finalize();
 
-#ifdef _XBOX // SpyceModule.cpp
-  void* getMainThreadState() { CSingleLock lock(m_critSection); return m_mainThreadState; };
-  void Finalize();
-private:
-#else
-private:
-  void Finalize();
+  unsigned int m_endtime;
+  LibraryLoader* m_pDll;
 #endif
 
-  CCriticalSection    m_critSection;
-  bool              FileExist(const char* strFile);
+  static bool m_bInitialized; // whether global python runtime was already initialized
 
-  void*             m_mainThreadState;
-  bool              m_bInitialized;
-  int               m_iDllScriptCounter; // to keep track of the total scripts running that need the dll
-  unsigned int      m_endtime;
+  CCriticalSection m_critSection;
+  void* m_mainThreadState;
+  int m_iDllScriptCounter; // to keep track of the total scripts running that need the dll
 
   //Vector with list of threads used for running scripts
-  PyList              m_vecPyList;
-  PlayerCallbackList  m_vecPlayerCallbackList;
+  PyList m_vecPyList;
+  PlayerCallbackList m_vecPlayerCallbackList;
   MonitorCallbackList m_vecMonitorCallbackList;
-  LibraryLoader*      m_pDll;
 
   // any global events that scripts should be using
   CEvent m_globalEvent;

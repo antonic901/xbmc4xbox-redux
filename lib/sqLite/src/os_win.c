@@ -19,7 +19,7 @@
 #include <winbase.h>
 
 #ifdef _XBOX
-#include "lockfile.h"
+#include "../../../xbmc/cores/DllLoader/exports/util/lockfile.h"
 #endif
 
 #ifdef __CYGWIN__

@@ -12,69 +12,39 @@ forgotten) from the programmer.
 #include "windows.h"
 
 #ifdef Py_ENABLE_SHARED
-char dllVersionBuffer[16] = ""; // a private buffer
+
+#ifdef PY_XBOX
+#include "pycore_pystate.h"
+
+/* Keep the keys across Py_Initialize/Py_Finalize cycles. None of the
+   values owns memory, so we need no thread attach or detach callbacks. */
+Py_tss_t _PyXbox_tstate = Py_tss_NEEDS_INIT;
+Py_tss_t _PyXbox_gilstate = Py_tss_NEEDS_INIT;
+Py_tss_t _PyXbox_pkgcontext = Py_tss_NEEDS_INIT;
+
+static void
+free_tss(void)
+{
+    PyThread_tss_delete(&_PyXbox_pkgcontext);
+    PyThread_tss_delete(&_PyXbox_gilstate);
+    PyThread_tss_delete(&_PyXbox_tstate);
+}
+
+void
+_PyXbox_SetTSS(Py_tss_t *key, const void *value)
+{
+    /* PyThread_tss_get already preserves the Windows error on success. */
+    DWORD error = GetLastError();
+    if (PyThread_tss_set(key, (void *)value) != 0) {
+        Py_FatalError("could not update Python thread-local storage");
+    }
+    SetLastError(error);
+}
+#endif
 
 // Python Globals
 HMODULE PyWin_DLLhModule = NULL;
-const char *PyWin_DLLVersionString = dllVersionBuffer;
-
-// Windows "Activation Context" work:
-// Our .pyd extension modules are generally built without a manifest (ie,
-// those included with Python and those built with a default distutils.
-// This requires we perform some "activation context" magic when loading our
-// extensions.  In summary:
-// * As our DLL loads we save the context being used.
-// * Before loading our extensions we re-activate our saved context.
-// * After extension load is complete we restore the old context.
-// As an added complication, this magic only works on XP or later - we simply
-// use the existence (or not) of the relevant function pointers from kernel32.
-// See bug 4566 (http://python.org/sf/4566) for more details.
-
-typedef BOOL (WINAPI * PFN_GETCURRENTACTCTX)(HANDLE *);
-typedef BOOL (WINAPI * PFN_ACTIVATEACTCTX)(HANDLE, ULONG_PTR *);
-typedef BOOL (WINAPI * PFN_DEACTIVATEACTCTX)(DWORD, ULONG_PTR);
-typedef void (WINAPI * PFN_ADDREFACTCTX)(HANDLE);
-typedef void (WINAPI * PFN_RELEASEACTCTX)(HANDLE);
-
-// locals and function pointers for this activation context magic.
-static HANDLE PyWin_DLLhActivationContext = NULL; // one day it might be public
-static PFN_GETCURRENTACTCTX pfnGetCurrentActCtx = NULL;
-static PFN_ACTIVATEACTCTX pfnActivateActCtx = NULL;
-static PFN_DEACTIVATEACTCTX pfnDeactivateActCtx = NULL;
-static PFN_ADDREFACTCTX pfnAddRefActCtx = NULL;
-static PFN_RELEASEACTCTX pfnReleaseActCtx = NULL;
-
-void _LoadActCtxPointers()
-{
-    HINSTANCE hKernel32 = GetModuleHandleW(L"kernel32.dll");
-    if (hKernel32)
-        pfnGetCurrentActCtx = (PFN_GETCURRENTACTCTX) GetProcAddress(hKernel32, "GetCurrentActCtx");
-    // If we can't load GetCurrentActCtx (ie, pre XP) , don't bother with the rest.
-    if (pfnGetCurrentActCtx) {
-        pfnActivateActCtx = (PFN_ACTIVATEACTCTX) GetProcAddress(hKernel32, "ActivateActCtx");
-        pfnDeactivateActCtx = (PFN_DEACTIVATEACTCTX) GetProcAddress(hKernel32, "DeactivateActCtx");
-        pfnAddRefActCtx = (PFN_ADDREFACTCTX) GetProcAddress(hKernel32, "AddRefActCtx");
-        pfnReleaseActCtx = (PFN_RELEASEACTCTX) GetProcAddress(hKernel32, "ReleaseActCtx");
-    }
-}
-
-ULONG_PTR _Py_ActivateActCtx()
-{
-    ULONG_PTR ret = 0;
-    if (PyWin_DLLhActivationContext && pfnActivateActCtx)
-        if (!(*pfnActivateActCtx)(PyWin_DLLhActivationContext, &ret)) {
-            OutputDebugString("Python failed to activate the activation context before loading a DLL\n");
-            ret = 0; // no promise the failing function didn't change it!
-        }
-    return ret;
-}
-
-void _Py_DeactivateActCtx(ULONG_PTR cookie)
-{
-    if (cookie && pfnDeactivateActCtx)
-        if (!(*pfnDeactivateActCtx)(0, cookie))
-            OutputDebugString("Python failed to de-activate the activation context\n");
-}
+const char *PyWin_DLLVersionString = MS_DLL_ID;
 
 BOOL    WINAPI  DllMain (HANDLE hInst,
                                                 ULONG ul_reason_for_call,
@@ -83,31 +53,21 @@ BOOL    WINAPI  DllMain (HANDLE hInst,
     switch (ul_reason_for_call)
     {
         case DLL_PROCESS_ATTACH:
+#ifdef PY_XBOX
+            if (PyThread_tss_create(&_PyXbox_tstate) != 0 ||
+                PyThread_tss_create(&_PyXbox_gilstate) != 0 ||
+                PyThread_tss_create(&_PyXbox_pkgcontext) != 0) {
+                free_tss();
+                return FALSE;
+            }
+#endif
             PyWin_DLLhModule = hInst;
-            // 1000 is a magic number I picked out of the air.  Could do with a #define, I spose...
-            //LoadString(hInst, 1000, dllVersionBuffer, sizeof(dllVersionBuffer));
-            strcpy(dllVersionBuffer, "2.7.3"); // XBOX
-
-            // and capture our activation context for use when loading extensions.
-            /*
-            _LoadActCtxPointers();
-            if (pfnGetCurrentActCtx && pfnAddRefActCtx)
-                if ((*pfnGetCurrentActCtx)(&PyWin_DLLhActivationContext)) {
-                    (*pfnAddRefActCtx)(PyWin_DLLhActivationContext);
-                }
-                else {
-                    OutputDebugString("Python failed to load the default "
-                                      "activation context\n");
-                    return FALSE;
-                }
-            */
             break;
 
         case DLL_PROCESS_DETACH:
-            /*
-            if (pfnReleaseActCtx)
-                (*pfnReleaseActCtx)(PyWin_DLLhActivationContext);
-            */
+#ifdef PY_XBOX
+            free_tss();
+#endif
             break;
     }
     return TRUE;

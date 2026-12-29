@@ -112,8 +112,10 @@ extern "C" void __stdcall init_emu_environ()
 #else
   dll_putenv("OS=unknown");
 #endif
-  dll_putenv("PYTHONPATH=Q:\\system\\python\\python27.zlib;Q:\\system\\python\\DLLs;Q:\\system\\python\\Lib;Q:\\system\\python\\spyce");
+  dll_putenv("PYTHONPATH=Q:\\system\\python\\python315.zlib;Q:\\system\\python\\DLLs;Q:\\system\\python\\Lib");
   dll_putenv("PYTHONHOME=Q:\\system\\python");
+  dll_putenv("PYTHONTZPATH=Q:\\system\\python\\zoneinfo");
+  dll_putenv("SSL_CERT_FILE=Q:\\system\\certs\\cacert.pem");
   dll_putenv("PATH=.;Q:\\;Q:\\system\\python");
   //dll_putenv("PYTHONCASEOK=1");
   //dll_putenv("PYTHONDEBUG=1");
@@ -380,6 +382,11 @@ extern "C"
     return 0;
   }
 
+  FILE* dll_acrt_iob_func(unsigned index)
+  {
+    return &_iob[index];
+  }
+
   FILE* dll_fdopen(int fd, const char* mode)
   {
     if (g_emuFileWrapper.DescriptorIsEmulatedFile(fd))
@@ -449,12 +456,95 @@ extern "C"
       {
         pFile->Close();
         delete pFile;
+        errno = EMFILE;
         return -1;
       }
       return g_emuFileWrapper.GetDescriptorByStream(&object->file_emu);
     }
     delete pFile;
+    errno = bWrite ? EIO : ENOENT;
     return -1;
+  }
+
+  int dll_wopen(const wchar_t* szFileName, int iMode)
+  {
+    if (!szFileName)
+      return -1;
+
+    char name[XBMC_MAX_PATH];
+    if (!WideCharToMultiByte(CP_UTF8, 0, szFileName, -1, name, sizeof(name), NULL, NULL))
+      return -1;
+
+    return dll_open(name, iMode);
+  }
+
+  int dll_get_osfhandle(int fd)
+  {
+    if (fd >= 0 && fd < FILE_WRAPPER_OFFSET)
+      return _get_osfhandle(fd);
+
+    errno = fd >= 0 && g_emuFileWrapper.GetFileXbmcByDescriptor(fd) ? ENOSYS : EBADF;
+    return -1;
+  }
+
+  int dll_open_osfhandle(int handle, int flags)
+  {
+    if (handle == -1 || IS_STD_DESCRIPTOR(handle))
+    {
+      errno = EBADF;
+      return -1;
+    }
+
+    return _open_osfhandle(handle, flags);
+  }
+
+  int dll_dup(int fd)
+  {
+    if (fd >= 0 && fd < FILE_WRAPPER_OFFSET)
+      return _dup(fd);
+
+    errno = fd >= 0 && g_emuFileWrapper.GetFileXbmcByDescriptor(fd) ? ENOSYS : EBADF;
+    return -1;
+  }
+
+  int dll_dup2(int fd, int fd2)
+  {
+    if (fd < 0 || fd2 < 0)
+    {
+      errno = EBADF;
+      return -1;
+    }
+
+    if (fd >= FILE_WRAPPER_OFFSET && !g_emuFileWrapper.GetFileXbmcByDescriptor(fd))
+    {
+      errno = EBADF;
+      return -1;
+    }
+
+    if (fd2 >= FILE_WRAPPER_OFFSET && !g_emuFileWrapper.GetFileXbmcByDescriptor(fd2))
+    {
+      errno = EBADF;
+      return -1;
+    }
+
+    // _dup2 unlocks both descriptors even when they are identical.
+    if (fd == fd2)
+    {
+      if (IS_STD_DESCRIPTOR(fd) || fd >= FILE_WRAPPER_OFFSET)
+        return 0;
+
+      return _get_osfhandle(fd) == -1 ? -1 : 0;
+    }
+
+    // Xodi handles standard streams and virtual files outside the CRT.
+    if (IS_STD_DESCRIPTOR(fd) || IS_STD_DESCRIPTOR(fd2) ||
+        fd >= FILE_WRAPPER_OFFSET || fd2 >= FILE_WRAPPER_OFFSET)
+    {
+      errno = ENOSYS;
+      return -1;
+    }
+
+    return _dup2(fd, fd2);
   }
 
   FILE* dll_freopen(const char *path, const char *mode, FILE *stream)
@@ -496,6 +586,21 @@ extern "C"
 
   int dll_write(int fd, const void* buffer, unsigned int uiSize)
   {
+    if (IS_STDOUT_DESCRIPTOR(fd) || IS_STDERR_DESCRIPTOR(fd))
+    {
+      if (uiSize == 0)
+        return 0;
+
+      if (!buffer || uiSize > INT_MAX)
+      {
+        errno = EINVAL;
+        return -1;
+      }
+
+      FILE* stream = IS_STDOUT_DESCRIPTOR(fd) ? stdout : stderr;
+      return static_cast<int>(dll_fwrite(buffer, 1, uiSize, stream));
+    }
+
     CFile* pFile = g_emuFileWrapper.GetFileXbmcByDescriptor(fd);
     if (pFile != NULL)
     {
@@ -530,6 +635,54 @@ extern "C"
     }
     CLog::Log(LOGERROR, "%s emulated function failed",  __FUNCTION__);
     return -1;
+  }
+
+  int dll_chsize(int fd, long size)
+  {
+    if (fd < 0 || IS_STD_DESCRIPTOR(fd))
+    {
+      errno = EBADF;
+      return -1;
+    }
+
+    if (size < 0)
+    {
+      errno = EINVAL;
+      return -1;
+    }
+
+    if (!g_emuFileWrapper.DescriptorIsEmulatedFile(fd))
+      return _chsize(fd, size);
+
+    // A closed slot in the emulated range must never reach the native CRT.
+    CFile* file = g_emuFileWrapper.GetFileXbmcByDescriptor(fd);
+    if (!file)
+    {
+      errno = EBADF;
+      return -1;
+    }
+
+    errno = 0;
+    int result = file->Truncate(size);
+    if (result < 0 && !errno)
+      errno = EIO;
+    return result;
+  }
+
+  int dll_chsize_s(int fd, __int64 size)
+  {
+    if (size < 0 || size > LONG_MAX)
+    {
+      errno = size < 0 ? EINVAL : EFBIG;
+      return errno;
+    }
+
+    errno = 0;
+    if (dll_chsize(fd, (long)size) == 0)
+      return 0;
+    if (!errno)
+      errno = EIO;
+    return errno;
   }
 
   __int64 dll_lseeki64(int fd, __int64 lPos, int iWhence)
@@ -570,10 +723,9 @@ extern "C"
 
   void dll_rewind(FILE* stream)
   {
-    int fd = g_emuFileWrapper.GetDescriptorByStream(stream);
-    if (fd >= 0)
+    if (g_emuFileWrapper.StreamIsEmulatedFile(stream))
     {
-      dll_lseeki64(fd, (__int64)0, SEEK_SET);
+      dll_fseek(stream, 0, SEEK_SET);
     }
     else if (!IS_STD_STREAM(stream))
     {
@@ -711,18 +863,33 @@ extern "C"
 
   char* dll_fgets(char* pszString, int num ,FILE * stream)
   {
-    CFile* pFile = g_emuFileWrapper.GetFileXbmcByStream(stream);
-    if (pFile != NULL)
+    EmuFileObject* file = g_emuFileWrapper.GetFileObjectByStream(stream);
+    if (file != NULL)
     {
-      if (pFile->GetPosition() < pFile->GetLength())
+      if (!pszString || num <= 0)
+        return NULL;
+
+      if (file->pushbackCount || num == 1)
       {
-        bool bRead = pFile->ReadString(pszString, num);
-        if (bRead)
+        int i = 0;
+        while (i < num - 1)
         {
-          return pszString;
+          int c = dll_fgetc(stream);
+          if (c == EOF)
+            break;
+          pszString[i++] = static_cast<char>(c);
+          if (c == '\n')
+            break;
         }
+        pszString[i] = '\0';
+        return pszString;
       }
-      else return NULL; //eof
+
+      CFile* pFile = file->file_xbmc;
+      if (pFile->GetPosition() >= pFile->GetLength())
+        return NULL;
+      if (pFile->ReadString(pszString, num))
+        return pszString;
     }
     else if (!IS_STD_STREAM(stream))
     {
@@ -736,11 +903,11 @@ extern "C"
 
   int dll_feof(FILE * stream)
   {
-    CFile* pFile = g_emuFileWrapper.GetFileXbmcByStream(stream);
-    if (pFile != NULL)
+    EmuFileObject* file = g_emuFileWrapper.GetFileObjectByStream(stream);
+    if (file != NULL)
     {
-      if (pFile->GetPosition() < pFile->GetLength()) return 0;
-      else return 1;
+      CFile* pFile = file->file_xbmc;
+      return !file->pushbackCount && pFile->GetPosition() >= pFile->GetLength();
     }
     else if (!IS_STD_STREAM(stream))
     {
@@ -754,16 +921,24 @@ extern "C"
 
   int dll_fread(void * buffer, size_t size, size_t count, FILE * stream)
   {
-    int fd = g_emuFileWrapper.GetDescriptorByStream(stream);
-    if (fd >= 0)
+    EmuFileObject* file = g_emuFileWrapper.GetFileObjectByStream(stream);
+    if (file != NULL)
     {
-      int iItemsRead = dll_read(fd, buffer, count * size);
-      if (iItemsRead >= 0)
+      if (!buffer || !size || !count || count > INT_MAX / size)
+        return 0;
+
+      unsigned char* dest = static_cast<unsigned char*>(buffer);
+      const size_t bytes = size * count;
+      size_t done = 0;
+      while (done < bytes && file->pushbackCount)
+        dest[done++] = file->pushback[--file->pushbackCount];
+      if (done < bytes)
       {
-        if (size)
-          iItemsRead /= size;
-        return iItemsRead;
+        const ssize_t n = file->file_xbmc->Read(dest + done, bytes - done);
+        if (n > 0)
+          done += n;
       }
+      return static_cast<int>(done / size);
     }
     else if (!IS_STD_STREAM(stream))
     {
@@ -834,6 +1009,22 @@ extern "C"
     }
 
     return file;
+  }
+
+  FILE* dll_wfopen(const wchar_t* filename, const wchar_t* mode)
+  {
+    if (!filename || !mode || !*mode)
+      return NULL;
+
+    char cmode[10];
+    if (!WideCharToMultiByte(CP_UTF8, 0, mode, -1, cmode, sizeof(cmode), NULL, NULL))
+      return NULL;
+
+    char name[XBMC_MAX_PATH];
+    if (!WideCharToMultiByte(CP_UTF8, 0, filename, -1, name, sizeof(name), NULL, NULL))
+      return NULL;
+
+    return dll_fopen(name, cmode);
   }
 
   int dll_putc(int c, FILE *stream)
@@ -918,17 +1109,23 @@ extern "C"
     return EOF;
   }
 
+  // The descriptor stays ahead of the stream until the pushed bytes are read
+  // or a successful seek discards them.
+  static int SeekStream(EmuFileObject* file, __int64 offset, int origin)
+  {
+    if (origin == SEEK_CUR)
+      offset -= file->pushbackCount;
+    if (file->file_xbmc->Seek(offset, origin) < 0)
+      return -1;
+    file->pushbackCount = 0;
+    return 0;
+  }
+
   int dll_fseek(FILE* stream, long offset, int origin)
   {
-    int fd = g_emuFileWrapper.GetDescriptorByStream(stream);
-    if (fd >= 0)
-    {
-      if (dll_lseek(fd, offset, origin) != -1)
-      {
-        return 0;
-      }
-      else return -1;
-    }
+    EmuFileObject* file = g_emuFileWrapper.GetFileObjectByStream(stream);
+    if (file != NULL)
+      return SeekStream(file, offset, origin);
     else if (!IS_STD_STREAM(stream))
     {
       // it might be something else than a file, or the file is not emulated
@@ -941,26 +1138,15 @@ extern "C"
 
   int dll_ungetc(int c, FILE* stream)
   {
-    if (g_emuFileWrapper.StreamIsEmulatedFile(stream))
+    EmuFileObject* file = g_emuFileWrapper.GetFileObjectByStream(stream);
+    if (file != NULL)
     {
-      // it is a emulated file
-      char szString[10];
-      if (dll_fseek(stream, -1, SEEK_CUR)!=0)
-      {
-        return -1;
-      }
-      if (dll_fread(&szString[0], 1, 1, stream) <= 0)
-      {
-        return -1;
-      }
-      if (dll_feof(stream))
-      {
-        return -1;
-      }
+      if (c == EOF || file->pushbackCount == sizeof(file->pushback))
+        return EOF;
 
-      byte byKar = (byte)szString[0];
-      int iKar = byKar;
-      return iKar;
+      const unsigned char value = static_cast<unsigned char>(c);
+      file->pushback[file->pushbackCount++] = value;
+      return value;
     }
     else if (!IS_STD_STREAM(stream))
     {
@@ -979,10 +1165,11 @@ extern "C"
 
   off64_t dll_ftell64(FILE *stream)
   {
-    CFile* pFile = g_emuFileWrapper.GetFileXbmcByStream(stream);
-    if (pFile != NULL)
+    EmuFileObject* file = g_emuFileWrapper.GetFileObjectByStream(stream);
+    if (file != NULL)
     {
-       return (off64_t)pFile->GetPosition();
+      const off64_t pos = file->file_xbmc->GetPosition();
+      return pos < file->pushbackCount ? -1 : pos - file->pushbackCount;
     }
     else if (!IS_STD_STREAM(stream))
     {
@@ -1187,24 +1374,23 @@ extern "C"
   int dll_fgetpos(FILE* stream, fpos_t* pos)
   {
     fpos64_t tmpPos;
-    int ret;
-
-    ret = dll_fgetpos64(stream, &tmpPos);
+    int ret = dll_fgetpos64(stream, &tmpPos);
+    if (ret != 0)
+      return ret;
 #if !defined(_LINUX) || defined(__APPLE__)
     *pos = (fpos_t)tmpPos;
 #else
     pos->__pos = (off_t)tmpPos.__pos;
 #endif
-    return ret;
+    return 0;
   }
 
   int dll_fgetpos64(FILE *stream, fpos64_t *pos)
   {
-    CFile* pFile = g_emuFileWrapper.GetFileXbmcByStream(stream);
-    if (pFile != NULL)
+    if (g_emuFileWrapper.StreamIsEmulatedFile(stream))
     {
-      *pos = pFile->GetPosition();
-      return 0;
+      *pos = dll_ftell64(stream);
+      return *pos == -1 ? EINVAL : 0;
     }
     else if (!IS_STD_STREAM(stream))
     {
@@ -1218,19 +1404,11 @@ extern "C"
 
   int dll_fsetpos(FILE* stream, const fpos_t* pos)
   {
-    int fd = g_emuFileWrapper.GetDescriptorByStream(stream);
-    if (fd >= 0)
-    {
-      if (dll_lseeki64(fd, *pos, SEEK_SET) >= 0)
-      {
-        return 0;
-      }
-      else
-      {
-        return EINVAL;
-      }
-    }
-    else if (!IS_STD_STREAM(stream))
+    EmuFileObject* file = g_emuFileWrapper.GetFileObjectByStream(stream);
+    if (file != NULL)
+      return SeekStream(file, *pos, SEEK_SET) == 0 ? 0 : EINVAL;
+
+    if (!IS_STD_STREAM(stream))
     {
       // it might be something else than a file, or the file is not emulated
       // let the operating system handle it
@@ -1265,6 +1443,14 @@ extern "C"
     }
 
     return -1;
+  }
+
+  int dll_isatty(int fd)
+  {
+    if (fd < 0 || IS_STD_DESCRIPTOR(fd) || g_emuFileWrapper.DescriptorIsEmulatedFile(fd))
+      return 0;
+
+    return _isatty(fd);
   }
 
   void dll_clearerr(FILE* stream)
@@ -1362,6 +1548,21 @@ extern "C"
     }
     // errno is set by file.Stat(...)
     return -1;
+  }
+
+  int dll_wstat(const wchar_t *path, struct _stat *buffer)
+  {
+    DWORD ret;
+    char* path2;
+
+    ret = WideCharToMultiByte(65001, 0x0, path, -1, NULL, 0, NULL, NULL);
+    path2 = (char*)malloc(ret);
+    ret = WideCharToMultiByte(65001, 0x0, path, -1, path2, ret, NULL, NULL);
+
+    ret = dll_stat(path2, buffer);
+
+    free(path2);
+    return ret;
   }
 
   int dll_stati64(const char *path, struct _stati64 *buffer)
@@ -1511,7 +1712,13 @@ extern "C"
   char* dll_getcwd(char *buffer, int maxlen)
   {
     not_implement("msvcrt.dll fake function dll_getcwd() called\n");
-    return (char*)"Q:";
+    return strcpy(buffer, "Q:\\");
+  }
+
+  wchar_t* dll_wgetcwd(wchar_t *buffer, int maxlen)
+  {
+    not_implement("msvcrt.dll fake function dll_wgetcwd() called\n");
+    return wcscpy(buffer, L"Q:\\");
   }
 
   int dll_putenv(const char* envstring)
@@ -1587,6 +1794,22 @@ extern "C"
     return added ? 0 : -1;
   }
 
+  int dll_wputenv(const wchar_t* envstring)
+  {
+    if (!envstring)
+      return -1;
+
+    DWORD ret;
+    char* value;
+
+    ret = WideCharToMultiByte(65001, 0x0, envstring, -1, NULL, 0, NULL, NULL);
+    value = (char*)malloc(ret);
+    ret = WideCharToMultiByte(65001, 0x0, envstring, -1, value, ret, NULL, NULL);
+
+    int result = dll_putenv(value);
+    free(value);
+    return result;
+  }
 
 #ifdef _XBOX
   char *getenv(const char *s)
@@ -1625,6 +1848,33 @@ extern "C"
       return value;
     }
 
+    return NULL;
+  }
+
+  wchar_t* dll__wgetenv(const wchar_t* szKey)
+  {
+    wchar_t* value = NULL;
+
+    DWORD ret;
+    char* szKey2;
+    char* value2 = NULL;
+
+    ret = WideCharToMultiByte(65001, 0x0, szKey, -1, NULL, 0, NULL, NULL);
+    szKey2 = (char*)malloc(ret);
+    ret = WideCharToMultiByte(65001, 0x0, szKey, -1, szKey2, ret, NULL, NULL);
+
+    value2 = dll_getenv(szKey2);
+    if (value2 != NULL)
+    {
+      ret = MultiByteToWideChar(65001, 0x0, value2, -1, NULL, 0);
+      value = (wchar_t*)malloc(ret * sizeof(wchar_t));
+      ret = MultiByteToWideChar(65001, 0x0, value2, -1, value, ret);
+
+      free(szKey2);
+      return value;
+    }
+
+    free(szKey2);
     return NULL;
   }
 
@@ -1684,6 +1934,11 @@ extern "C"
     CLog::Log(LOGWARNING, "%s - May not be implemented correctly",
               __FUNCTION__);
     return 0;
+  }
+
+  double dll_CIatan2(double y, double x)
+  {
+    return atan2(y, x);
   }
 }
 

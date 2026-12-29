@@ -132,6 +132,20 @@ extern "C" HMODULE __stdcall dllLoadLibraryExA(LPCSTR lpLibFileName, HANDLE hFil
   return dllLoadLibraryExExtended(lpLibFileName, hFile, dwFlags, NULL);
 }
 
+extern "C" HMODULE __stdcall dllLoadLibraryExExtendedW(LPCWSTR lpLibFileName, HANDLE hFile, DWORD dwFlags, LPCSTR sourcedll)
+{
+  char path[MAX_PATH];
+  if (!WideCharToMultiByte(CP_UTF8, 0, lpLibFileName, -1, path, sizeof(path), NULL, NULL))
+    return NULL;
+
+  return dllLoadLibraryExExtended(path, hFile, dwFlags, sourcedll);
+}
+
+extern "C" HMODULE __stdcall dllLoadLibraryExW(LPCWSTR lpLibFileName, HANDLE hFile, DWORD dwFlags)
+{
+  return dllLoadLibraryExExtendedW(lpLibFileName, hFile, dwFlags, NULL);
+}
+
 extern "C" BOOL __stdcall dllFreeLibrary(HINSTANCE hLibModule)
 {
   LibraryLoader* dllhandle = DllLoaderContainer::GetModule(hLibModule);
@@ -278,5 +292,23 @@ extern "C" DWORD WINAPI dllGetModuleFileNameA(HMODULE hModule, LPSTR lpFilename,
     return strlen(lpFilename);
   }
   
+  return 0;
+}
+
+extern "C" DWORD WINAPI dllGetModuleFileNameW(HMODULE hModule, LPWSTR lpFilename, DWORD nSize)
+{
+  DWORD ret;
+  PCHAR lpFilename2 = (PCHAR)malloc(nSize);
+
+  ret = dllGetModuleFileNameA(hModule, lpFilename2, nSize);
+
+  if(ERROR_SUCCESS != ret)
+  {
+    MultiByteToWideChar(65001, 0x0, lpFilename2, -1, lpFilename, nSize);
+    free(lpFilename2);
+    return ret;
+  }
+
+  free(lpFilename2);
   return 0;
 }

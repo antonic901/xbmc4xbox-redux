@@ -1,0 +1,4 @@
+LIBRARY advapi32.dll
+EXPORTS
+    ; Xodi must expose the four-argument API called by CPython.
+    BCryptGenRandom@16

@@ -33,8 +33,6 @@ using namespace xbmc;
 
 %include "interfaces/legacy/swighelper.h"
 
-%feature("python:coerceToUnicode") XBMCAddon::xbmc::getLocalizedString "true"
-
 %include "interfaces/legacy/AddonString.h"
 %include "interfaces/legacy/ModuleXbmc.h"
 %include "interfaces/legacy/Dictionary.h"

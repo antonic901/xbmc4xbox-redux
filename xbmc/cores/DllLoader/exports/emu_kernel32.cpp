@@ -22,6 +22,7 @@
 #include "utils/log.h"
 #include "emu_kernel32.h"
 #include "emu_dummy.h"
+#include "util/lockfile.h"
 
 #include "platform/xbox/storage/IoSupport.h"
 
@@ -98,6 +99,36 @@ extern "C" DWORD WINAPI dllGetFileAttributesA(LPCSTR lpFileName)
   p = str;
   while (p = strchr(p, '/')) * p = '\\';
   return GetFileAttributesA(str);
+}
+
+extern "C" DWORD WINAPI dllGetFileAttributesW(LPCWSTR lpFileName)
+{
+  DWORD ret;
+  PCHAR lpFilename2;
+
+  ret = WideCharToMultiByte(65001, 0x0, lpFileName, -1, NULL, 0, NULL, NULL);
+  lpFilename2 = (PCHAR)malloc(ret);
+  ret = WideCharToMultiByte(65001, 0x0, lpFileName, -1, lpFilename2, ret, NULL, NULL);
+
+  ret = dllGetFileAttributesA(lpFilename2);
+
+  if(ERROR_SUCCESS != ret)
+  {
+    free(lpFilename2);
+    return ret;
+  }
+
+  free(lpFilename2);
+  return ERROR_SUCCESS;
+}
+
+extern "C" BOOL WINAPI dllGetFileAttributesExW(LPCWSTR lpFileName, GET_FILEEX_INFO_LEVELS fInfoLevelId, LPVOID lpFileInformation)
+{
+  char path[XBMC_MAX_PATH];
+  if (!WideCharToMultiByte(CP_UTF8, 0, lpFileName, -1, path, sizeof(path), NULL, NULL))
+    return FALSE;
+
+  return GetFileAttributesExA(path, fInfoLevelId, lpFileInformation);
 }
 
 struct SThreadWrapper
@@ -188,6 +219,30 @@ extern "C" HANDLE WINAPI dllGetCurrentThread(void)
 {
   HANDLE retval = GetCurrentThread();
   return retval;
+}
+
+extern "C" void WINAPI dllGetCurrentThreadStackLimits(PULONG_PTR lowLimit, PULONG_PTR highLimit)
+{
+  // DllLoader repurposes NT_TIB.Self, so read the stack fields directly from FS.
+  __asm
+  {
+    mov eax, fs:[0]NT_TIB.StackLimit
+    mov ecx, lowLimit
+    mov [ecx], eax
+    mov eax, fs:[0]NT_TIB.StackBase
+    mov ecx, highLimit
+    mov [ecx], eax
+  }
+}
+
+extern "C" BOOL WINAPI dllSetThreadStackGuarantee(PULONG stackSize)
+{
+  if (stackSize && *stackSize == 0)
+    return TRUE;
+
+  not_implement("kernel32.dll incomplete function SetThreadStackGuarantee called\n");
+  SetLastError(ERROR_INVALID_FUNCTION);
+  return FALSE;
 }
 
 extern "C" DWORD WINAPI dllGetCurrentProcessId(void)
@@ -596,7 +651,13 @@ extern "C" BOOL WINAPI dllSetPriorityClass(HANDLE hProcess, DWORD dwPriorityClas
 
 extern "C" DWORD WINAPI dllFormatMessageA(DWORD dwFlags, LPCVOID lpSource, DWORD dwMessageId, DWORD dwLanguageId, LPTSTR lpBuffer, DWORD nSize, va_list* Arguments)
 {
-  not_implement("kernel32.dll fake function FormatMessage called\n"); //warning
+  not_implement("kernel32.dll fake function FormatMessageA called\n"); //warning
+  return 0;
+}
+
+extern "C" DWORD WINAPI dllFormatMessageW(DWORD dwFlags, LPCVOID lpSource, DWORD dwMessageId, DWORD dwLanguageId, LPWSTR lpBuffer, DWORD nSize, va_list* Arguments)
+{
+  not_implement("kernel32.dll fake function FormatMessageW called\n"); //warning
   return 0;
 }
 
@@ -797,12 +858,29 @@ extern "C" int WINAPI dllCreateDirectoryA(const char *pathname, void *sa)
   return 1;
 }
 
+extern "C" BOOL WINAPI dllCreateDirectoryW(LPCWSTR lpPathName, LPSECURITY_ATTRIBUTES lpSecurityAttributes)
+{
+  char path[XBMC_MAX_PATH];
+  if (!WideCharToMultiByte(CP_UTF8, 0, lpPathName, -1, path, sizeof(path), NULL, NULL))
+    return FALSE;
+
+  return CreateDirectoryA(path, lpSecurityAttributes);
+}
+
 extern "C" DWORD WINAPI dllWaitForSingleObject(HANDLE hHandle, DWORD dwMiliseconds)
 {
 #ifdef API_DEBUG
   CLog::Log(LOGDEBUG, "WaitForSingleObject(0x%x, %d)", hHandle, dwMiliseconds);
 #endif
   return WaitForSingleObject(hHandle, dwMiliseconds);
+}
+
+extern "C" DWORD WINAPI dllWaitForSingleObjectEx(HANDLE hHandle, DWORD dwMiliseconds, BOOL bAlertable)
+{
+#ifdef API_DEBUG
+  CLog::Log(LOGDEBUG, "WaitForSingleObjectEx(0x%x, %d, %i)", hHandle, dwMiliseconds, bAlertable);
+#endif
+  return WaitForSingleObjectEx(hHandle, dwMiliseconds, bAlertable);
 }
 
 extern "C" DWORD WINAPI dllWaitForMultipleObjects(DWORD nCount, CONST HANDLE *lpHandles, BOOL fWaitAll, DWORD dwMilliseconds)
@@ -873,6 +951,10 @@ extern "C" UINT WINAPI dllGetConsoleOutputCP()
 // however, this is only desired when cbMultiByte has the value -1
 extern "C" int WINAPI dllMultiByteToWideChar(UINT CodePage, DWORD dwFlags, LPCSTR lpMultiByteStr, int cbMultiByte, LPWSTR lpWideCharStr, int cchWideChar)
 {
+  // The XDK's UTF-8 converter already counts the terminator only when requested.
+  if (CodePage == CP_UTF8)
+    return MultiByteToWideChar(CodePage, dwFlags, lpMultiByteStr, cbMultiByte, lpWideCharStr, cchWideChar);
+
   // first fix, on windows cchWideChar and cbMultiByte may be the same.
   // xbox fails, because it expects cbMultiByte to be at least one character bigger
   // solution, create a new buffer to can hold the new data and copy it (without the 0 termination)
@@ -975,13 +1057,64 @@ extern "C" HANDLE WINAPI dllCreateFileA(
     IN HANDLE hTemplateFile
     )
 {
-  return CreateFileA(CSpecialProtocol::TranslatePath(lpFileName).c_str(), dwDesiredAccess, dwShareMode, lpSecurityAttributes, dwCreationDisposition, dwFlagsAndAttributes, hTemplateFile);
+  const string path = CSpecialProtocol::TranslatePath(lpFileName);
+  HANDLE file = CreateFileA(path.c_str(), dwDesiredAccess, dwShareMode, lpSecurityAttributes,
+                            dwCreationDisposition, dwFlagsAndAttributes, hTemplateFile);
+  if (file != INVALID_HANDLE_VALUE)
+  {
+    DWORD error = GetLastError();
+    AddLockMap(path.c_str(), file);
+    SetLastError(error);
+  }
+  return file;
+}
+
+extern "C" HANDLE WINAPI dllCreateFileW(
+    IN LPCWSTR lpFileName,
+    IN DWORD dwDesiredAccess,
+    IN DWORD dwShareMode,
+    IN LPSECURITY_ATTRIBUTES lpSecurityAttributes,
+    IN DWORD dwCreationDisposition,
+    IN DWORD dwFlagsAndAttributes,
+    IN HANDLE hTemplateFile
+    )
+{
+  char path[XBMC_MAX_PATH];
+  if (!WideCharToMultiByte(CP_UTF8, 0, lpFileName, -1, path, sizeof(path), NULL, NULL))
+    return INVALID_HANDLE_VALUE;
+
+  return dllCreateFileA(path, dwDesiredAccess, dwShareMode, lpSecurityAttributes,
+                        dwCreationDisposition, dwFlagsAndAttributes, hTemplateFile);
+}
+
+extern "C" BOOL WINAPI dllMoveFileExW(LPCWSTR lpExistingFileName, LPCWSTR lpNewFileName, DWORD dwFlags)
+{
+  char from[XBMC_MAX_PATH], to[XBMC_MAX_PATH];
+  if (!WideCharToMultiByte(CP_UTF8, 0, lpExistingFileName, -1, from, sizeof(from), NULL, NULL) ||
+      !WideCharToMultiByte(CP_UTF8, 0, lpNewFileName, -1, to, sizeof(to), NULL, NULL))
+    return FALSE;
+
+  return MoveFileExA(from, to, dwFlags);
+}
+
+extern "C" BOOL WINAPI dllDeleteFileW(LPCWSTR lpFileName)
+{
+  char path[XBMC_MAX_PATH];
+  if (!WideCharToMultiByte(CP_UTF8, 0, lpFileName, -1, path, sizeof(path), NULL, NULL))
+    return FALSE;
+
+  return DeleteFileA(path);
+}
+
+extern "C" BOOL WINAPI dllCloseHandle(HANDLE handle)
+{
+  RemoveLockMap(handle);
+  return CloseHandle(handle);
 }
 
 extern "C" BOOL WINAPI dllLockFile(HANDLE hFile, DWORD dwFileOffsetLow, DWORD dwFileOffsetHigh, DWORD nNumberOffBytesToLockLow, DWORD nNumberOffBytesToLockHigh)
 {
-  //return LockFile(hFile, dwFileOffsetLow, dwFileOffsetHigh, nNumberOffBytesToLockLow, nNumberOffBytesToLockHigh);
-  return TRUE;
+  return LockFile(hFile, dwFileOffsetLow, dwFileOffsetHigh, nNumberOffBytesToLockLow, nNumberOffBytesToLockHigh);
 }
 
 extern "C" BOOL WINAPI dllLockFileEx(HANDLE hFile, DWORD dwFlags, DWORD dwReserved, DWORD nNumberOffBytesToLockLow, DWORD nNumberOffBytesToLockHigh, LPOVERLAPPED lpOverlapped)
@@ -992,8 +1125,7 @@ extern "C" BOOL WINAPI dllLockFileEx(HANDLE hFile, DWORD dwFlags, DWORD dwReserv
 
 extern "C" BOOL WINAPI dllUnlockFile(HANDLE hFile, DWORD dwFileOffsetLow, DWORD dwFileOffsetHigh, DWORD nNumberOfBytesToUnlockLow, DWORD nNumberOfBytesToUnlockHigh)
 {
-  //return UnlockFile(hFile, dwFileOffsetLow, dwFileOffsetHigh, nNumberOfBytesToUnlockLow, nNumberOfBytesToUnlockHigh);
-  return TRUE;
+  return UnlockFile(hFile, dwFileOffsetLow, dwFileOffsetHigh, nNumberOfBytesToUnlockLow, nNumberOfBytesToUnlockHigh);
 }
 
 extern "C" DWORD WINAPI dllGetTempPathA(DWORD nBufferLength, LPTSTR lpBuffer)
@@ -1069,4 +1201,27 @@ extern "C" BOOL WINAPI dllDVDReadFileLayerChangeHack(HANDLE hFile, LPVOID lpBuff
     numChecked -= DVD_CHUNK_SIZE;
   }
   return ret;
+}
+
+extern "C" void WINAPI dllOutputDebugStringW(LPCWSTR lpOutputString)
+{
+  DWORD ret;
+  LPSTR lpOutputString2;
+
+  ret = WideCharToMultiByte(65001, 0x0, lpOutputString, -1, NULL, 0, NULL, NULL);
+  lpOutputString2 = (char*)malloc(ret);
+  ret = WideCharToMultiByte(65001, 0x0, lpOutputString, -1, lpOutputString2, ret, NULL, NULL);
+  OutputDebugString(lpOutputString2);
+}
+
+extern "C" BOOL WINAPI dllGetHandleInformation(HANDLE hObject, LPDWORD lpdwFlags)
+{
+  not_implement("kernel32.dll fake function GetHandleInformation called\n");
+  return TRUE;
+}
+
+extern "C" BOOL WINAPI dllSetHandleInformation(HANDLE hObject, DWORD dwMask, DWORD dwFlags)
+{
+  not_implement("kernel32.dll fake function SetHandleInformation called\n");
+  return TRUE;
 }

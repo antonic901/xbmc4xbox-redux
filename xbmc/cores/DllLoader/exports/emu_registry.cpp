@@ -34,6 +34,8 @@
 #include "emu_registry.h"
 #include "emu_dummy.h"
 
+#include "platform/xbox/Undocumented.h"
+
 //can use this global overide default path name
 char* regpathname = NULL;
 
@@ -391,6 +393,28 @@ LONG WINAPI dllRegOpenKeyExA(HKEY key, LPCSTR subkey, DWORD reserved, REGSAM acc
   return 0;
 }
 
+LONG WINAPI dllRegOpenKeyExW(HKEY key, LPCWSTR subkey, DWORD reserved, REGSAM access, PHKEY newkey)
+{
+  dbgprintf("RegOpenKeyExW - this is wrapper around RegOpenKeyExA");
+
+  DWORD ret;
+  PCHAR subkey2;
+
+  ret = WideCharToMultiByte(65001, 0x0, subkey, -1, NULL, 0, NULL, NULL);
+  subkey2 = (PCHAR)malloc(ret);
+  ret = WideCharToMultiByte(65001, 0x0, subkey, -1, subkey2, ret, NULL, NULL);
+
+  ret = dllRegOpenKeyExA(key, subkey2, reserved, access, newkey);
+  if (ERROR_SUCCESS != ret)
+  {
+    free(subkey2);
+    return ret;
+  }
+
+  free(subkey2);
+  return ERROR_SUCCESS;
+}
+
 LONG WINAPI dllRegCloseKey(HKEY key)
 {
   if(key==HKEY_LOCAL_MACHINE)
@@ -706,6 +730,31 @@ BOOL WINAPI dllCryptGenRandom(HCRYPTPROV hProv, DWORD dwLen, BYTE* pbBuffer)
     pbBuffer[i] = rand() & 0xFF;
   }
   return 1;
+}
+
+LONG WINAPI dllBCryptGenRandom(PVOID provider, PUCHAR buffer, ULONG size, ULONG flags)
+{
+  if (provider)
+    return STATUS_INVALID_HANDLE;
+
+  if (!buffer || (flags & ~BCRYPT_RNG_USE_ENTROPY_IN_BUFFER) != BCRYPT_USE_SYSTEM_PREFERRED_RNG)
+    return STATUS_INVALID_PARAMETER;
+
+  if (size == 0)
+    return STATUS_SUCCESS;
+
+  int error = XNetStartup(NULL);
+  if (!error)
+  {
+    error = XNetRandom(buffer, size);
+    XNetCleanup();
+  }
+  if (error)
+  {
+    SetLastError(error);
+    return STATUS_UNSUCCESSFUL;
+  }
+  return STATUS_SUCCESS;
 }
 
 BOOL WINAPI dllCryptReleaseContext(HCRYPTPROV hProv, DWORD dwFlags)

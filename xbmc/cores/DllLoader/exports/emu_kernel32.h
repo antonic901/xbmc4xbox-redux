@@ -541,6 +541,8 @@ extern "C" HANDLE WINAPI dllCreateThread(LPSECURITY_ATTRIBUTES lpThreadAttribute
 extern "C" BOOL WINAPI dllTerminateThread(HANDLE tHread, DWORD dwExitCode);
 extern "C" HANDLE WINAPI dllGetCurrentThread(void);
 extern "C" DWORD WINAPI dllGetCurrentThreadId(VOID);
+extern "C" void WINAPI dllGetCurrentThreadStackLimits(PULONG_PTR lowLimit, PULONG_PTR highLimit);
+extern "C" BOOL WINAPI dllSetThreadStackGuarantee(PULONG stackSize);
 extern "C" DWORD WINAPI dllGetCurrentProcessId(void);
 extern "C" BOOL WINAPI dllDisableThreadLibraryCalls(HANDLE);
 
@@ -548,10 +550,12 @@ extern "C" BOOL WINAPI dllDisableThreadLibraryCalls(HANDLE);
 //they are wrapper functions of COFF/PE32 loader.
 extern "C" HMODULE WINAPI dllLoadLibraryA(LPCSTR libname);
 extern "C" HMODULE WINAPI dllLoadLibraryExA(LPCSTR lpLibFileName, HANDLE hFile, DWORD dwFlags);
+extern "C" HMODULE WINAPI dllLoadLibraryExW(LPCWSTR lpLibFileName, HANDLE hFile, DWORD dwFlags);
 extern "C" BOOL WINAPI dllFreeLibrary(HINSTANCE hLibModule);
 extern "C" FARPROC WINAPI dllGetProcAddress(HMODULE hModule, LPCSTR function);
 extern "C" HMODULE WINAPI dllGetModuleHandleA(LPCSTR lpModuleName);
 extern "C" DWORD WINAPI dllGetModuleFileNameA(HMODULE hModule, LPSTR lpFilename, DWORD nSize);
+extern "C" DWORD WINAPI dllGetModuleFileNameW(HMODULE hModule, LPWSTR lpFilename, DWORD nSize);
 
 //GetSystemInfo are hardcoded for Xbox only.
 extern "C" void WINAPI dllGetSystemInfo(LPSYSTEM_INFO lpSystemInfo);
@@ -597,6 +601,7 @@ extern "C" HMODULE WINAPI dllGetCPInfo(UINT CodePage, LPCPINFO lpCPInfo);
 extern "C" LCID WINAPI dllGetThreadLocale(void);
 extern "C" BOOL WINAPI dllSetPriorityClass(HANDLE hProcess, DWORD dwPriorityClass);
 extern "C" DWORD WINAPI dllFormatMessageA(DWORD dwFlags, LPCVOID lpSource, DWORD dwMessageId, DWORD dwLanguageId, LPTSTR lpBuffer, DWORD nSize, va_list* Arguments);
+extern "C" DWORD WINAPI dllFormatMessageW(DWORD dwFlags, LPCVOID lpSource, DWORD dwMessageId, DWORD dwLanguageId, LPWSTR lpBuffer, DWORD nSize, va_list* Arguments);
 extern "C" DWORD WINAPI dllGetFullPathNameA(LPCTSTR lpFileName, DWORD nBufferLength, LPTSTR lpBuffer, LPTSTR* lpFilePart);
 extern "C" DWORD WINAPI dllExpandEnvironmentStringsA(LPCTSTR lpSrc, LPTSTR lpDst, DWORD nSize);
 extern "C" UINT WINAPI dllGetWindowsDirectoryA(LPTSTR lpBuffer, UINT uSize);
@@ -626,6 +631,8 @@ extern "C" BOOL WINAPI dllFileTimeToSystemTime(CONST FILETIME *lpFileTime, LPSYS
 extern "C" DWORD WINAPI dllGetTimeZoneInformation(LPTIME_ZONE_INFORMATION lpTimeZoneInformation);
 
 extern "C" DWORD WINAPI dllGetFileAttributesA(LPCSTR lpFileName);
+extern "C" DWORD WINAPI dllGetFileAttributesW(LPCWSTR lpFileName);
+extern "C" BOOL WINAPI dllGetFileAttributesExW(LPCWSTR lpFileName, GET_FILEEX_INFO_LEVELS fInfoLevelId, LPVOID lpFileInformation);
 
 extern "C" UINT WINAPI dllGetCurrentDirectoryA(UINT c, LPSTR s);
 extern "C" UINT WINAPI dllSetCurrentDirectoryA(const char *pathname);
@@ -636,8 +643,12 @@ extern "C" int WINAPI dllSetUnhandledExceptionFilter(void* filter);
 
 extern "C" int WINAPI dllSetEnvironmentVariableA(const char *name, const char *value);
 extern "C" int WINAPI dllCreateDirectoryA(const char *pathname, void *sa);
+extern "C" BOOL WINAPI dllCreateDirectoryW(LPCWSTR lpPathName, LPSECURITY_ATTRIBUTES lpSecurityAttributes);
+extern "C" BOOL WINAPI dllMoveFileExW(LPCWSTR lpExistingFileName, LPCWSTR lpNewFileName, DWORD dwFlags);
+extern "C" BOOL WINAPI dllDeleteFileW(LPCWSTR lpFileName);
 
 extern "C" DWORD WINAPI dllWaitForSingleObject(HANDLE hHandle, DWORD dwMiliseconds);
+extern "C" DWORD WINAPI dllWaitForSingleObjectEx(HANDLE hHandle, DWORD dwMiliseconds, BOOL bAlertable);
 extern "C" DWORD WINAPI dllWaitForMultipleObjects(DWORD nCount, CONST HANDLE *lpHandles, BOOL fWaitAll, DWORD dwMilliseconds);
 extern "C" BOOL WINAPI dllGetProcessAffinityMask(HANDLE hProcess, LPDWORD lpProcessAffinityMask, LPDWORD lpSystemAffinityMask);
 
@@ -663,8 +674,18 @@ extern "C" BOOL WINAPI dllLockFile(HANDLE hFile, DWORD dwFileOffsetLow, DWORD dw
 extern "C" BOOL WINAPI dllLockFileEx(HANDLE hFile, DWORD dwFlags, DWORD dwReserved, DWORD nNumberOffBytesToLockLow, DWORD nNumberOffBytesToLockHigh, LPOVERLAPPED lpOverlapped);
 extern "C" BOOL WINAPI dllUnlockFile(HANDLE hFile, DWORD dwFileOffsetLow, DWORD dwFileOffsetHigh, DWORD nNumberOfBytesToUnlockLow, DWORD nNumberOfBytesToUnlockHigh);
 
+extern "C" BOOL WINAPI dllCloseHandle(HANDLE handle);
 extern "C" HANDLE WINAPI dllCreateFileA(
     IN LPCSTR lpFileName,
+    IN DWORD dwDesiredAccess,
+    IN DWORD dwShareMode,
+    IN LPSECURITY_ATTRIBUTES lpSecurityAttributes,
+    IN DWORD dwCreationDisposition,
+    IN DWORD dwFlagsAndAttributes,
+    IN HANDLE hTemplateFile
+    );
+extern "C" HANDLE WINAPI dllCreateFileW(
+    IN LPCWSTR lpFileName,
     IN DWORD dwDesiredAccess,
     IN DWORD dwShareMode,
     IN LPSECURITY_ATTRIBUTES lpSecurityAttributes,
@@ -678,5 +699,9 @@ extern "C" DWORD WINAPI dllGetTempPathA(DWORD nBufferLength, LPTSTR lpBuffer);
 
 
 extern "C" BOOL WINAPI dllDVDReadFileLayerChangeHack(HANDLE hFile, LPVOID lpBuffer, DWORD nNumberOfBytesToRead, LPDWORD lpNumberOfBytesRead, LPOVERLAPPED lpOverlapped);
+
+extern "C" void WINAPI dllOutputDebugStringW(LPCWSTR lpOutputString);
+extern "C" BOOL WINAPI dllGetHandleInformation(HANDLE hObject, LPDWORD lpdwFlags);
+extern "C" BOOL WINAPI dllSetHandleInformation(HANDLE hObject, DWORD dwMask, DWORD dwFlags);
 
 #endif // _EMU_KERNEL32_H_

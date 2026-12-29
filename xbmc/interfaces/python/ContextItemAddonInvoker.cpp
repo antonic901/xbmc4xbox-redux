@@ -7,26 +7,23 @@
  */
 
 // python.h should always be included first before any other includes
-#include "system.h"
 #include "ContextItemAddonInvoker.h"
 
 #include "interfaces/python/swig.h"
 #include "utils/log.h"
 
+#include <memory>
+
 #include <Python.h>
 #include <osdefs.h>
 
-
-CContextItemAddonInvoker::CContextItemAddonInvoker(
-    ILanguageInvocationHandler *invocationHandler,
-    const CFileItemPtr& item)
-  : CAddonPythonInvoker(invocationHandler), m_item(CFileItemPtr(new CFileItem(*item.get())))
+CContextItemAddonInvoker::CContextItemAddonInvoker(ILanguageInvocationHandler* invocationHandler,
+                                                   const CFileItemPtr& item)
+  : CAddonPythonInvoker(invocationHandler), m_item(boost::make_shared<CFileItem>(*item.get()))
 {
 }
 
-CContextItemAddonInvoker::~CContextItemAddonInvoker()
-{
-}
+CContextItemAddonInvoker::~CContextItemAddonInvoker() {}
 
 void CContextItemAddonInvoker::onPythonModuleInitialization(void* moduleDict)
 {
@@ -35,10 +32,10 @@ void CContextItemAddonInvoker::onPythonModuleInitialization(void* moduleDict)
   {
     XBMCAddon::xbmcgui::ListItem* arg = new XBMCAddon::xbmcgui::ListItem(m_item);
     PyObject* pyItem = PythonBindings::makePythonInstance(arg, true);
-    //! @bug libpython < 3.0 isn't const correct
-    if (pyItem == Py_None || PySys_SetObject(const_cast<char*>("listitem"), pyItem) == -1)
+    if (pyItem == Py_None || PySys_SetObject("listitem", pyItem) == -1)
     {
-      CLog::Log(LOGERROR, "CPythonInvoker(%d, %s): Failed to set sys parameter", GetId(), m_sourceFile.c_str());
+      CLog::Log(LOGERROR, "CPythonInvoker(%i, %s): Failed to set sys parameter", GetId(),
+                m_sourceFile.c_str());
       //FIXME: we should really abort execution
     }
   }

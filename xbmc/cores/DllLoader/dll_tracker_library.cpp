@@ -121,6 +121,18 @@ extern "C" HMODULE __stdcall track_LoadLibraryExA(LPCSTR lpLibFileName, HANDLE h
   return hHandle;
 }
 
+extern "C" HMODULE __stdcall track_LoadLibraryExW(LPCWSTR lpLibFileName, HANDLE hFile, DWORD dwFlags)
+{
+  uintptr_t loc = (uintptr_t)_ReturnAddress();
+
+  DllTrackInfo* pInfo = tracker_get_dlltrackinfo(loc);
+  LPCSTR path = pInfo ? pInfo->pDll->GetFileName() : NULL;
+
+  HMODULE hHandle = dllLoadLibraryExExtendedW(lpLibFileName, hFile, dwFlags, path);
+  tracker_library_track(loc, hHandle);
+  return hHandle;
+}
+
 extern "C" BOOL __stdcall track_FreeLibrary(HINSTANCE hLibModule)
 {
   uintptr_t loc = (uintptr_t)_ReturnAddress();

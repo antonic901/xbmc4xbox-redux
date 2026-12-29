@@ -59,6 +59,9 @@ extern "C"
   LONG WINAPI dllRegOpenKeyExA (HKEY hKey, LPCSTR lpSubKey, DWORD ulOptions,
                                 REGSAM samDesired, PHKEY phkResult);
 
+  LONG WINAPI dllRegOpenKeyExW (HKEY hKey, LPCWSTR lpSubKey, DWORD ulOptions,
+                                REGSAM samDesired, PHKEY phkResult);
+
   LONG WINAPI dllRegEnumKeyExA (HKEY hKey, DWORD dwIndex, LPTSTR lpName,
                                 LPDWORD lpcName, LPDWORD lpReserved, LPTSTR lpClass,
                                 LPDWORD lpcClass, PFILETIME lpftLastWriteTime);
@@ -98,6 +101,7 @@ extern "C"
 
   BOOL WINAPI dllCryptAcquireContextA(HCRYPTPROV* phProv, LPCTSTR pszContainer, LPCTSTR pszProvider, DWORD dwProvType, DWORD dwFlags);
   BOOL WINAPI dllCryptGenRandom(HCRYPTPROV hProv, DWORD dwLen, BYTE* pbBuffer);
+  LONG WINAPI dllBCryptGenRandom(PVOID provider, PUCHAR buffer, ULONG size, ULONG flags);
   BOOL WINAPI dllCryptReleaseContext(HCRYPTPROV hProv, DWORD dwFlags);
 
 #ifdef __cplusplus

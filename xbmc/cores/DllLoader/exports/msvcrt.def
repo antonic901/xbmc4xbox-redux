@@ -4,6 +4,8 @@ VERSION 1.0
 
 EXPORTS
       _close
+      _chsize
+      _chsize_s
       _lseek
       _read
       _write
@@ -16,6 +18,11 @@ EXPORTS
       _isctype
       _lseeki64
       _open
+      _wopen
+      _get_osfhandle
+      _open_osfhandle
+      _dup
+      _dup2
       _snprintf
       _stricmp
       _strnicmp
@@ -81,6 +88,8 @@ EXPORTS
       _findfirst
       _findnext
       _fullpath
+      _getcwd
+      _wgetcwd
       _pctype
       calloc
       ceil
@@ -90,6 +99,7 @@ EXPORTS
       feof
       fgets
       fopen
+      _wfopen
       fputc
       fputs
       fread
@@ -97,6 +107,10 @@ EXPORTS
       ftell
       getc
       getenv
+      _wgetenv
+      _putenv
+      _wputenv
+      __p__environ
       putc
       rand
       remove
@@ -109,6 +123,10 @@ EXPORTS
       strerror
       strncat
       strncmp
+      wcsftime
+      wcsncmp
+      wcstol
+      wcsxfrm
       strpbrk
       strstr
       tolower

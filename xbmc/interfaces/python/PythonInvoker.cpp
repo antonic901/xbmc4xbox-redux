@@ -18,7 +18,6 @@
 #include "addons/addoninfo/AddonInfo.h"
 #include "addons/addoninfo/AddonType.h"
 #include "dialogs/GUIDialogKaiToast.h"
-#include "filesystem/File.h"
 #include "filesystem/SpecialProtocol.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIWindowManager.h"
@@ -37,12 +36,24 @@
 #include "utils/log.h"
 #include "windowing/GraphicContext.h"
 
+// clang-format off
+// This breaks fmt because of SEP define, don't include
+// before anything that includes logging
 #include <osdefs.h>
+// clang-format on
+
+#include <cassert>
+#include <inttypes.h>
+#include <iterator>
 
 #ifdef TARGET_WINDOWS
-extern "C" FILE *fopen_utf8(const char *_Filename, const char *_Mode);
+extern "C" FILE* fopen_utf8(const char* _Filename, const char* _Mode);
 #else
 #define fopen_utf8 fopen
+#endif
+
+#ifdef _XBOX
+extern "C" int xbp_chdir(const char *dirname);
 #endif
 
 #define GC_SCRIPT \
@@ -55,25 +66,15 @@ extern "C" FILE *fopen_utf8(const char *_Filename, const char *_Mode);
 #define PYTHON_SCRIPT_TIMEOUT 5000 // ms
 
 using namespace XFILE;
-using namespace KODI::MESSAGING;
 
-extern "C"
-{
-  int xbp_chdir(const char *dirname);
-  char* dll_getenv(const char* szKey);
-}
-
-#define PythonModulesSize sizeof(PythonModules) / sizeof(PythonModule)
-
-CCriticalSection CPythonInvoker::s_critical;
-
-static const std::string getListOfAddonClassesAsString(XBMCAddon::AddonClass::Ref<XBMCAddon::Python::PythonLanguageHook>& languageHook)
+static const std::string getListOfAddonClassesAsString(
+    XBMCAddon::AddonClass::Ref<XBMCAddon::Python::PythonLanguageHook>& languageHook)
 {
   std::string message;
   CSingleLock l(*(languageHook.get()));
-  std::set<XBMCAddon::AddonClass*>& acs = languageHook->GetRegisteredAddonClasses();
+  const std::set<XBMCAddon::AddonClass*>& acs = languageHook->GetRegisteredAddonClasses();
   bool firstTime = true;
-  for (std::set<XBMCAddon::AddonClass*>::iterator iter = acs.begin(); iter != acs.end(); ++iter)
+  for (std::set<XBMCAddon::AddonClass*>::const_iterator iter = acs.begin(); iter != acs.end(); ++iter)
   {
     if (!firstTime)
       message += ",";
@@ -85,38 +86,10 @@ static const std::string getListOfAddonClassesAsString(XBMCAddon::AddonClass::Re
   return message;
 }
 
-std::vector<char> stringToCharVector(const std::string& s) {
-    return std::vector<char>(s.c_str(), s.c_str() + s.length() + 1);
-}
-
-static std::vector<std::vector<char> > storeArgumentsCCompatible(std::vector<std::string> const & input)
+CPythonInvoker::CPythonInvoker(ILanguageInvocationHandler* invocationHandler)
+  : ILanguageInvoker(invocationHandler), m_threadState(NULL), m_stop(false), m_systemExitThrown(false)
 {
-  std::vector<std::vector<char> > output;
-  std::transform(input.begin(), input.end(), std::back_inserter(output),
-                stringToCharVector);
-
-  if (output.empty())
-    output.push_back(std::vector<char>(1u, '\0'));
-
-  return output;
 }
-
-char* charVectorToPointer(std::vector<char>& v) {
-    return &v[0];
-}
-
-static std::vector<char *> getCPointersToArguments(std::vector<std::vector<char> > & input)
-{
-  std::vector<char *> output;
-  std::transform(input.begin(), input.end(), std::back_inserter(output),
-                charVectorToPointer);
-  return output;
-}
-
-CPythonInvoker::CPythonInvoker(ILanguageInvocationHandler *invocationHandler)
-  : ILanguageInvoker(invocationHandler),
-    m_threadState(NULL), m_stop(false), m_systemExitThrown(false)
-{ }
 
 CPythonInvoker::~CPythonInvoker()
 {
@@ -126,22 +99,25 @@ CPythonInvoker::~CPythonInvoker()
     return;
 
   if (GetState() < InvokerStateExecutionDone)
-    CLog::Log(LOGDEBUG, "CPythonInvoker(%d): waiting for python thread \"%s\" to stop",
-      GetId(), (!m_sourceFile.empty() ? m_sourceFile.c_str() : "unknown script"));
+    CLog::Log(LOGDEBUG, "CPythonInvoker(%i): waiting for python thread \"%s\" to stop", GetId(),
+              (!m_sourceFile.empty() ? m_sourceFile.c_str() : "unknown script"));
   Stop(true);
   pulseGlobalEvent();
 
   onExecutionFinalized();
 }
 
-bool CPythonInvoker::Execute(const std::string &script, const std::vector<std::string> &arguments /* = std::vector<std::string>() */)
+bool CPythonInvoker::Execute(
+    const std::string& script,
+    const std::vector<std::string>& arguments /* = std::vector<std::string>() */)
 {
   if (script.empty())
     return false;
 
-  if (!CFile::Exists(script))
+  if (!CFileUtils::Exists(script))
   {
-    CLog::Log(LOGERROR, "CPythonInvoker(%d): python script \"%s\" does not exist", GetId(), CSpecialProtocol::TranslatePath(script).c_str());
+    CLog::Log(LOGERROR, "CPythonInvoker(%i): python script \"%s\" does not exist", GetId(),
+              CSpecialProtocol::TranslatePath(script).c_str());
     return false;
   }
 
@@ -151,134 +127,170 @@ bool CPythonInvoker::Execute(const std::string &script, const std::vector<std::s
   return ILanguageInvoker::Execute(script, arguments);
 }
 
-bool CPythonInvoker::execute(const std::string &script, const std::vector<std::string> &arguments)
+bool CPythonInvoker::execute(const std::string& script, const std::vector<std::string>& arguments)
+{
+  std::vector<std::wstring> w_arguments;
+  for (std::vector<std::string>::const_iterator argument = arguments.begin();
+       argument != arguments.end(); ++argument)
+  {
+    std::wstring w_argument;
+    g_charsetConverter.utf8ToW(*argument, w_argument, false);
+    w_arguments.push_back(w_argument);
+  }
+  return execute(script, w_arguments);
+}
+
+bool CPythonInvoker::execute(const std::string& script, std::vector<std::wstring>& arguments)
 {
   // copy the code/script into a local string buffer
   m_sourceFile = script;
-  m_pythonPath.clear();
+  std::set<std::string> pythonPath;
 
-  // copy the arguments into a local buffer
-  unsigned int argc = arguments.size();
-  std::vector<std::vector<char> > argvStorage = storeArgumentsCCompatible(arguments);
-  std::vector<char *> argv = getCPointersToArguments(argvStorage);
-
-  CLog::Log(LOGDEBUG, "CPythonInvoker(%d, %s): start processing", GetId(), m_sourceFile.c_str());
+  CLog::Log(LOGDEBUG, "CPythonInvoker(%i, %s): start processing", GetId(), m_sourceFile.c_str());
 
   std::string realFilename(CSpecialProtocol::TranslatePath(m_sourceFile));
   std::string scriptDir = URIUtils::GetDirectory(realFilename);
   URIUtils::RemoveSlashAtEnd(scriptDir);
 
-  // get the global lock
-  PyEval_AcquireLock();
-  if (!m_threadState)
+  // set m_threadState if it's not set.
+  PyThreadState* l_threadState = NULL;
+  bool newInterp = false;
   {
-    m_threadState = Py_NewInterpreter();
-    if (m_threadState == NULL)
+    if (!m_threadState)
     {
-      PyEval_ReleaseLock();
-      CLog::Log(LOGERROR, "CPythonInvoker(%d, %s): FAILED to get thread m_threadState!", GetId(), m_sourceFile.c_str());
-      return false;
+#if PY_VERSION_HEX < 0x03070000
+      // this is a TOTAL hack. We need the GIL but we need to borrow a PyThreadState in order to get it
+      // as of Python 3.2 since PyEval_AcquireLock is deprecated
+      extern PyThreadState* savestate;
+      PyEval_RestoreThread(savestate);
+#else
+      PyThreadState* ts = PyInterpreterState_ThreadHead(PyInterpreterState_Main());
+      PyEval_RestoreThread(ts);
+#endif
+      l_threadState = Py_NewInterpreter();
+      PyEval_ReleaseThread(l_threadState);
+      if (l_threadState == NULL)
+      {
+        CLog::Log(LOGERROR, "CPythonInvoker(%i, %s): FAILED to get thread m_threadState!", GetId(),
+                  m_sourceFile.c_str());
+        return false;
+      }
+      newInterp = true;
     }
-    // swap in my thread m_threadState
-    PyThreadState_Swap(m_threadState);
+    else
+      l_threadState = m_threadState;
+  }
 
-    m_languageHook = new XBMCAddon::Python::PythonLanguageHook(m_threadState->interp);
+  // get the GIL
+  PyEval_RestoreThread(l_threadState);
+  if (newInterp)
+  {
+    m_languageHook = new XBMCAddon::Python::PythonLanguageHook(l_threadState->interp);
     m_languageHook->RegisterMe();
 
     onInitialization();
     setState(InvokerStateInitialized);
 
     if (realFilename == m_sourceFile)
-      CLog::Log(LOGDEBUG, "CPythonInvoker(%d, %s): the source file to load is \"%s\"", GetId(), m_sourceFile.c_str(), m_sourceFile.c_str());
+      CLog::Log(LOGDEBUG, "CPythonInvoker(%i, %s): the source file to load is \"%s\"", GetId(),
+                m_sourceFile.c_str(), m_sourceFile.c_str());
     else
-      CLog::Log(LOGDEBUG, "CPythonInvoker(%d, %s): the source file to load is \"%s\" (\"%s\")", GetId(), m_sourceFile.c_str(), m_sourceFile.c_str(), realFilename.c_str());
+      CLog::Log(LOGDEBUG, "CPythonInvoker(%i, %s): the source file to load is \"%s\" (\"%s\")",
+                GetId(), m_sourceFile.c_str(), m_sourceFile.c_str(), realFilename.c_str());
 
     // get path from script file name and add python path's
     // this is used for python so it will search modules from script path first
-    addPath(scriptDir);
+    pythonPath.insert(scriptDir);
 
     // add all addon module dependencies to path
     if (m_addon)
     {
       std::set<std::string> paths;
       getAddonModuleDeps(m_addon, paths);
-      for (std::set<std::string>::const_iterator it = paths.begin(); it != paths.end(); ++it)
-        addPath(*it);
+      pythonPath.insert(paths.begin(), paths.end());
     }
     else
     { // for backwards compatibility.
       // we don't have any addon so just add all addon modules installed
-      CLog::Log(LOGWARNING, "CPythonInvoker(%d): Script invoked without an addon. Adding all addon "
-        "modules installed to python path as fallback. This behaviour will be removed in future "
-        "version.", GetId());
+      CLog::Log(
+          LOGWARNING,
+          "CPythonInvoker(%i): Script invoked without an addon. Adding all addon "
+          "modules installed to python path as fallback. This behaviour will be removed in future "
+          "version.",
+          GetId());
       ADDON::VECADDONS addons;
       CServiceBroker::GetAddonMgr().GetAddons(addons, ADDON::AddonType::SCRIPT_MODULE);
       for (unsigned int i = 0; i < addons.size(); ++i)
-        addPath(CSpecialProtocol::TranslatePath(addons[i]->LibPath()));
+        pythonPath.insert(CSpecialProtocol::TranslatePath(addons[i]->LibPath()));
     }
 
-    // we want to use sys.path so it includes site-packages
-    // if this fails, default to using Py_GetPath
-    PyObject *sysMod(PyImport_ImportModule("sys")); // must call Py_DECREF when finished
-    PyObject *sysModDict(PyModule_GetDict(sysMod)); // borrowed ref, no need to delete
-    PyObject *pathObj(PyDict_GetItemString(sysModDict, "path")); // borrowed ref, no need to delete
+    PyObject* sysPath = PySys_GetObject("path");
 
-    if (pathObj != NULL && PyList_Check(pathObj))
+    for (std::set<std::string>::reverse_iterator path = pythonPath.rbegin();
+         path != pythonPath.rend(); ++path)
     {
-      for (int i = 0; i < PyList_Size(pathObj); i++)
-      {
-        PyObject *e = PyList_GetItem(pathObj, i); // borrowed ref, no need to delete
-        if (e != NULL && PyString_Check(e))
-          addNativePath(PyString_AsString(e)); // returns internal data, don't delete or modify
-#ifdef TARGET_WINDOWS_STORE
-                                               // uwp python operates unicodes
-        else if (e != NULL && PyUnicode_Check(e))
-        {
-          PyObject *utf8 = PyUnicode_AsUTF8String(e);
-          addNativePath(PyString_AsString(utf8));
-          Py_DECREF(utf8);
-        }
-#endif
-      }
+      PyObject* pyPath = PyUnicode_FromString(path->c_str());
+      PyList_Insert(sysPath, 0, pyPath);
+
+      Py_DECREF(pyPath);
     }
-    else
-      addNativePath(Py_GetPath());
 
-    Py_DECREF(sysMod); // release ref to sysMod
+    CLog::Log(LOGDEBUG, "CPythonInvoker(%i): full python path:", GetId());
 
-#ifdef TARGET_WINDOWS
-    std::string pyPathUtf8;
-    g_charsetConverter.systemToUtf8(m_pythonPath, pyPathUtf8, false);
-    CLog::Log(LOGDEBUG, "CPythonInvoker(%d, %s): setting the Python path to %s", GetId(), m_sourceFile.c_str(), pyPathUtf8.c_str());
-#else // ! TARGET_WINDOWS
-    CLog::Log(LOGDEBUG, "CPythonInvoker(%d, %s): setting the Python path to %s", GetId(), m_sourceFile.c_str(), m_pythonPath.c_str());
-#endif // ! TARGET_WINDOWS
-    //! @bug libpython < 3.0 isn't const correct
-    PySys_SetPath(const_cast<char*>(m_pythonPath.c_str()));
+    Py_ssize_t pathListSize = PyList_Size(sysPath);
+
+    for (Py_ssize_t index = 0; index < pathListSize; index++)
+    {
+      if (index == 0 && !pythonPath.empty())
+        CLog::Log(LOGDEBUG, "CPythonInvoker(%i):   custom python path:", GetId());
+
+      if (index == static_cast<ssize_t>(pythonPath.size()))
+        CLog::Log(LOGDEBUG, "CPythonInvoker(%i):   default python path:", GetId());
+
+      PyObject* pyPath = PyList_GetItem(sysPath, index);
+      CLog::Log(LOGDEBUG, "CPythonInvoker(%i):     %s", GetId(), PyUnicode_AsUTF8(pyPath));
+    }
+
+    { // set the m_threadState to this new interp
+      CSingleLock lockMe(m_critical);
+      m_threadState = l_threadState;
+    }
   }
   else
     // swap in my thread m_threadState
     PyThreadState_Swap(m_threadState);
 
-  // set current directory and python's path.
-  PySys_SetArgv(argc, &argv[0]);
+  PyObject* sysArgv = PyList_New(0);
 
-  CLog::Log(LOGDEBUG, "CPythonInvoker(%d, %s): entering source directory %s", GetId(), m_sourceFile.c_str(), scriptDir.c_str());
+  if (arguments.empty())
+    arguments.push_back(L"");
+
+  CLog::Log(LOGDEBUG, "CPythonInvoker(%i): adding args:", GetId());
+
+  for (std::vector<std::wstring>::const_iterator arg = arguments.begin();
+       arg != arguments.end(); ++arg)
+  {
+    PyObject* pyArg = PyUnicode_FromWideChar(arg->c_str(), arg->length());
+    PyList_Append(sysArgv, pyArg);
+    CLog::Log(LOGDEBUG, "CPythonInvoker(%i):  %s", GetId(), PyUnicode_AsUTF8(pyArg));
+
+    Py_DECREF(pyArg);
+  }
+
+  PySys_SetObject("argv", sysArgv);
+  Py_DECREF(sysArgv);
+
+  CLog::Log(LOGDEBUG, "CPythonInvoker(%i, %s): entering source directory %s", GetId(), m_sourceFile.c_str(),
+            scriptDir.c_str());
   PyObject* module = PyImport_AddModule("__main__");
   PyObject* moduleDict = PyModule_GetDict(module);
 
-  // when we are done initing we store thread m_threadState so we can be aborted
-  PyThreadState_Swap(NULL);
-  PyEval_ReleaseLock();
-
   // we need to check if we was asked to abort before we had inited
   bool stopping = false;
-  { CSingleLock lock(m_critical);
+  {
+    GilSafeSingleLock lock(m_critical);
     stopping = m_stop;
   }
-
-  PyEval_AcquireLock();
-  PyThreadState_Swap(m_threadState);
 
 #ifdef _XBOX
   // without this os.getcwd() will return empty string
@@ -295,32 +307,27 @@ bool CPythonInvoker::execute(const std::string &script, const std::vector<std::s
       // We need to have python open the file because on Windows the DLL that python
       //  is linked against may not be the DLL that xbmc is linked against so
       //  passing a FILE* to python from an fopen has the potential to crash.
-      std::string nativeFilename(realFilename); // filename in system encoding
-#ifdef TARGET_WINDOWS
-      if (!g_charsetConverter.utf8ToSystem(nativeFilename, true))
-      {
-        CLog::Log(LOGERROR, "CPythonInvoker(%d, %s): can't convert filename \"%s\" to system encoding", GetId(), m_sourceFile.c_str(), realFilename.c_str());
-        return false;
-      }
-#endif
-      //! @bug libpython isn't const correct
-      PyObject* file = PyFile_FromString(const_cast<char*>(nativeFilename.c_str()), const_cast<char*>("r"));
-      FILE *fp = PyFile_AsFile(file);
+
+      PyObject* pyRealFilename = Py_BuildValue("s", realFilename.c_str());
+      FILE* fp = Py_fopen(pyRealFilename, "rb");
+      Py_DECREF(pyRealFilename);
 
       if (fp != NULL)
       {
-        PyObject *f = PyString_FromString(nativeFilename.c_str());
+        PyObject* f = PyUnicode_FromString(realFilename.c_str());
         PyDict_SetItemString(moduleDict, "__file__", f);
 
         onPythonModuleInitialization(moduleDict);
 
         Py_DECREF(f);
         setState(InvokerStateRunning);
-        XBMCAddon::Python::PyContext pycontext; // this is a guard class that marks this callstack as being in a python context
-        executeScript(fp, nativeFilename, module, moduleDict);
+        XBMCAddon::Python::PyContext
+            pycontext; // this is a guard class that marks this callstack as being in a python context
+        executeScript(fp, realFilename, moduleDict);
       }
       else
-        CLog::Log(LOGERROR, "CPythonInvoker(%d, %s): %s not found!", GetId(), m_sourceFile.c_str(), m_sourceFile.c_str());
+        CLog::Log(LOGERROR, "CPythonInvoker(%i, %s): %s not found!", GetId(), m_sourceFile.c_str(),
+                  m_sourceFile.c_str());
     }
     catch (const XbmcCommons::Exception& e)
     {
@@ -331,7 +338,7 @@ bool CPythonInvoker::execute(const std::string &script, const std::vector<std::s
     catch (...)
     {
       setState(InvokerStateFailed);
-      CLog::Log(LOGERROR, "CPythonInvoker(%d, %s): failure in script", GetId(), m_sourceFile.c_str());
+      CLog::Log(LOGERROR, "CPythonInvoker(%i, %s): failure in script", GetId(), m_sourceFile.c_str());
       failed = true;
     }
   }
@@ -340,14 +347,14 @@ bool CPythonInvoker::execute(const std::string &script, const std::vector<std::s
   InvokerState stateToSet;
   if (!failed && !PyErr_Occurred())
   {
-    CLog::Log(LOGINFO, "CPythonInvoker(%d, %s): script successfully run", GetId(), m_sourceFile.c_str());
+    CLog::Log(LOGDEBUG, "CPythonInvoker(%i, %s): script successfully run", GetId(), m_sourceFile.c_str());
     stateToSet = InvokerStateScriptDone;
     onSuccess();
   }
   else if (PyErr_ExceptionMatches(PyExc_SystemExit))
   {
     m_systemExitThrown = true;
-    CLog::Log(LOGINFO, "CPythonInvoker(%d, %s): script aborted", GetId(), m_sourceFile.c_str());
+    CLog::Log(LOGDEBUG, "CPythonInvoker(%i, %s): script aborted", GetId(), m_sourceFile.c_str());
     stateToSet = InvokerStateFailed;
     onAbort();
   }
@@ -358,9 +365,11 @@ bool CPythonInvoker::execute(const std::string &script, const std::vector<std::s
     // if it failed with an exception we already logged the details
     if (!failed)
     {
-      PythonBindings::PythonToCppException *e = NULL;
-      if (PythonBindings::PythonToCppException::ParsePythonException(exceptionType, exceptionValue, exceptionTraceback))
-        e = new PythonBindings::PythonToCppException(exceptionType, exceptionValue, exceptionTraceback);
+      PythonBindings::PythonToCppException* e = NULL;
+      if (PythonBindings::PythonToCppException::ParsePythonException(exceptionType, exceptionValue,
+                                                                     exceptionTraceback))
+        e = new PythonBindings::PythonToCppException(exceptionType, exceptionValue,
+                                                     exceptionTraceback);
       else
         e = new PythonBindings::PythonToCppException();
 
@@ -381,52 +390,70 @@ bool CPythonInvoker::execute(const std::string &script, const std::vector<std::s
 
   if (m_threadState)
   {
-    PyObject *m = PyImport_AddModule("xbmc");
-    if (m == NULL || PyObject_SetAttrString(m, "abortRequested", PyBool_FromLong(1)))
-      CLog::Log(LOGERROR, "CPythonInvoker(%d, %s): failed to set abortRequested", GetId(), m_sourceFile.c_str());
-
     // make sure all sub threads have finished
-    for (PyThreadState *old = nullptr; m_threadState != nullptr;)
+    for (PyThreadState* old = NULL; m_threadState != NULL;)
     {
-      PyThreadState *s = m_threadState->interp->tstate_head;
+      PyThreadState* s = PyInterpreterState_ThreadHead(m_threadState->interp);
       for (; s && s == m_threadState;)
-        s = s->next;
+        s = PyThreadState_Next(s);
 
       if (!s)
         break;
 
       if (old != s)
       {
-        CLog::Log(LOGINFO, "CPythonInvoker(%d, %s): waiting on thread %" PRIu64, GetId(), m_sourceFile.c_str(), (uint64_t)s->thread_id);
+        CLog::Log(LOGINFO, "CPythonInvoker(%i, %s): waiting on thread %" PRIu64, GetId(), m_sourceFile.c_str(),
+                  (uint64_t)s->thread_id);
         old = s;
       }
 
-      lock.Leave();
+      lock.unlock();
       CPyThreadState pyState;
       KODI::TIME::Sleep(100);
       pyState.Restore();
-      lock.Enter();
+      lock.lock();
     }
   }
 
   // pending calls must be cleared out
   XBMCAddon::RetardedAsyncCallbackHandler::clearPendingCalls(m_threadState);
 
-  PyThreadState_Swap(NULL);
-  PyEval_ReleaseLock();
+  assert(m_threadState != NULL);
+  PyEval_ReleaseThread(m_threadState);
 
   setState(stateToSet);
 
   return true;
 }
 
-void CPythonInvoker::executeScript(void *fp, const std::string &script, void *module, void *moduleDict)
+void CPythonInvoker::executeScript(FILE* fp, const std::string& script, PyObject* moduleDict)
 {
-  if (fp == NULL || script.empty() || module == NULL || moduleDict == NULL)
+  if (fp == NULL || script.empty() || moduleDict == NULL)
     return;
 
   int m_Py_file_input = Py_file_input;
-  PyRun_FileExFlags(static_cast<FILE*>(fp), script.c_str(), m_Py_file_input, static_cast<PyObject*>(moduleDict), static_cast<PyObject*>(moduleDict), 1, NULL);
+  PyRun_FileExFlags(fp, script.c_str(), m_Py_file_input, moduleDict, moduleDict, 1, NULL);
+}
+
+FILE* CPythonInvoker::PyFile_AsFileWithMode(PyObject* py_file, const char* mode)
+{
+  PyObject* ret = PyObject_CallMethod(py_file, "flush", "");
+  if (ret == NULL)
+    return NULL;
+  Py_DECREF(ret);
+
+  int fd = PyObject_AsFileDescriptor(py_file);
+  if (fd == -1)
+    return NULL;
+
+  FILE* f = fdopen(fd, mode);
+  if (f == NULL)
+  {
+    PyErr_SetFromErrno(PyExc_OSError);
+    return NULL;
+  }
+
+  return f;
 }
 
 bool CPythonInvoker::stop(bool abort)
@@ -442,37 +469,33 @@ bool CPythonInvoker::stop(bool abort)
     if (IsRunning())
     {
       setState(InvokerStateStopping);
+      lock.unlock();
 
-      lock.Leave();
-
-      PyEval_AcquireLock();
-      PyThreadState* old = PyThreadState_Swap((PyThreadState*)m_threadState);
+      PyEval_RestoreThread((PyThreadState*)m_threadState);
 
       //tell xbmc.Monitor to call onAbortRequested()
       if (m_addon)
       {
-        CLog::Log(LOGDEBUG, "CPythonInvoker(%d, %s): trigger Monitor abort request", GetId(), m_sourceFile.c_str());
+        CLog::Log(LOGDEBUG, "CPythonInvoker(%i, %s): trigger Monitor abort request", GetId(),
+                  m_sourceFile.c_str());
         AbortNotification();
       }
 
-      PyObject *m;
-      m = PyImport_AddModule("xbmc");
-      if (m == NULL || PyObject_SetAttrString(m, "abortRequested", PyBool_FromLong(1)))
-        CLog::Log(LOGERROR, "CPythonInvoker(%d, %s): failed to set abortRequested", GetId(), m_sourceFile.c_str());
-
-      PyThreadState_Swap(old);
-      PyEval_ReleaseLock();
+      PyEval_ReleaseThread(m_threadState);
     }
     else
       //Release the lock while waiting for threads to finish
-      lock.Leave();
+      lock.unlock();
 
     XbmcThreads::EndTime timeout(PYTHON_SCRIPT_TIMEOUT);
     while (!m_stoppedEvent.WaitMSec(15))
     {
       if (timeout.IsTimePast())
       {
-        CLog::Log(LOGERROR, "CPythonInvoker(%d, %s): script didn't stop in %d seconds - let's kill it", GetId(), m_sourceFile.c_str(), PYTHON_SCRIPT_TIMEOUT / 1000);
+        CLog::Log(LOGERROR,
+                  "CPythonInvoker(%i, %s): script didn't stop in %i seconds - let's kill it",
+                  GetId(), m_sourceFile.c_str(),
+                  (PYTHON_SCRIPT_TIMEOUT / 1000));
         break;
       }
 
@@ -485,37 +508,42 @@ bool CPythonInvoker::stop(bool abort)
       }
     }
 
-    // grabbing the PyLock while holding the m_critical is asking for a deadlock
-    PyEval_AcquireLock();
-
-    lock.Enter();
+    lock.lock();
 
     setState(InvokerStateExecutionDone);
 
     // Useful for add-on performance metrics
     if (!timeout.IsTimePast())
-      CLog::Log(LOGDEBUG, "CPythonInvoker(%d, %s): script termination took %dms", GetId(), m_sourceFile.c_str(), PYTHON_SCRIPT_TIMEOUT - timeout.MillisLeft());
+      CLog::Log(LOGDEBUG, "CPythonInvoker(%i, %s): script termination took %ums", GetId(),
+                m_sourceFile.c_str(), (PYTHON_SCRIPT_TIMEOUT - timeout.MillisLeft()));
 
     // Since we released the m_critical it's possible that the state is cleaned up
     // so we need to recheck for m_threadState == NULL
     if (m_threadState != NULL)
     {
-      PyThreadState* old = PyThreadState_Swap((PyThreadState*)m_threadState);
-      for (PyThreadState* state = ((PyThreadState*)m_threadState)->interp->tstate_head; state; state = state->next)
+      {
+        // grabbing the PyLock while holding the m_critical is asking for a deadlock
+        CSingleExit ex2(m_critical);
+        PyEval_RestoreThread((PyThreadState*)m_threadState);
+      }
+
+
+      PyThreadState* state = PyInterpreterState_ThreadHead(m_threadState->interp);
+      while (state)
       {
         // Raise a SystemExit exception in python threads
         Py_XDECREF(state->async_exc);
         state->async_exc = PyExc_SystemExit;
         Py_XINCREF(state->async_exc);
+        state = PyThreadState_Next(state);
       }
-      PyThreadState_Swap(old);
 
       // If a dialog entered its doModal(), we need to wake it to see the exception
       pulseGlobalEvent();
-      m_threadState = nullptr;
+
+      PyEval_ReleaseThread(m_threadState);
     }
-    lock.Leave();
-    PyEval_ReleaseLock();
+    lock.unlock();
 
     setState(InvokerStateFailed);
   }
@@ -529,10 +557,9 @@ void CPythonInvoker::onExecutionDone()
   CSingleLock lock(m_critical);
   if (m_threadState != NULL)
   {
-    CLog::Log(LOGDEBUG, "%s(%d, %s)", __FUNCTION__, GetId(), m_sourceFile.c_str());
+    CLog::Log(LOGDEBUG, "%s(%i, %s)", __FUNCTION__, GetId(), m_sourceFile.c_str());
 
-    PyEval_AcquireLock();
-    PyThreadState_Swap(m_threadState);
+    PyEval_RestoreThread(m_threadState);
 
     onDeinitialization();
 
@@ -544,21 +571,33 @@ void CPythonInvoker::onExecutionDone()
     // and that causes major failures. So we are not going to go back in
     // to run the GC if that's the case.
     if (!m_stop && m_languageHook->HasRegisteredAddonClasses() && !m_systemExitThrown &&
-      PyRun_SimpleString(GC_SCRIPT) == -1)
-      CLog::Log(LOGERROR, "CPythonInvoker(%d, %s): failed to run the gc to clean up after running prior to shutting down the Interpreter", GetId(), m_sourceFile.c_str());
+        PyRun_SimpleString(GC_SCRIPT) == -1)
+      CLog::Log(LOGERROR,
+                "CPythonInvoker(%i, %s): failed to run the gc to clean up after running prior to "
+                "shutting down the Interpreter",
+                GetId(), m_sourceFile.c_str());
+
+    // PyErr_Clear() is required to prevent the debug python library to trigger an assert() at the Py_EndInterpreter() level
+    PyErr_Clear();
 
     Py_EndInterpreter(m_threadState);
 
     // If we still have objects left around, produce an error message detailing what's been left behind
     if (m_languageHook->HasRegisteredAddonClasses())
-      CLog::Log(LOGWARNING, "CPythonInvoker(%d, %s): the python script \"%s\" has left several "
-        "classes in memory that we couldn't clean up. The classes include: %s",
-        GetId(), m_sourceFile.c_str(), m_sourceFile.c_str(), getListOfAddonClassesAsString(m_languageHook).c_str());
+      CLog::Log(LOGWARNING,
+                "CPythonInvoker(%i, %s): the python script \"%s\" has left several "
+                "classes in memory that we couldn't clean up. The classes include: %s",
+                GetId(), m_sourceFile.c_str(), m_sourceFile.c_str(), getListOfAddonClassesAsString(m_languageHook).c_str());
 
     // unregister the language hook
     m_languageHook->UnregisterMe();
 
+#if PY_VERSION_HEX < 0x03070000
     PyEval_ReleaseLock();
+#else
+    PyThreadState_Swap(PyInterpreterState_ThreadHead(PyInterpreterState_Main()));
+    PyEval_SaveThread();
+#endif
 
     // set stopped event - this allows ::stop to run and kill remaining threads
     // this event has to be fired without holding m_critical
@@ -566,7 +605,7 @@ void CPythonInvoker::onExecutionDone()
     // if not obeyed there is still no deadlock because ::stop waits with timeout (smart one!)
     m_stoppedEvent.Set();
 
-    m_threadState = nullptr;
+    m_threadState = NULL;
 
     setState(InvokerStateExecutionDone);
   }
@@ -575,11 +614,11 @@ void CPythonInvoker::onExecutionDone()
 
 void CPythonInvoker::onExecutionFailed()
 {
-  PyThreadState_Swap(NULL);
-  PyEval_ReleaseLock();
+  PyEval_SaveThread();
 
   setState(InvokerStateFailed);
-  CLog::Log(LOGERROR, "CPythonInvoker(%d, %s): abnormally terminating python thread", GetId(), m_sourceFile.c_str());
+  CLog::Log(LOGERROR, "CPythonInvoker(%i, %s): abnormally terminating python thread", GetId(),
+            m_sourceFile.c_str());
 
   CSingleLock lock(m_critical);
   m_threadState = NULL;
@@ -587,27 +626,17 @@ void CPythonInvoker::onExecutionFailed()
   ILanguageInvoker::onExecutionFailed();
 }
 
-std::map<std::string, CPythonInvoker::PythonModuleInitialization> CPythonInvoker::getModules() const
-{
-  static std::map<std::string, PythonModuleInitialization> modules;
-  return modules;
-}
-
 void CPythonInvoker::onInitialization()
 {
   XBMC_TRACE;
-  {
-    GilSafeSingleLock lock(s_critical);
-    initializeModules(getModules());
-  }
 
   // get a possible initialization script
   const char* runscript = getInitializationScript();
-  if (runscript!= NULL && strlen(runscript) > 0)
+  if (runscript != NULL && strlen(runscript) > 0)
   {
     // redirecting default output to debug console
     if (PyRun_SimpleString(runscript) == -1)
-      CLog::Log(LOGFATAL, "CPythonInvoker(%d, %s): initialize error", GetId(), m_sourceFile.c_str());
+      CLog::Log(LOGFATAL, "CPythonInvoker(%i, %s): initialize error", GetId(), m_sourceFile.c_str());
   }
 }
 
@@ -616,19 +645,20 @@ void CPythonInvoker::onPythonModuleInitialization(void* moduleDict)
   if (m_addon.get() == NULL || moduleDict == NULL)
     return;
 
-  PyObject *moduleDictionary = (PyObject *)moduleDict;
+  PyObject* moduleDictionary = (PyObject*)moduleDict;
 
-  PyObject *pyaddonid = PyString_FromString(m_addon->ID().c_str());
-  PyDict_SetItemString(moduleDictionary, "__xbmcaddonid__", pyaddonid);
+  PyDict_SetItemString(moduleDictionary, "__xbmcaddonid__",
+                       PyObjectPtr(PyUnicode_FromString(m_addon->ID().c_str())).get());
 
   ADDON::CAddonVersion version = m_addon->GetDependencyVersion("xbmc.python");
-  PyObject *pyxbmcapiversion = PyString_FromString(version.asString().c_str());
-  PyDict_SetItemString(moduleDictionary, "__xbmcapiversion__", pyxbmcapiversion);
+  PyDict_SetItemString(moduleDictionary, "__xbmcapiversion__",
+                       PyObjectPtr(PyUnicode_FromString(version.asString().c_str())).get());
 
-  PyObject *pyinvokerid = PyLong_FromLong(GetId());
-  PyDict_SetItemString(moduleDictionary, "__xbmcinvokerid__", pyinvokerid);
+  PyDict_SetItemString(moduleDictionary, "__xbmcinvokerid__", PyLong_FromLong(GetId()));
 
-  CLog::Log(LOGDEBUG, "CPythonInvoker(%d, %s): instantiating addon using automatically obtained id of \"%s\" dependent on version %s of the xbmc.python api",
+  CLog::Log(LOGDEBUG,
+            "CPythonInvoker(%i, %s): instantiating addon using automatically obtained id of \"%s\" "
+            "dependent on version %s of the xbmc.python api",
             GetId(), m_sourceFile.c_str(), m_addon->ID().c_str(), version.asString().c_str());
 }
 
@@ -637,53 +667,32 @@ void CPythonInvoker::onDeinitialization()
   XBMC_TRACE;
 }
 
-void CPythonInvoker::onError(const std::string &exceptionType /* = "" */, const std::string &exceptionValue /* = "" */, const std::string &exceptionTraceback /* = "" */)
+void CPythonInvoker::onError(const std::string& exceptionType /* = "" */,
+                             const std::string& exceptionValue /* = "" */,
+                             const std::string& exceptionTraceback /* = "" */)
 {
   CPyThreadState releaseGil;
   CSingleLock gc(CServiceBroker::GetWinSystem()->GetGfxContext());
 
-  CGUIDialogKaiToast *pDlgToast = dynamic_cast<CGUIDialogKaiToast*>(CServiceBroker::GetGUI()->GetWindowManager().GetWindow(WINDOW_DIALOG_KAI_TOAST));
+  CGUIDialogKaiToast* pDlgToast =
+      CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIDialogKaiToast>(
+          WINDOW_DIALOG_KAI_TOAST);
   if (pDlgToast != NULL)
   {
     std::string message;
     if (m_addon && !m_addon->Name().empty())
       message = StringUtils::Format(g_localizeStrings.Get(2102).c_str(), m_addon->Name().c_str());
-    else if (m_sourceFile == CSpecialProtocol::TranslatePath("special://profile/autoexec.py"))
-      message = StringUtils::Format(g_localizeStrings.Get(2102).c_str(), "autoexec.py");
     else
-       message = g_localizeStrings.Get(2103);
+      message = g_localizeStrings.Get(2103);
     pDlgToast->QueueNotification(CGUIDialogKaiToast::Error, message, g_localizeStrings.Get(2104));
   }
 }
 
-const char* CPythonInvoker::getInitializationScript() const
-{
-  return NULL;
-}
-
-void CPythonInvoker::initializeModules(const std::map<std::string, PythonModuleInitialization> &modules)
-{
-  for (std::map<std::string, PythonModuleInitialization>::const_iterator module = modules.begin(); module != modules.end(); ++module)
-  {
-    if (!initializeModule(module->second))
-      CLog::Log(LOGWARNING, "CPythonInvoker(%d, %s): unable to initialize python module \"%s\"",
-                GetId(), m_sourceFile.c_str(), module->first.c_str());
-  }
-}
-
-bool CPythonInvoker::initializeModule(PythonModuleInitialization module)
-{
-  if (module == NULL)
-    return false;
-
-  module();
-  return true;
-}
-
 void CPythonInvoker::getAddonModuleDeps(const ADDON::AddonPtr& addon, std::set<std::string>& paths)
 {
-  const std::vector<ADDON::DependencyInfo> &deps = addon->GetDependencies();
-  for (std::vector<ADDON::DependencyInfo>::const_iterator it = deps.begin(); it != deps.end(); ++it)
+  const std::vector<ADDON::DependencyInfo>& dependencies = addon->GetDependencies();
+  for (std::vector<ADDON::DependencyInfo>::const_iterator it = dependencies.begin();
+       it != dependencies.end(); ++it)
   {
     //Check if dependency is a module addon
     ADDON::AddonPtr dependency;
@@ -701,31 +710,8 @@ void CPythonInvoker::getAddonModuleDeps(const ADDON::AddonPtr& addon, std::set<s
   }
 }
 
-void CPythonInvoker::addPath(const std::string& path)
+void CPythonInvoker::PyObjectDeleter::operator()(PyObject* p) const
 {
-#if defined(TARGET_WINDOWS)
-  if (path.empty())
-    return;
-
-  std::string nativePath(path);
-  if (!g_charsetConverter.utf8ToSystem(nativePath, true))
-  {
-    CLog::Log(LOGERROR, "%s: can't convert UTF-8 path \"%s\" to system encoding", __FUNCTION__, path.c_str());
-    return;
-  }
-  addNativePath(nativePath);
-#else
-  addNativePath(path);
-#endif // defined(TARGET_WINDOWS)
-}
-
-void CPythonInvoker::addNativePath(const std::string& path)
-{
-  if (path.empty())
-    return;
-
-  if (!m_pythonPath.empty())
-    m_pythonPath += PY_PATH_SEP;
-
-  m_pythonPath += path;
+  assert(Py_REFCNT(p) == 2);
+  Py_DECREF(p);
 }

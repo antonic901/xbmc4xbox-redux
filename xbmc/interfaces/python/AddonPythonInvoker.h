@@ -16,8 +16,9 @@ public:
   explicit CAddonPythonInvoker(ILanguageInvocationHandler *invocationHandler);
   virtual ~CAddonPythonInvoker();
 
+  static void GlobalInitializeModules(void);
+
 protected:
   // overrides of CPythonInvoker
-  virtual std::map<std::string, PythonModuleInitialization> getModules() const;
   virtual const char* getInitializationScript() const;
 };

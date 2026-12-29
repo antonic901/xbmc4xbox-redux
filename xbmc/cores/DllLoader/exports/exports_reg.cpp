@@ -26,6 +26,7 @@ Export export_advapi32[] =
 {
   { "RegCloseKey",                -1, dllRegCloseKey,                NULL },
   { "RegOpenKeyExA",              -1, dllRegOpenKeyExA,              NULL },
+  { "RegOpenKeyExW",              -1, dllRegOpenKeyExW,              NULL },
   { "RegOpenKeyA",                -1, dllRegOpenKeyA,                NULL },
   { "RegSetValueA",               -1, dllRegSetValueA,               NULL },
   { "RegEnumKeyExA",              -1, dllRegEnumKeyExA,              NULL },
@@ -39,6 +40,7 @@ Export export_advapi32[] =
   { "RegQueryInfoKeyA",           -1, dllRegQueryInfoKeyA,           NULL },
   { "CryptAcquireContextA",       -1, dllCryptAcquireContextA,       NULL },
   { "CryptGenRandom",             -1, dllCryptGenRandom,             NULL },
+  { "BCryptGenRandom",            -1, dllBCryptGenRandom,            NULL },
   { "CryptReleaseContext",        -1, dllCryptReleaseContext,        NULL },
   { "RegQueryValueA",             -1, dllRegQueryValueA,             NULL },
   { NULL,                         -1, NULL,                          NULL }
