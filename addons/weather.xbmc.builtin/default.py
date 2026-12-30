@@ -1,6 +1,11 @@
-import sys, urllib, urllib2, xbmc, xbmcgui, xbmcaddon
+import sys
 import xml.etree.ElementTree as ET
-from urlparse import urlparse, parse_qs
+from urllib.parse import parse_qs, urlencode
+from urllib.request import Request, urlopen
+
+import xbmc
+import xbmcaddon
+import xbmcgui
 
 
 class WeatherError(Exception):
@@ -32,10 +37,10 @@ class WeatherAPI:
 
     def make_request(self, url):
         try:
-            request = urllib2.Request(url)
+            request = Request(url)
             request.add_header("User-Agent", "XBMC4Xbox/4.0")
-            response = urllib2.urlopen(request)
-            return response.read()
+            with urlopen(request) as response:
+                return response.read()
         except Exception as e:
             xbmc.log("Weather API: error when calling: {0}\n Error {1}".format(url, str(e)))
 
@@ -45,7 +50,7 @@ class WeatherAPI:
     def search_location(self, query):
         url = "{0}?{1}".format(
             self.api,
-            urllib.urlencode({"lang": "en", "startsWith": query}),
+            urlencode({"lang": "en", "startsWith": query}),
         )
 
         body = self.make_request(url)
@@ -108,7 +113,7 @@ def run(id, addon):
             )
     else:
         xbmcgui.Dialog().ok(
-            "Weather API (Internal Weather)", xbmc.getLocalizedString(284), "", ""
+            "Weather API (Internal Weather)", xbmc.getLocalizedString(284)
         )
         run(id, addon)
 
@@ -116,8 +121,7 @@ def run(id, addon):
 if __name__ == "__main__":
     addon = xbmcaddon.Addon()
 
-    parsed_query = urlparse("?" + sys.argv[1])
-    params = parse_qs(parsed_query.query)
+    params = parse_qs(sys.argv[1])
     id_param = params.get("id", [None])[0]
 
     run(id_param, addon)

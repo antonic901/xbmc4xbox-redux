@@ -2,7 +2,7 @@
 <addon id="metadata.programs.xbmc4gamers" name="XBMC4Gamers Scraper" version="1.0.0" provider-name="Nikola Antonic">
   <requires>
     <import addon="xbmc.metadata" version="2.1.0"/>
-    <import addon="xbmc.python" version="2.7.18"/>
+    <import addon="xbmc.python" version="3.0.0"/>
   </requires>
   <extension point="xbmc.metadata.scraper.programs" library="default.py"/>
   <extension point="xbmc.addon.metadata">

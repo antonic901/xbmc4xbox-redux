@@ -2,7 +2,7 @@ import sys, os, datetime
 import xml.etree.ElementTree as ET
 import xbmc, xbmcaddon, xbmcplugin, xbmcgui
 
-from urlparse import parse_qsl
+from urllib.parse import parse_qsl
 
 ID = xbmcaddon.Addon().getAddonInfo(u'id')
 
