@@ -12,11 +12,14 @@
 #include "ServiceBroker.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationVolumeHandling.h"
+#include "application/ApplicationXbox.h"
 #include "cores/IPlayer.h"
 #include "cores/VideoRenderers/RenderManager.h"
 #include "cores/playercorefactory/PlayerCoreFactory.h"
+#include "dialogs/GUIDialogBusy.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIWindowManager.h"
+#include "interfaces/python/XBPython.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/MediaSettings.h"
 #include "settings/SettingsComponent.h"
@@ -92,6 +95,21 @@ bool CApplicationPlayer::OpenFile(const CFileItem& item, const CPlayerOptions& o
     newPlayer = playerName;
   else
     newPlayer = factory.GetDefaultPlayer(item);
+
+#if defined(TARGET_XBOX)
+  if (!CServiceBroker::GetAppComponents().GetComponent<CApplicationXbox>()->HasMemoryUpgrade())
+  {
+    boost::shared_ptr<CEvent> unloaded = boost::make_shared<CEvent>(true);
+    CServiceBroker::GetXBPython().Finalize(unloaded);
+    // Keep processing script exits while the plug-in finishes after setResolvedUrl.
+    if (!CGUIDialogBusy::WaitOnEvent(*unloaded, 0, true) || !unloaded->Signaled())
+    {
+      if (!IsPlaying())
+        callback.OnPlayBackStopped();
+      return false;
+    }
+  }
+#endif
 
   // check if we need to close current player
   // VideoPlayer can open a new file while playing

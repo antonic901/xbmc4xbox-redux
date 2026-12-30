@@ -15,6 +15,7 @@
 #include "threads/Event.h"
 #include "threads/Thread.h"
 
+#include <boost/weak_ptr.hpp>
 #include <memory>
 #include <vector>
 
@@ -100,10 +101,15 @@ public:
 
   bool WaitForEvent(CEvent& hEvent, unsigned int milliseconds);
 
+#ifdef TARGET_XBOX
+  void Finalize(boost::shared_ptr<CEvent>& unloaded);
+#endif
+
 private:
-#ifdef _XBOX
+#ifdef TARGET_XBOX
   void Finalize();
 
+  boost::weak_ptr<CEvent> m_unloadEvent;
   unsigned int m_endtime;
   LibraryLoader* m_pDll;
 #endif
