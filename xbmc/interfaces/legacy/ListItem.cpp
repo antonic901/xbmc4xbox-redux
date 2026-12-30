@@ -13,6 +13,7 @@
 #include "Util.h"
 #include "music/tags/MusicInfoTag.h"
 #include "pictures/PictureInfoTag.h"
+#include "programs/ProgramInfoTag.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/SettingsComponent.h"
 #include "utils/StringUtils.h"
@@ -631,6 +632,52 @@ namespace XBMCAddon
               LOGWARNING,
               "Setting most music properties through ListItem.setInfo() is deprecated and might be "
               "removed in future Kodi versions. Please use the respective setter in InfoTagMusic.");
+        }
+      }
+      else if (StringUtils::CompareNoCase(type, "program") == 0)
+      {
+        CProgramInfoTag* programtag = item->GetProgramInfoTag();
+        const std::string& separator =
+            CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_programItemSeparator;
+        for (InfoLabelDict::const_iterator it = infoLabels.begin(); it != infoLabels.end(); ++it)
+        {
+          const String key = StringUtils::ToLower(it->first);
+          const InfoLabelValue& alt = it->second;
+          const String& value = alt.which() == first ? alt.former() : emptyString;
+
+          if (key == "mediatype")
+            programtag->SetType(value);
+          else if (key == "system")
+            programtag->SetSystem(value);
+          else if (key == "title")
+            programtag->SetTitle(value);
+          else if (key == "developer")
+            programtag->SetDeveloper(getStringArray(alt, key, value, separator));
+          else if (key == "publisher")
+            programtag->SetPublisher(getStringArray(alt, key, value, separator));
+          else if (key == "generalfeature")
+            programtag->SetGeneralFeature(getStringArray(alt, key, value, separator));
+          else if (key == "onlinefeature")
+            programtag->SetOnlineFeature(getStringArray(alt, key, value, separator));
+          else if (key == "esrb")
+            programtag->SetESRB(value);
+          else if (key == "genre")
+            programtag->SetGenre(getStringArray(alt, key, value, separator));
+          else if (key == "releasedate")
+            programtag->SetReleaseDateFromDBDate(value);
+          else if (key == "year")
+            programtag->SetYear(strtol(value.c_str(), NULL, 10));
+          else if (key == "rating")
+            programtag->SetRating(static_cast<float>(strtod(value.c_str(), NULL)));
+          else if (key == "platform")
+            programtag->SetPlatform(getStringArray(alt, key, value, separator));
+          else if (key == "exclusive")
+            programtag->SetExclusive(StringUtils::EqualsNoCase(value, "true") ||
+                                     StringUtils::EqualsNoCase(value, "yes") || value == "1");
+          else if (key == "overview")
+            programtag->SetPlot(value);
+          else if (key == "trailer")
+            programtag->SetTrailer(value);
         }
       }
       else if (StringUtils::CompareNoCase(type, "pictures") == 0)
