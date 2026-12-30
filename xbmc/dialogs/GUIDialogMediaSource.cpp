@@ -492,6 +492,13 @@ void CGUIDialogMediaSource::OnDeinitWindow(int nextWindowID)
 {
   CGUIDialog::OnDeinitWindow(nextWindowID);
 
+#ifdef TARGET_XBOX
+  // free the item layouts, they point to the list which is removed on close
+  // this doesn't happen if keepinmemory is enabled, as the list stays in memory
+  for (int i = 0; i < m_paths->Size(); ++i)
+    m_paths->Get(i)->FreeMemory(true);
+#endif
+
   // clear paths container
   CGUIMessage msg(GUI_MSG_LABEL_RESET, GetID(), CONTROL_PATH, 0);
   OnMessage(msg);
