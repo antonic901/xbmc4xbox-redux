@@ -102,7 +102,6 @@ public:
 
 private:
 #ifdef _XBOX
-  void UnloadExtensionLibs();
   void Finalize();
 
   unsigned int m_endtime;
@@ -122,8 +121,4 @@ private:
 
   // any global events that scripts should be using
   CEvent m_globalEvent;
-
-  // in order to finalize and unload the python library, need to save all the extension libraries that are
-  // loaded by it and unload them first (not done by finalize)
-  PythonExtensionLibraries m_extensions;
 };

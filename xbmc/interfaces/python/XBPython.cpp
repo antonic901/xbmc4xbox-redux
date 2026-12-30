@@ -452,19 +452,6 @@ bool FileExist(const char* strFile)
   return false;
 }
 
-void XBPython::UnloadExtensionLibs()
-{
-  CLog::Log(LOGDEBUG, "%s, clearing python extension libraries", __FUNCTION__);
-  CSingleLock lock(m_critSection);
-  PythonExtensionLibraries::iterator iter = m_extensions.begin();
-  while (iter != m_extensions.end())
-  {
-      DllLoaderContainer::ReleaseModule(*iter);
-      ++iter;
-  }
-  m_extensions.clear();
-}
-
 // Always called with the lock held on m_critSection
 void XBPython::Finalize()
 {
@@ -483,8 +470,6 @@ void XBPython::Finalize()
       PyEval_RestoreThread(curTs);
       Py_Finalize();
     }
-
-    UnloadExtensionLibs();
 
     // first free all dlls loaded by python, after that unload python (this is done by UnloadPythonDlls
     DllLoaderContainer::UnloadPythonDlls();
