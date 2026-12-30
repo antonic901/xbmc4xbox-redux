@@ -3,46 +3,46 @@
 def fanarttv_artistart(data):
     artistdata = {}
     extras = []
-    if u'artistbackground' in data:
+    if 'artistbackground' in data:
         fanart = []
-        for item in data[u'artistbackground']:
+        for item in data['artistbackground']:
             fanartdata = {}
-            fanartdata[u'image'] = item[u'url']
-            fanartdata[u'preview'] = item[u'url'].replace(u'/fanart/', u'/preview/')
-            fanartdata[u'aspect'] = u'fanart'
+            fanartdata['image'] = item['url'].replace('/fanart/', '/bigpreview/', 1)
+            fanartdata['preview'] = item['url'].replace('/fanart/', '/preview/', 1)
+            fanartdata['aspect'] = 'fanart'
             fanart.append(fanartdata)
-        artistdata[u'fanart'] = fanart
-    if u'artistthumb' in data:
+        artistdata['fanart'] = fanart
+    if 'artistthumb' in data:
         thumbs = []
-        for item in data[u'artistthumb']:
+        for item in data['artistthumb']:
             thumbdata = {}
-            thumbdata[u'image'] = item[u'url']
-            thumbdata[u'preview'] = item[u'url'].replace(u'/fanart/', u'/preview/')
-            thumbdata[u'aspect'] = u'thumb'
+            thumbdata['image'] = item['url'].replace('/fanart/', '/bigpreview/', 1)
+            thumbdata['preview'] = item['url'].replace('/fanart/', '/preview/', 1)
+            thumbdata['aspect'] = 'thumb'
             thumbs.append(thumbdata)
         if thumbs:
-            artistdata[u'thumb'] = thumbs
-    if u'musicbanner' in data:
-        for item in data[u'musicbanner']:
+            artistdata['thumb'] = thumbs
+    if 'musicbanner' in data:
+        for item in data['musicbanner']:
             extradata = {}
-            extradata[u'image'] = item[u'url']
-            extradata[u'preview'] = item[u'url'].replace(u'/fanart/', u'/preview/')
-            extradata[u'aspect'] = u'banner'
+            extradata['image'] = item['url']
+            extradata['preview'] = item['url'].replace('/fanart/', '/preview/')
+            extradata['aspect'] = 'banner'
             extras.append(extradata)
-    if u'hdmusiclogo' in data:
-        for item in data[u'hdmusiclogo']:
+    if 'hdmusiclogo' in data:
+        for item in data['hdmusiclogo']:
             extradata = {}
-            extradata[u'image'] = item[u'url']
-            extradata[u'preview'] = item[u'url'].replace(u'/fanart/', u'/preview/')
-            extradata[u'aspect'] = u'clearlogo'
+            extradata['image'] = item['url']
+            extradata['preview'] = item['url'].replace('/fanart/', '/preview/')
+            extradata['aspect'] = 'clearlogo'
             extras.append(extradata)
-    elif u'musiclogo' in data:
-        for item in data[u'musiclogo']:
+    elif 'musiclogo' in data:
+        for item in data['musiclogo']:
             extradata = {}
-            extradata[u'image'] = item[u'url']
-            extradata[u'preview'] = item[u'url'].replace(u'/fanart/', u'/preview/')
-            extradata[u'aspect'] = u'clearlogo'
+            extradata['image'] = item['url']
+            extradata['preview'] = item['url'].replace('/fanart/', '/preview/')
+            extradata['aspect'] = 'clearlogo'
             extras.append(extradata)
     if extras:
-        artistdata[u'extras'] = extras
+        artistdata['extras'] = extras
     return artistdata

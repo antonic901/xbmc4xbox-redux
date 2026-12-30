@@ -15,8 +15,8 @@
 			<RegExp input="" output="" dest="13">
 				<expression />
 			</RegExp>
-			<RegExp input="$$1" output="&lt;thumb aspect=&quot;thumb&quot; preview=&quot;\1/preview&quot;&gt;\1&lt;/thumb&gt;" dest="13">
-				<expression repeat="yes">strArtistThumb\d?&quot;:&quot;([^&quot;]*)</expression>
+			<RegExp input="$$1" output="&lt;thumb aspect=&quot;thumb&quot; preview=&quot;\1/small&quot;&gt;\1/medium&lt;/thumb&gt;" dest="13">
+				<expression repeat="yes">strArtistThumb\d?&quot;:&quot;([^&quot;]+)</expression>
 			</RegExp>
 			<expression noclean="1" />
 		</RegExp>
@@ -40,8 +40,8 @@
 			<RegExp input="" output="" dest="14">
 				<expression />
 			</RegExp>
-			<RegExp input="$$1" output="&lt;thumb preview=&quot;\1/preview&quot;&gt;\1&lt;/thumb&gt;" dest="14">
-				<expression repeat="yes">strArtistFanart\d?&quot;:&quot;([^&quot;]*)</expression>
+			<RegExp input="$$1" output="&lt;thumb preview=&quot;\1/small&quot;&gt;\1/medium&lt;/thumb&gt;" dest="14">
+				<expression repeat="yes">strArtistFanart\d?&quot;:&quot;([^&quot;]+)</expression>
 			</RegExp>
 			<RegExp input="$$14" output="\1" dest="13">
 				<expression noclean="1">(.+)</expression>
@@ -124,8 +124,8 @@
 			<RegExp input="" output="" dest="14">
 				<expression />
 			</RegExp>
-			<RegExp input="$$1" output="&lt;thumb aspect=&quot;landscape&quot; preview=&quot;\1/preview&quot;&gt;\1&lt;/thumb&gt;" dest="14">
-				<expression repeat="yes">strArtistWideThumb\d?&quot;:&quot;([^&quot;]*)</expression>
+			<RegExp input="$$1" output="&lt;thumb aspect=&quot;landscape&quot; preview=&quot;\1/small&quot;&gt;\1/medium&lt;/thumb&gt;" dest="14">
+				<expression repeat="yes">strArtistWideThumb\d?&quot;:&quot;([^&quot;]+)</expression>
 			</RegExp>
 			<RegExp input="$$14" output="\1" dest="13">
 				<expression noclean="1">(.+)</expression>
@@ -680,8 +680,8 @@
 	</GetTADBAlbumThumbsByMBID>
 	<ParseTADBAlbumThumbs dest="5">
 		<RegExp input="$$2" output="&lt;details&gt;\1&lt;/details&gt;" dest="5">
-			<RegExp input="$$1" output="&lt;thumb aspect=&quot;thumb&quot; preview=&quot;\1/preview&quot;&gt;\1&lt;/thumb&gt;" dest="2">
-				<expression repeat="yes">strAlbumThumb\d?&quot;:&quot;([^&quot;]*)</expression>
+			<RegExp input="$$1" output="&lt;thumb aspect=&quot;thumb&quot; preview=&quot;\1/small&quot;&gt;\1/medium&lt;/thumb&gt;" dest="2">
+				<expression repeat="yes">strAlbumThumb\d?&quot;:&quot;([^&quot;]+)</expression>
 			</RegExp>
 			<expression noclean="1" />
 		</RegExp>

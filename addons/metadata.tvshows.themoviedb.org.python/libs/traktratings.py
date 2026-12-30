@@ -16,43 +16,51 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 # pylint: disable=missing-docstring
 
-u"""Functions to interact with Trakt API"""
+"""Functions to interact with Trakt API"""
 
 from __future__ import absolute_import, unicode_literals
 
 from . import api_utils, settings
-from .utils import logger
 try:
     from typing import Text, Optional, Union, List, Dict, Any  # pylint: disable=unused-import
-    InfoType = Dict[Text, Any]  # pylint: disable=invalid-name
 except ImportError:
     pass
 
 
 HEADERS = (
-    (u'User-Agent', u'Kodi TV Show scraper by Team Kodi; contact pkscout@kodi.tv'),
-    (u'Accept', u'application/json'),
-    (u'trakt-api-key', settings.TRAKT_CLOWNCAR),
-    (u'trakt-api-version', u'2'),
-    (u'Content-Type', u'application/json'),
+    ('User-Agent', 'Kodi TV Show scraper by Team Kodi; contact pkscout@kodi.tv'),
+    ('Accept', 'application/json'),
+    ('trakt-api-key', settings.TRAKT_CLOWNCAR),
+    ('trakt-api-version', '2'),
+    ('Content-Type', 'application/json'),
 )
 api_utils.set_headers(dict(HEADERS))
 
-SHOW_URL = u'https://api.trakt.tv/shows/{}'
-EP_URL = SHOW_URL + u'/seasons/{}/episodes/{}/ratings'
+SHOW_URL = 'https://api.trakt.tv/shows/{}'
+EP_URL = SHOW_URL + '/seasons/{}/episodes/{}/ratings'
 
 
 def get_details(imdb_id, season=None, episode=None):
+    # type: (Text, Text, Text) -> Dict
+    """
+    get the Trakt ratings
+
+    :param imdb_id:
+    :param season:
+    :param episode:
+    :return: trackt ratings
+    """
     result = {}
     if season and episode:
         url = EP_URL.format(imdb_id, season, episode)
         params = None
     else:
         url = SHOW_URL.format(imdb_id)
-        params = {u'extended': u'full'}
-    resp = api_utils.load_info(url, params=params, default={}, verboselog=settings.VERBOSELOG)
-    rating =resp.get(u'rating')
-    votes = resp.get(u'votes')
+        params = {'extended': 'full'}
+    resp = api_utils.load_info(
+        url, params=params, default={}, verboselog=settings.VERBOSELOG)
+    rating = resp.get('rating')
+    votes = resp.get('votes')
     if votes and rating:
-        result[u'ratings'] = {u'trakt': {u'votes': votes, u'rating': rating}}
+        result['ratings'] = {'trakt': {'votes': votes, 'rating': rating}}
     return result

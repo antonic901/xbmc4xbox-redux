@@ -1,46 +1,45 @@
 # -*- coding: utf-8 -*-
-from __future__ import absolute_import
 import difflib
 
 def discogs_artistfind(data, artist):
     artists = []
-    for item in data.get(u'results',[]):
+    for item in data.get('results',[]):
         artistdata = {}
-        artistdata[u'artist'] = item[u'title']
+        artistdata['artist'] = item['title']
         # filter inaccurate results
-        match = difflib.SequenceMatcher(None, artist.lower(), item[u'title'].lower()).ratio()
+        match = difflib.SequenceMatcher(None, artist.lower(), item['title'].lower()).ratio()
         score = round(match, 2)
         if score > 0.90:
-            artistdata[u'thumb'] = item[u'thumb']
-            artistdata[u'genre'] = u''
-            artistdata[u'born'] = u''
-            artistdata[u'dcid'] = item[u'id']
+            artistdata['thumb'] = item['thumb']
+            artistdata['genre'] = ''
+            artistdata['born'] = ''
+            artistdata['dcid'] = item['id']
             # discogs does not provide relevance, use our own
-            artistdata[u'relevance'] = unicode(score)
+            artistdata['relevance'] = str(score)
             artists.append(artistdata)
     return artists
 
 def discogs_artistdetails(data):
     artistdata = {}
-    artistdata[u'artist'] = data[u'name']
-    artistdata[u'biography'] = data[u'profile']
-    if u'images' in data:
+    artistdata['artist'] = data['name']
+    artistdata['biography'] = data['profile']
+    if 'images' in data:
         thumbs = []
-        for item in data[u'images']:
+        for item in data['images']:
             thumbdata = {}
-            thumbdata[u'image'] = item[u'uri']
-            thumbdata[u'preview'] = item[u'uri150']
-            thumbdata[u'aspect'] = u'thumb'
+            thumbdata['image'] = item['uri150'] if item.get('width', 0) > 780 else item['uri']
+            thumbdata['preview'] = item['uri150']
+            thumbdata['aspect'] = 'thumb'
             thumbs.append(thumbdata)
-        artistdata[u'thumb'] = thumbs
+        artistdata['thumb'] = thumbs
     return artistdata
 
 def discogs_artistalbums(data):
     albums = []
-    for item in data[u'releases']:
-        if item[u'role'] == u'Main':
+    for item in data['releases']:
+        if item['role'] == 'Main':
             albumdata = {}
-            albumdata[u'title'] = item[u'title']
-            albumdata[u'year'] = unicode(item.get(u'year', u''))
+            albumdata['title'] = item['title']
+            albumdata['year'] = str(item.get('year', ''))
             albums.append(albumdata)
     return albums

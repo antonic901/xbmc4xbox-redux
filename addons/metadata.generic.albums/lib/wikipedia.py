@@ -1,10 +1,9 @@
 # -*- coding: utf-8 -*-
-from __future__ import absolute_import
 import re
 
 def wikipedia_albumdetails(data):
     albumdata = {}
     # check in case musicbrainz did not provide a direct link
-    if u'extract' in data[u'query'][u'pages'][0] and not data[u'query'][u'pages'][0][u'extract'].endswith(u'may refer to:'):
-        albumdata[u'description'] = re.sub(u'\n\n\n== .*? ==\n', u' ', data[u'query'][u'pages'][0][u'extract'])
+    if 'extract' in data['query']['pages'][0] and not data['query']['pages'][0]['extract'].endswith('may refer to:'):
+        albumdata['description'] = re.sub('\n\n\n== .*? ==\n', ' ', data['query']['pages'][0]['extract'])
     return albumdata

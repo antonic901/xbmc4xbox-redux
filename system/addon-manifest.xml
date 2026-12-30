@@ -4,15 +4,16 @@
   <addon>kodi.binary.instance.screensaver</addon>
   <addon>kodi.binary.instance.visualization</addon>
   <addon>kodi.resource</addon>
-  <addon>metadata.albums.theaudiodb.com</addon>
-  <addon>metadata.artists.theaudiodb.com</addon>
+  <addon>metadata.album.universal</addon>
+  <addon>metadata.artists.universal</addon>
+  <addon>metadata.common.allmusic.com</addon>
   <addon>metadata.common.fanart.tv</addon>
+  <addon>metadata.common.musicbrainz.org</addon>
   <addon>metadata.common.theaudiodb.com</addon>
   <addon>metadata.common.themoviedb.org</addon>
   <addon>metadata.generic.albums</addon>
   <addon>metadata.generic.artists</addon>
   <addon>metadata.local</addon>
-  <addon>metadata.musicvideos.theaudiodb.com</addon>
   <addon>metadata.movies.themoviedb.org</addon>
   <addon>metadata.themoviedb.org.python</addon>
   <addon>metadata.tvshows.themoviedb.org</addon>

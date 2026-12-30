@@ -370,7 +370,7 @@
 			<RegExp input="$$1" output="\1" dest="7">
 				<expression clear="yes" noclean="1">"cast":\[([^\]]+)\]</expression>
 			</RegExp>
-			<RegExp input="$$7" output="&lt;actor&gt;&lt;name&gt;\1&lt;/name&gt;&lt;role&gt;\3&lt;/role&gt;&lt;order&gt;\4&lt;/order&gt;&lt;thumb&gt;$$20original\2&lt;/thumb&gt;&lt;/actor&gt;" dest="2">
+			<RegExp input="$$7" output="&lt;actor&gt;&lt;name&gt;\1&lt;/name&gt;&lt;role&gt;\3&lt;/role&gt;&lt;order&gt;\4&lt;/order&gt;&lt;thumb&gt;$$20w185\2&lt;/thumb&gt;&lt;/actor&gt;" dest="2">
 				<expression clear="yes" repeat="yes" fixchars="1,2">Acting","name":"([^"]*)","original_name":"[^"]*","popularity":[^"]*"profile_path":"([^"]*)","character":"((?:[^"]|(?&lt;=\\)")*)","credit_id":"[^"]*","order":([0-9]*)}</expression>
 			</RegExp>
 			<RegExp input="$$1" output="\1" dest="1">
@@ -379,10 +379,10 @@
 			<RegExp input="$$1" output="\1" dest="7">
 				<expression clear="yes" noclean="1">"guest_stars":\[([^\]]+)\]</expression>
 			</RegExp>
-			<RegExp input="$$7" output="&lt;actor&gt;&lt;name&gt;\3&lt;/name&gt;&lt;role&gt;\2&lt;/role&gt;&lt;order&gt;\1&lt;/order&gt;&lt;thumb&gt;$$20original\4&lt;/thumb&gt;&lt;/actor&gt;" dest="2+">
+			<RegExp input="$$7" output="&lt;actor&gt;&lt;name&gt;\3&lt;/name&gt;&lt;role&gt;\2&lt;/role&gt;&lt;order&gt;\1&lt;/order&gt;&lt;thumb&gt;$$20w185\4&lt;/thumb&gt;&lt;/actor&gt;" dest="2+">
 				<expression repeat="yes" fixchars="1,2">"credit_id":"[^"]*","order":([0-9]*),"character":"((?:[^"]|(?&lt;=\\)")*)","adult"[^"]*"gender"[^"]*"id[^"]*"[^"]*"known_for_department"[^"]*"Acting","name":"([^"]*)","original_name":"[^"]*","popularity":[^"]*"profile_path":"([^"]*)"</expression>
 			</RegExp>
-			<RegExp input="$$7" output="&lt;actor&gt;&lt;name&gt;\3&lt;/name&gt;&lt;role&gt;\1&lt;/role&gt;&lt;order&gt;\2&lt;/order&gt;&lt;thumb&gt;$$20original\4&lt;/thumb&gt;&lt;/actor&gt;" dest="2+">
+			<RegExp input="$$7" output="&lt;actor&gt;&lt;name&gt;\3&lt;/name&gt;&lt;role&gt;\1&lt;/role&gt;&lt;order&gt;\2&lt;/order&gt;&lt;thumb&gt;$$20w185\4&lt;/thumb&gt;&lt;/actor&gt;" dest="2+">
 				<expression repeat="yes" fixchars="1,2">"character":"((?:[^"]|(?&lt;=\\)")*)","credit_id":"[^"]*","order":([0-9]*),"adult"[^"]*"gender"[^"]*"id[^"]*"[^"]*"known_for_department"[^"]*"Acting","name":"([^"]*)","original_name":"[^"]*","popularity":[^"]*"profile_path":"([^"]*)"</expression>
 			</RegExp>
 			<RegExp input="$$7" output="&lt;actor&gt;&lt;name&gt;\3&lt;/name&gt;&lt;role&gt;\2&lt;/role&gt;&lt;order&gt;\1&lt;/order&gt;&lt;/actor&gt;" dest="2+">
@@ -411,10 +411,10 @@
 			<RegExp conditional="tmdbart" input="$$1" output="\1" dest="7">
 				<expression>"posters":\[([^\]]*)\]</expression>
 			</RegExp>
-			<RegExp input="$$7" output="&lt;thumb aspect=&quot;poster&quot; preview=&quot;$$20w500\1&quot;&gt;$$20w500\1&lt;/thumb&gt;" dest="5+">
+			<RegExp input="$$7" output="&lt;thumb aspect=&quot;poster&quot; preview=&quot;$$20w342\1&quot;&gt;$$20w342\1&lt;/thumb&gt;" dest="5+">
 				<expression clear="yes" repeat="yes">"height":[0-9]+,"iso_3166_1":"[A-Za-z]+","iso_639_1":"en","file_path":"([^"]*)"</expression>
 			</RegExp>
-			<RegExp input="$$7" output="&lt;thumb aspect=&quot;poster&quot; preview=&quot;$$20w500\1&quot;&gt;$$20w500\1&lt;/thumb&gt;" dest="5+">
+			<RegExp input="$$7" output="&lt;thumb aspect=&quot;poster&quot; preview=&quot;$$20w342\1&quot;&gt;$$20w342\1&lt;/thumb&gt;" dest="5+">
 				<expression repeat="yes">"height":[0-9]+,"iso_3166_1":"[A-Za-z]+","iso_639_1":"en","file_path":"([^"]*)"</expression>
 			</RegExp>
 			<RegExp conditional="tmdbart" input="$$8" output="&lt;fanart url=&quot;$$20&quot; &gt;\1&lt;/fanart&gt;" dest="5+">
@@ -460,10 +460,10 @@
 			<RegExp input="$$1" output="\1" dest="7">
 				<expression clear="yes">"posters":\[([^\]]*)\]</expression>
 			</RegExp>
-			<RegExp input="$$7" output="&lt;thumb aspect=&quot;poster&quot; type=&quot;season&quot; season=&quot;$$10&quot; preview=&quot;$$20w500\1&quot;&gt;$$20w500\1&lt;/thumb&gt;" dest="5">
+			<RegExp input="$$7" output="&lt;thumb aspect=&quot;poster&quot; type=&quot;season&quot; season=&quot;$$10&quot; preview=&quot;$$20w342\1&quot;&gt;$$20w342\1&lt;/thumb&gt;" dest="5">
 				<expression clear="yes" repeat="yes">"height":[0-9]+,"iso_3166_1":"[A-Za-z]+","iso_639_1":"en","file_path":"([^"]*)"</expression>
 			</RegExp>
-			<RegExp input="$$7" output="&lt;thumb aspect=&quot;poster&quot; type=&quot;season&quot; season=&quot;$$10&quot; preview=&quot;$$20w500\1&quot;&gt;$$20w500\1&lt;/thumb&gt;" dest="5+">
+			<RegExp input="$$7" output="&lt;thumb aspect=&quot;poster&quot; type=&quot;season&quot; season=&quot;$$10&quot; preview=&quot;$$20w342\1&quot;&gt;$$20w342\1&lt;/thumb&gt;" dest="5+">
 				<expression repeat="yes">"height":[0-9]+,"iso_3166_1":"[A-Za-z]+","iso_639_1":"en","file_path":"([^"]*)"</expression>
 			</RegExp>
 			<expression noclean="1" />
