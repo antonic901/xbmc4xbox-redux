@@ -424,7 +424,7 @@ bool CApplication::InitWindow(RESOLUTION res)
     return false;
   }
   // set GUI res and force the clear of the screen
-  CServiceBroker::GetWinSystem()->GetGfxContext().SetVideoResolution(res, TRUE, true);
+  CServiceBroker::GetWinSystem()->GetGfxContext().SetVideoResolution(res, true);
   return true;
 }
 
@@ -1194,7 +1194,7 @@ void CApplication::OnApplicationMessage(ThreadMessage* pMsg)
   }
 
   case TMSG_SETVIDEORESOLUTION:
-    CServiceBroker::GetWinSystem()->GetGfxContext().SetVideoResolution(static_cast<RESOLUTION>(pMsg->param1), pMsg->strParam == "true" ? TRUE : FALSE, pMsg->param2 == 1);
+    CServiceBroker::GetWinSystem()->GetGfxContext().SetVideoResolution(static_cast<RESOLUTION>(pMsg->param1), pMsg->param2 == 1);
     break;
 
   case TMSG_EXECUTE_SCRIPT:

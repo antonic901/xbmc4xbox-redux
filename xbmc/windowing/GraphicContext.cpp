@@ -30,9 +30,6 @@
 #include "settings/SettingsComponent.h"
 #ifdef HAS_XBOX_D3D
  #include "xgraphics.h"
- #define D3D_CLEAR_STENCIL D3DCLEAR_STENCIL
-#else
- #define D3D_CLEAR_STENCIL 0x0l
 #endif
 #include "addons/Skin.h"
 #include "TextureManager.h"
@@ -452,19 +449,19 @@ void CGraphicContext::GetAllowedResolutions(vector<RESOLUTION> &res, bool bAllow
 }
 
 // call SetVideoResolutionInternal and ensure its done from mainthread
-void CGraphicContext::SetVideoResolution(RESOLUTION res, BOOL NeedZ, bool forceClear /* = false */)
+void CGraphicContext::SetVideoResolution(RESOLUTION res, bool forceClear /* = false */)
 {
   if (CServiceBroker::GetAppMessenger()->IsProcessThread())
   {
-    SetVideoResolutionInternal(res, NeedZ, forceClear);
+    SetVideoResolutionInternal(res, forceClear);
   }
   else
   {
-    CServiceBroker::GetAppMessenger()->SendMsg(TMSG_SETVIDEORESOLUTION, res, forceClear ? 1 : 0, NULL, NeedZ ? "true" : "false");
+    CServiceBroker::GetAppMessenger()->SendMsg(TMSG_SETVIDEORESOLUTION, res, forceClear ? 1 : 0);
   }
 }
 
-void CGraphicContext::SetVideoResolutionInternal(RESOLUTION res, BOOL NeedZ, bool forceClear)
+void CGraphicContext::SetVideoResolutionInternal(RESOLUTION res, bool forceClear)
 {
   if (res == RES_AUTORES)
   {
@@ -501,12 +498,6 @@ void CGraphicContext::SetVideoResolutionInternal(RESOLUTION res, BOOL NeedZ, boo
     NeedReset = true;
   }
 
-
-  if (NeedZ != m_pd3dParams->EnableAutoDepthStencil)
-  {
-    m_pd3dParams->EnableAutoDepthStencil = NeedZ;
-    NeedReset = true;
-  }
   if (m_Resolution != res)
   {
     NeedReset = true;
@@ -548,7 +539,7 @@ void CGraphicContext::SetVideoResolutionInternal(RESOLUTION res, BOOL NeedZ, boo
     /* need to clear and preset, otherwise flicker filters won't take effect */
     if (NeedReset || forceClear)
     {
-      m_pd3dDevice->Clear( 0L, NULL, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER | D3D_CLEAR_STENCIL, 0x00010001, 1.0f, 0L );
+      m_pd3dDevice->Clear( 0L, NULL, D3DCLEAR_TARGET, 0x00010001, 1.0f, 0L );
       m_pd3dDevice->Present( NULL, NULL, NULL, NULL );
     }
 
@@ -744,10 +735,7 @@ void CGraphicContext::Clear(UTILS::COLOR::Color color)
   d3dRect.y2 = MathUtils::round_int(m_scissors.y2);
 
   // Not trying to clear the zbuffer when there is none is 7 fps faster (pal resolution)
-  if ((!m_pd3dParams) || (m_pd3dParams->EnableAutoDepthStencil == TRUE))
-    m_pd3dDevice->Clear(1L, &d3dRect, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER | D3D_CLEAR_STENCIL, color, 1.0f, 0L);
-  else
-    m_pd3dDevice->Clear(1L, &d3dRect, D3DCLEAR_TARGET, color, 1.0f, 0L);
+  m_pd3dDevice->Clear(1L, &d3dRect, D3DCLEAR_TARGET, color, 1.0f, 0L);
 }
 
 void CGraphicContext::CaptureStateBlock()

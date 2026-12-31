@@ -95,7 +95,7 @@ public:
   void SetCalibrating(bool bOnOff);
   void GetAllowedResolutions(std::vector<RESOLUTION> &res, bool bAllowPAL60 = false);
   bool IsValidResolution(RESOLUTION res);
-  void SetVideoResolution(RESOLUTION res, BOOL NeedZ = FALSE, bool forceClear = false);
+  void SetVideoResolution(RESOLUTION res, bool forceClear = false);
   RESOLUTION GetVideoResolution() const;
   void SetScreenFilters(bool useFullScreenFilters);
   void ResetOverscan(RESOLUTION res, OVERSCAN &overscan);
@@ -248,7 +248,7 @@ private:
   void UpdateCameraPosition(const CPoint &camera);
   // this method is indirectly called by the public SetVideoResolution
   // it only works when called from mainthread (thats what SetVideoResolution ensures)
-  void SetVideoResolutionInternal(RESOLUTION res, BOOL NeedZ, bool forceClear);
+  void SetVideoResolutionInternal(RESOLUTION res, bool forceClear);
   RESOLUTION_INFO m_windowResolution;
   std::stack<CPoint> m_cameras;
   std::stack<CPoint> m_origins;

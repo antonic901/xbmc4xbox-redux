@@ -112,7 +112,7 @@ bool CGUIWindowSettingsScreenCalibration::OnAction(const CAction& action)
       // choose the next resolution in our list
       {
         m_iCurRes = (m_iCurRes + 1) % m_Res.size();
-        CServiceBroker::GetWinSystem()->GetGfxContext().SetVideoResolution(m_Res[m_iCurRes], false);
+        CServiceBroker::GetWinSystem()->GetGfxContext().SetVideoResolution(m_Res[m_iCurRes]);
         ResetControls();
         // Send GUI_MSG_WINDOW_RESIZE to rescale font size/aspect for label controls
         CServiceBroker::GetGUI()->GetWindowManager().SendMessage(
@@ -155,7 +155,7 @@ bool CGUIWindowSettingsScreenCalibration::OnMessage(CGUIMessage& message)
       CServiceBroker::GetWinSystem()->GetGfxContext().SetCalibrating(false);
       // reset our screen resolution to what it was initially
       CServiceBroker::GetWinSystem()->GetGfxContext().SetVideoResolution(
-          CDisplaySettings::GetInstance().GetCurrentResolution(), TRUE);
+          CDisplaySettings::GetInstance().GetCurrentResolution());
 #ifdef HAS_XBOX_D3D
       // Inform the player so we can update the resolution
       g_renderManager.Update(false);

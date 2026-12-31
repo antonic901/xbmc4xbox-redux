@@ -191,7 +191,7 @@ bool CDisplaySettings::OnSettingChanging(const boost::shared_ptr<const CSetting>
     RESOLUTION newRes = (RESOLUTION)boost::static_pointer_cast<const CSettingInt>(setting)->GetValue();
 
     SetCurrentResolution(newRes, false);
-    CServiceBroker::GetWinSystem()->GetGfxContext().SetVideoResolution(newRes, false);
+    CServiceBroker::GetWinSystem()->GetGfxContext().SetVideoResolution(newRes);
 
     // check if the old or the new resolution was/is windowed
     // in which case we don't show any prompt to the user
@@ -211,7 +211,7 @@ bool CDisplaySettings::OnSettingChanging(const boost::shared_ptr<const CSetting>
     }
   }
   else if (settingId == CSettings::SETTING_VIDEOSCREEN_FLICKERFILTER || settingId == CSettings::SETTING_VIDEOSCREEN_SOFTEN)
-    CServiceBroker::GetWinSystem()->GetGfxContext().SetVideoResolution(CDisplaySettings::GetInstance().GetCurrentResolution(), TRUE);
+    CServiceBroker::GetWinSystem()->GetGfxContext().SetVideoResolution(CDisplaySettings::GetInstance().GetCurrentResolution());
   else if (StringUtils::StartsWith(settingId, "videooutput."))
   {
     if (settingId == CSettings::SETTING_VIDEOSCREEN_ASPECT)

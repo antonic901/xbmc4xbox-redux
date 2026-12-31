@@ -536,7 +536,7 @@ bool CGUIWindowFullScreen::OnMessage(CGUIMessage& message)
       CServiceBroker::GetWinSystem()->GetGfxContext().SetFullScreenVideo(true);
 #ifdef HAS_VIDEO_PLAYBACK
       RESOLUTION res = g_renderManager.GetResolution();
-      CServiceBroker::GetWinSystem()->GetGfxContext().SetVideoResolution(res, false, false);
+      CServiceBroker::GetWinSystem()->GetGfxContext().SetVideoResolution(res);
 #endif
       lock.Leave();
 
@@ -582,7 +582,7 @@ bool CGUIWindowFullScreen::OnMessage(CGUIMessage& message)
       CSingleLock lock (CServiceBroker::GetWinSystem()->GetGfxContext());
       CUtil::RestoreBrightnessContrastGamma();
       CServiceBroker::GetWinSystem()->GetGfxContext().SetFullScreenVideo(false);
-      CServiceBroker::GetWinSystem()->GetGfxContext().SetVideoResolution(CDisplaySettings::GetInstance().GetCurrentResolution(), TRUE);
+      CServiceBroker::GetWinSystem()->GetGfxContext().SetVideoResolution(CDisplaySettings::GetInstance().GetCurrentResolution());
       lock.Leave();
 
 #ifdef HAS_VIDEO_PLAYBACK
