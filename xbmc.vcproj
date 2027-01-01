@@ -6386,6 +6386,12 @@ bundler xbelogo\saveimage.rdf -o xbelogo\saveimage.xbx
 					RelativePath=".\xbmc\guilib\GUIFontTTF.h">
 				</File>
 				<File
+					RelativePath=".\xbmc\guilib\GUIFontTTFDX8.cpp">
+				</File>
+				<File
+					RelativePath=".\xbmc\guilib\GUIFontTTFDX8.h">
+				</File>
+				<File
 					RelativePath=".\xbmc\guilib\GUIImage.cpp">
 				</File>
 				<File

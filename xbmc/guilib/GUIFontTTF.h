@@ -12,7 +12,7 @@
 #include "utils/ColorUtils.h"
 #include "utils/Geometry.h"
 
-#include <memory>
+#include <boost/move/unique_ptr.hpp>
 #include <stdint.h>
 #include <string>
 #include <vector>
@@ -21,6 +21,7 @@
 #include FT_FREETYPE_H
 
 class CGraphicContext;
+class CTexture;
 
 struct FT_FaceRec_;
 struct FT_LibraryRec_;
@@ -116,17 +117,19 @@ protected:
                        bool roundX);
   void ClearCharacterCache();
 
+  virtual boost::movelib::unique_ptr<CTexture> ReallocTexture(unsigned int& newHeight) = 0;
   virtual bool CopyCharToTexture(FT_BitmapGlyph bitGlyph,
                                  unsigned int x1,
                                  unsigned int y1,
                                  unsigned int x2,
-                                 unsigned int y2);
+                                 unsigned int y2) = 0;
 
   // modifying glyphs
   void SetGlyphStrength(FT_GlyphSlot slot, int glyphStrength);
   static void ObliqueGlyph(FT_GlyphSlot slot);
 
-  LPDIRECT3DTEXTURE8 m_texture; // texture that holds our rendered characters (8bit alpha only)
+  boost::movelib::unique_ptr<CTexture>
+      m_texture; // texture that holds our rendered characters (8bit alpha only)
 
   unsigned int m_textureWidth; // width of our texture
   unsigned int m_textureHeight; // height of our texture
@@ -165,13 +168,16 @@ protected:
 
   const std::string m_fontIdent;
 
-  int m_numCharactersRendered;
-
 private:
   float GetTabSpaceLength();
 
-  virtual bool FirstBegin();
-  virtual void LastEnd();
+  virtual bool FirstBegin() = 0;
+  virtual void Draw(const float* x,
+                    const float* y,
+                    const float* z,
+                    const CRect& texture,
+                    UTILS::COLOR::Color color) = 0;
+  virtual void LastEnd() = 0;
   CGUIFontTTF(const CGUIFontTTF&);
   CGUIFontTTF& operator=(const CGUIFontTTF&);
   int m_referenceCount;

@@ -48,7 +48,6 @@ namespace
 const int VERTEX_PER_GLYPH = 4; // number of vertex for each glyph
 const int CHARS_PER_TEXTURE_LINE = 20; // number characters to cache per texture line
 const int MAX_TRANSLATED_VERTEX = 32; // max number of structs CTranslatedVertices expect to use
-const int MAX_GLYPHS_PER_TEXT_LINE = 1024; // max number of glyphs per text line expect to use
 const unsigned int SPACING_BETWEEN_CHARACTERS_IN_TEXTURE = 1;
 const int CHAR_CHUNK = 64; // 64 chars allocated at a time (2048 bytes)
 const int GLYPH_STRENGTH_BOLD = 24;
@@ -188,11 +187,9 @@ CGUIFontTTF::CGUIFontTTF(const std::string& fontIdent)
     m_originY(0.0f),
     m_textureScaleX(0.0f),
     m_textureScaleY(0.0f),
-    m_numCharactersRendered(0),
     m_referenceCount(0)
 {
   memset(m_charquick, 0, sizeof(m_charquick));
-  m_texture = NULL;
   m_face = NULL;
   m_stroker = NULL;
 }
@@ -218,7 +215,7 @@ void CGUIFontTTF::RemoveReference()
 
 void CGUIFontTTF::ClearCharacterCache()
 {
-  SAFE_RELEASE(m_texture);
+  m_texture.reset();
   m_char.clear();
   m_char.reserve(CHAR_CHUNK);
   memset(m_charquick, 0, sizeof(m_charquick));
@@ -226,11 +223,12 @@ void CGUIFontTTF::ClearCharacterCache()
   m_posX = m_textureWidth;
   m_posY = -static_cast<int>(GetTextureLineHeight());
   m_textureHeight = 0;
+  m_maxFontHeight = 0;
 }
 
 void CGUIFontTTF::Clear()
 {
-  SAFE_RELEASE(m_texture);
+  m_texture.reset();
   memset(m_charquick, 0, sizeof(m_charquick));
   m_posX = 0;
   m_posY = 0;
@@ -303,7 +301,7 @@ bool CGUIFontTTF::Load(
 
   m_height = height;
 
-  SAFE_RELEASE(m_texture);
+  m_texture.reset();
 
   m_textureHeight = 0;
   m_textureWidth = ((m_cellHeight * CHARS_PER_TEXTURE_LINE) & ~63) + 64;
@@ -735,6 +733,7 @@ CGUIFontTTF::Character* CGUIFontTTF::GetCharacter(character_t chr, FT_UInt glyph
     if (!CacheCharacter(glyphIndex, style, &m_char[0]))
     {
       CLog::Log(LOGERROR, "Unable to cache character (out of memory?)");
+      m_char.clear();
       if (nestedBeginCount)
         Begin();
       m_nestedBeginCount = nestedBeginCount;
@@ -827,39 +826,14 @@ bool CGUIFontTTF::CacheCharacter(FT_UInt glyphIndex, uint32_t style, Character* 
           return false;
         }
 
-        LPDIRECT3DDEVICE8 m_pD3DDevice = CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice();
-        LPDIRECT3DTEXTURE8 newTexture;
-        if (D3D_OK != D3DXCreateTexture(m_pD3DDevice, m_textureWidth, newHeight, 1, 0, D3DFMT_LIN_A8, D3DPOOL_MANAGED, &newTexture))
+        boost::movelib::unique_ptr<CTexture> newTexture = ReallocTexture(newHeight);
+        if (!newTexture)
         {
           FT_Done_Glyph(glyph);
           CLog::Log(LOGDEBUG, "Failed to allocate new texture of height %u", newHeight);
           return false;
         }
-        // correct texture sizes
-        D3DSURFACE_DESC desc;
-        newTexture->GetLevelDesc(0, &desc);
-        m_textureHeight = desc.Height;
-        m_textureWidth = desc.Width;
-
-        // clear texture, doesn't cost much
-        D3DLOCKED_RECT rect;
-        newTexture->LockRect(0, &rect, NULL, 0);
-        memset(rect.pBits, 0, rect.Pitch * m_textureHeight);
-        newTexture->UnlockRect(0);
-
-        if (m_texture)
-        { // copy across from our current one using gpu
-          LPDIRECT3DSURFACE8 pTarget, pSource;
-          newTexture->GetSurfaceLevel(0, &pTarget);
-          m_texture->GetSurfaceLevel(0, &pSource);
-
-          m_pD3DDevice->CopyRects(pSource, NULL, 0, pTarget, NULL);
-
-          SAFE_RELEASE(pTarget);
-          SAFE_RELEASE(pSource);
-          SAFE_RELEASE(m_texture);
-        }
-        m_texture = newTexture;
+        m_texture = boost::move(newTexture);
       }
       m_posY = GetMaxFontHeight();
     }
@@ -892,8 +866,12 @@ bool CGUIFontTTF::CacheCharacter(FT_UInt glyphIndex, uint32_t style, Character* 
     unsigned int y1 = std::max(m_posY, 0);
     unsigned int x2 = std::min(x1 + bitmap.width, m_textureWidth);
     unsigned int y2 = std::min(y1 + bitmap.rows, m_textureHeight);
+    if (!CopyCharToTexture(bitGlyph, x1, y1, x2, y2))
+    {
+      FT_Done_Glyph(glyph);
+      return false;
+    }
     m_maxFontHeight = std::max(m_maxFontHeight, y2);
-    CopyCharToTexture(bitGlyph, x1, y1, x2, y2);
 
     m_posX += SPACING_BETWEEN_CHARACTERS_IN_TEXTURE +
               static_cast<unsigned short>(ch->m_right - ch->m_left);
@@ -982,25 +960,7 @@ void CGUIFontTTF::RenderCharacter(CGraphicContext& context,
       static_cast<float>(MathUtils::round_int(
           static_cast<double>(context.ScaleFinalZCoord(vertex.x1, vertex.y2))))};
 
-  m_numCharactersRendered++;
-
-  LPDIRECT3DDEVICE8 m_pD3DDevice = CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice();
-  if (m_numCharactersRendered >= MAX_GLYPHS_PER_TEXT_LINE)
-  { // we're pushing the (undocumented) limits of xbox here
-    m_pD3DDevice->End();
-    m_pD3DDevice->Begin(D3DPT_QUADLIST);
-    m_numCharactersRendered = 1;
-  }
-  m_pD3DDevice->SetVertexDataColor(D3DVSDE_DIFFUSE, color);
-
-  m_pD3DDevice->SetVertexData2f(D3DVSDE_TEXCOORD0, texture.x1, texture.y1);
-  m_pD3DDevice->SetVertexData4f(D3DVSDE_VERTEX, x[0], y[0], z[0], 1);
-  m_pD3DDevice->SetVertexData2f(D3DVSDE_TEXCOORD0, texture.x2, texture.y1);
-  m_pD3DDevice->SetVertexData4f(D3DVSDE_VERTEX, x[1], y[1], z[1], 1);
-  m_pD3DDevice->SetVertexData2f(D3DVSDE_TEXCOORD0, texture.x2, texture.y2);
-  m_pD3DDevice->SetVertexData4f(D3DVSDE_VERTEX, x[2], y[2], z[2], 1);
-  m_pD3DDevice->SetVertexData2f(D3DVSDE_TEXCOORD0, texture.x1, texture.y2);
-  m_pD3DDevice->SetVertexData4f(D3DVSDE_VERTEX, x[3], y[3], z[3], 1);
+  Draw(x, y, z, texture, color);
 }
 
 // Oblique code - original taken from freetype2 (ftsynth.c)
@@ -1061,81 +1021,4 @@ float CGUIFontTTF::GetTabSpaceLength()
 {
   const Character* c = GetCharacter(static_cast<character_t>('X'), 0);
   return c ? c->m_advance * TAB_SPACE_LENGTH : 28.0f * TAB_SPACE_LENGTH;
-}
-
-CGUIFontTTF* CGUIFontTTF::CreateGUIFontTTF(const std::string& fontIdent)
-{
-  return new CGUIFontTTF(fontIdent);
-}
-
-bool CGUIFontTTF::CopyCharToTexture(
-    FT_BitmapGlyph bitGlyph, unsigned int x1, unsigned int y1, unsigned int x2, unsigned int y2)
-{
-  FT_Bitmap bitmap = bitGlyph->bitmap;
-
-  // render this onto our normal texture using gpu
-  LPDIRECT3DSURFACE8 target;
-  bool result = m_texture->GetSurfaceLevel(0, &target) != D3D_OK;
-
-  RECT sourcerect = {0, 0, bitmap.width, bitmap.rows};
-  RECT targetrect = {x1, y1, x2, y2};
-
-  result &= D3DXLoadSurfaceFromMemory(target, NULL, &targetrect,
-                                      bitmap.buffer, D3DFMT_LIN_A8, bitmap.pitch, NULL, &sourcerect,
-                                      D3DX_FILTER_NONE, 0x00000000) != D3D_OK;
-
-  SAFE_RELEASE(target);
-  return result;
-}
-
-bool CGUIFontTTF::FirstBegin()
-{
-  LPDIRECT3DDEVICE8 m_pD3DDevice = CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice();
-
-  // just have to blit from our texture.
-  m_pD3DDevice->SetTexture(0, m_texture);
-
-  m_pD3DDevice->SetTextureStageState(0, D3DTSS_ADDRESSU, D3DTADDRESS_CLAMP);
-  m_pD3DDevice->SetTextureStageState(0, D3DTSS_ADDRESSV, D3DTADDRESS_CLAMP);
-  m_pD3DDevice->SetTextureStageState(0, D3DTSS_MAGFILTER, D3DTEXF_LINEAR);
-  m_pD3DDevice->SetTextureStageState(0, D3DTSS_MINFILTER, D3DTEXF_LINEAR);
-  m_pD3DDevice->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1); // only use diffuse
-  m_pD3DDevice->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_DIFFUSE);
-  m_pD3DDevice->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
-  m_pD3DDevice->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
-  m_pD3DDevice->SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
-
-  // no other texture stages needed
-  m_pD3DDevice->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
-
-  m_pD3DDevice->SetRenderState(D3DRS_ZENABLE, FALSE);
-  m_pD3DDevice->SetRenderState(D3DRS_FOGENABLE, FALSE);
-  m_pD3DDevice->SetRenderState(D3DRS_FILLMODE, D3DFILL_SOLID);
-  m_pD3DDevice->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
-  m_pD3DDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
-  m_pD3DDevice->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
-  m_pD3DDevice->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
-  m_pD3DDevice->SetRenderState(D3DRS_LIGHTING, FALSE);
-
-  m_pD3DDevice->SetVertexShader(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1);
-
-  // Render the image
-  m_pD3DDevice->SetScreenSpaceOffset(-0.5f, -0.5f);
-  m_pD3DDevice->Begin(D3DPT_QUADLIST);
-
-  return true;
-}
-
-void CGUIFontTTF::LastEnd()
-{
-  if (!m_texture)
-    return;
-
-  LPDIRECT3DDEVICE8 m_pD3DDevice = CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice();
-
-  m_pD3DDevice->End();
-  m_pD3DDevice->SetScreenSpaceOffset(0, 0);
-  m_pD3DDevice->SetTexture(0, NULL);
-  m_pD3DDevice->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
-  m_numCharactersRendered = 0;
 }
