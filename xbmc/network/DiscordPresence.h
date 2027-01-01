@@ -22,7 +22,7 @@ public:
   /*! \brief Report a game launch from CUtil::RunXBE.
 
    Reads the title ID from the XBE certificate when Discord Rich Presence is
-   enabled. Skips system launches and titles with a missing or zero ID.
+   enabled. Skips titles with a missing or zero ID.
 
    \param strXbePath path to the Xbox executable being launched.
    */
@@ -30,10 +30,18 @@ public:
 
   /*! \brief Report the dashboard as idle at startup.
 
-   Sends the idle title ID (FFFFFFFF) only when Discord Rich Presence and
-   the option to clear presence at startup are both enabled.
+   Sends the idle title ID (FFFFFFFF) when Discord Rich Presence is enabled.
+   If the dashboard option is enabled, sends the dashboard message
+   instead.
    */
   static void SendIdle();
+
+  /*! \brief Report the console as idle on system shutdown.
+
+   Sends the plain idle title ID (FFFFFFFF) when Discord Rich Presence
+   is enabled, regardless of the dashboard option.
+   */
+  static void SendClear();
 
 private:
   /*! \brief Send a title ID as JSON to the configured server over UDP.
@@ -43,4 +51,14 @@ private:
            A successful send does not confirm delivery.
    */
   static bool Send(const std::string& strTitleId);
+
+  /*! \brief Send a ready-made JSON payload to the configured server over UDP.
+
+   Does nothing and returns true when Discord Rich Presence is disabled.
+
+   \param strJson complete JSON object to send.
+   \return true if sendto reports a positive byte count, false otherwise.
+           A successful send does not confirm delivery.
+   */
+  static bool SendJson(const std::string& strJson);
 };
