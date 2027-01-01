@@ -191,7 +191,9 @@ CGUIFontTTF::CGUIFontTTF(const std::string& fontIdent)
     m_textureScaleY(0.0f),
     m_referenceCount(0)
 {
+#ifndef TARGET_XBOX
   memset(m_charquick, 0, sizeof(m_charquick));
+#endif
   m_face = NULL;
   m_stroker = NULL;
 }
@@ -215,12 +217,25 @@ void CGUIFontTTF::RemoveReference()
 }
 
 
+#ifdef TARGET_XBOX
+void CGUIFontTTF::ClearGlyphLookup()
+{
+  for (int style = 0; style < FONT_STYLES_COUNT; ++style)
+    for (int block = 0; block < GLYPH_BLOCK_COUNT; ++block)
+      m_charquick[style][block].reset();
+}
+#endif
+
 void CGUIFontTTF::ClearCharacterCache()
 {
   m_texture.reset();
   m_char.clear();
   m_char.reserve(CHAR_CHUNK);
+#ifdef TARGET_XBOX
+  ClearGlyphLookup();
+#else
   memset(m_charquick, 0, sizeof(m_charquick));
+#endif
   // set the posX and posY so that our texture will be created on first character write.
   m_posX = m_textureWidth;
   m_posY = -static_cast<int>(GetTextureLineHeight());
@@ -231,7 +246,11 @@ void CGUIFontTTF::ClearCharacterCache()
 void CGUIFontTTF::Clear()
 {
   m_texture.reset();
+#ifdef TARGET_XBOX
+  ClearGlyphLookup();
+#else
   memset(m_charquick, 0, sizeof(m_charquick));
+#endif
   m_posX = 0;
   m_posY = 0;
   m_nestedBeginCount = 0;
@@ -680,6 +699,14 @@ CGUIFontTTF::Character* CGUIFontTTF::GetCharacter(character_t chr, FT_UInt glyph
     glyphIndex = FT_Get_Char_Index(m_face, letter);
 
   // quick access to the most frequently used glyphs
+#ifdef TARGET_XBOX
+  if (style < FONT_STYLES_COUNT && glyphIndex < MAX_GLYPH_IDX)
+  {
+    const GlyphBlock& block = m_charquick[style][glyphIndex / GLYPH_BLOCK_SIZE];
+    if (block && block[glyphIndex % GLYPH_BLOCK_SIZE])
+      return block[glyphIndex % GLYPH_BLOCK_SIZE];
+  }
+#else
   if (glyphIndex < MAX_GLYPH_IDX)
   {
     character_t ch = (style << 12) | glyphIndex; // 2^12 = 4096
@@ -687,6 +714,7 @@ CGUIFontTTF::Character* CGUIFontTTF::GetCharacter(character_t chr, FT_UInt glyph
     if (ch < LOOKUPTABLE_SIZE && m_charquick[ch])
       return m_charquick[ch];
   }
+#endif
 
   // letters are stored based on style and glyph
   character_t ch = (style << 16) | glyphIndex;
@@ -750,6 +778,18 @@ CGUIFontTTF::Character* CGUIFontTTF::GetCharacter(character_t chr, FT_UInt glyph
   // update the lookup table with only the m_char addresses that have changed
   for (size_t i = startIndex; i < m_char.size(); ++i)
   {
+#ifdef TARGET_XBOX
+    const character_t glyphStyle = m_char[i].m_glyphAndStyle >> 16;
+    const FT_UInt index = m_char[i].m_glyphIndex;
+    if (glyphStyle < FONT_STYLES_COUNT && index < MAX_GLYPH_IDX)
+    {
+      GlyphBlock& block = m_charquick[glyphStyle][index / GLYPH_BLOCK_SIZE];
+      if (!block)
+        block.reset(new Character*[GLYPH_BLOCK_SIZE]());
+      if (block)
+        block[index % GLYPH_BLOCK_SIZE] = &m_char[i];
+    }
+#else
     if (m_char[i].m_glyphIndex < MAX_GLYPH_IDX)
     {
       // >> 16 is style (0-6), then 16 - 12 (>> 4) is equivalent to style * 4096
@@ -758,6 +798,7 @@ CGUIFontTTF::Character* CGUIFontTTF::GetCharacter(character_t chr, FT_UInt glyph
       if (ch < LOOKUPTABLE_SIZE)
         m_charquick[ch] = &m_char[0] + i;
     }
+#endif
   }
 
   return &m_char[0] + low;

@@ -45,10 +45,17 @@ typedef std::vector<character_t> vecText;
  */
 class CGUIFontTTF
 {
+#ifdef TARGET_XBOX
+  // Higher glyph indices use the binary search in GetCharacter().
+  static const int MAX_GLYPH_IDX = 1280;
+  static const int GLYPH_BLOCK_SIZE = 256;
+  static const int GLYPH_BLOCK_COUNT = (MAX_GLYPH_IDX + GLYPH_BLOCK_SIZE - 1) / GLYPH_BLOCK_SIZE;
+#else
   // use lookup table for the first 4096 glyphs (almost any letter or symbol) to
   // speed up GUI rendering and decrease CPU usage and less memory reallocations
   static const int MAX_GLYPH_IDX = 4096;
   static const size_t LOOKUPTABLE_SIZE = MAX_GLYPH_IDX * FONT_STYLES_COUNT;
+#endif
 
   friend class CGUIFont;
 
@@ -145,8 +152,13 @@ protected:
 
   std::vector<Character> m_char; // our characters
 
+#ifdef TARGET_XBOX
+  typedef boost::movelib::unique_ptr<Character*[]> GlyphBlock;
+  GlyphBlock m_charquick[FONT_STYLES_COUNT][GLYPH_BLOCK_COUNT];
+#else
   // room for the first MAX_GLYPH_IDX glyphs in 7 styles
   Character* m_charquick[LOOKUPTABLE_SIZE];
+#endif
 
   bool m_ellipseCached;
   float m_ellipsesWidth; // this is used every character (width of '.')
@@ -172,6 +184,9 @@ protected:
   CRenderSystemBase* m_renderSystem;
 
 private:
+#ifdef TARGET_XBOX
+  void ClearGlyphLookup();
+#endif
   float GetTabSpaceLength();
 
   virtual bool FirstBegin() = 0;
