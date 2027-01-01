@@ -14,7 +14,7 @@
 #include "utils/StringUtils.h"
 #include "windowing/GraphicContext.h"
 
-#include "GUITextureD3D.h"
+#include "GUITextureD3D8.h"
 
 #include <stdexcept>
 
@@ -35,7 +35,7 @@ CTextureInfo::CTextureInfo(const std::string &file):
 CGUITexture* CGUITexture::CreateTexture(
     float posX, float posY, float width, float height, const CTextureInfo& texture)
 {
-  return CGUITextureD3D::CreateTexture(posX, posY, width, height, texture);
+  return CGUITextureD3D8::CreateTexture(posX, posY, width, height, texture);
 }
 
 void CGUITexture::DrawQuad(const CRect& coords,
@@ -43,7 +43,7 @@ void CGUITexture::DrawQuad(const CRect& coords,
                            CTexture* texture,
                            const CRect* texCoords)
 {
-  CGUITextureD3D::DrawQuad(coords, color, texture, texCoords);
+  CGUITextureD3D8::DrawQuad(coords, color, texture, texCoords);
 }
 
 CGUITexture::CGUITexture(

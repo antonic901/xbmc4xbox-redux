@@ -12,11 +12,11 @@
 
 class CTexture;
 
-class CSlideShowPicDX : public CSlideShowPic
+class CSlideShowPicDX8 : public CSlideShowPic
 {
 public:
-  CSlideShowPicDX() {}
-  virtual ~CSlideShowPicDX() {}
+  CSlideShowPicDX8() {}
+  virtual ~CSlideShowPicDX8() {}
 
 protected:
   virtual void Render(float* x, float* y, CTexture* pTexture, UTILS::COLOR::Color color);

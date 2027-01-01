@@ -6,7 +6,7 @@
  *  See LICENSES/README.md for more information.
  */
 
-#include "WinSystemXbox.h"
+#include "WinSystemDX.h"
 
 #include "ServiceBroker.h"
 #include "settings/DisplaySettings.h"
@@ -15,17 +15,17 @@
 #include "utils/log.h"
 #include "windowing/GraphicContext.h"
 
-boost::movelib::unique_ptr<CWinSystemBase> CWinSystemXbox::CreateWinSystem()
+boost::movelib::unique_ptr<CWinSystemBase> CWinSystemBase::CreateWinSystem()
 {
-  return boost::movelib::unique_ptr<CWinSystemBase>(new CWinSystemXbox());
+  return boost::movelib::unique_ptr<CWinSystemBase>(new CWinSystemDX());
 }
 
-void CWinSystemXbox::PresentRenderImpl(bool rendered)
+void CWinSystemDX::PresentRenderImpl(bool rendered)
 {
   m_pd3dDevice->Present(NULL, NULL, NULL, NULL);
 }
 
-bool CWinSystemXbox::CreateNewWindow(const std::string& name, bool fullScreen, RESOLUTION_INFO& res)
+bool CWinSystemDX::CreateNewWindow(const std::string& name, bool fullScreen, RESOLUTION_INFO& res)
 {
   for (int i = 0; i < RES_AUTORES; ++i)
     m_gfxContext->ResetScreenParameters(static_cast<RESOLUTION>(i));
@@ -33,7 +33,7 @@ bool CWinSystemXbox::CreateNewWindow(const std::string& name, bool fullScreen, R
   return true;
 }
 
-bool CWinSystemXbox::SetFullScreen(RESOLUTION res, bool forceClear, bool& reset)
+bool CWinSystemDX::SetFullScreen(RESOLUTION res, bool forceClear, bool& reset)
 {
   if (!m_bRenderCreated)
     return false;

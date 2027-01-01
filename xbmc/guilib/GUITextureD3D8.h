@@ -11,7 +11,7 @@
 #include "GUITexture.h"
 #include "utils/ColorUtils.h"
 
-class CGUITextureD3D : public CGUITexture
+class CGUITextureD3D8 : public CGUITexture
 {
 public:
   static CGUITexture* CreateTexture(
@@ -22,10 +22,10 @@ public:
                        CTexture* texture = NULL,
                        const CRect* texCoords = NULL);
 
-  CGUITextureD3D(float posX, float posY, float width, float height, const CTextureInfo& texture);
-  virtual ~CGUITextureD3D() {}
+  CGUITextureD3D8(float posX, float posY, float width, float height, const CTextureInfo& texture);
+  virtual ~CGUITextureD3D8() {}
 
-  virtual CGUITextureD3D* Clone() const;
+  virtual CGUITextureD3D8* Clone() const;
 
 protected:
   virtual void Begin(UTILS::COLOR::Color color);
@@ -33,7 +33,7 @@ protected:
   virtual void End();
 
 private:
-  CGUITextureD3D(const CGUITextureD3D& texture);
+  CGUITextureD3D8(const CGUITextureD3D8& texture);
 
   UTILS::COLOR::Color m_col;
 };

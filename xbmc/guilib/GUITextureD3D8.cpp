@@ -7,35 +7,35 @@
  */
 
 #include "include.h"
-#include "GUITextureD3D.h"
+#include "GUITextureD3D8.h"
 
 #include "ServiceBroker.h"
 #include "TextureDX8.h"
 #include "windowing/GraphicContext.h"
 
-CGUITexture* CGUITextureD3D::CreateTexture(
+CGUITexture* CGUITextureD3D8::CreateTexture(
     float posX, float posY, float width, float height, const CTextureInfo& texture)
 {
-  return new CGUITextureD3D(posX, posY, width, height, texture);
+  return new CGUITextureD3D8(posX, posY, width, height, texture);
 }
 
-CGUITextureD3D::CGUITextureD3D(
+CGUITextureD3D8::CGUITextureD3D8(
     float posX, float posY, float width, float height, const CTextureInfo& texture)
   : CGUITexture(posX, posY, width, height, texture)
 {
 }
 
-CGUITextureD3D::CGUITextureD3D(const CGUITextureD3D& texture)
+CGUITextureD3D8::CGUITextureD3D8(const CGUITextureD3D8& texture)
   : CGUITexture(texture)
 {
 }
 
-CGUITextureD3D* CGUITextureD3D::Clone() const
+CGUITextureD3D8* CGUITextureD3D8::Clone() const
 {
-  return new CGUITextureD3D(*this);
+  return new CGUITextureD3D8(*this);
 }
 
-void CGUITextureD3D::Begin(UTILS::COLOR::Color color)
+void CGUITextureD3D8::Begin(UTILS::COLOR::Color color)
 {
   CDX8Texture* texture = static_cast<CDX8Texture*>(m_texture.m_textures[m_currentFrame].get());
   LPDIRECT3DDEVICE8 p3DDevice =
@@ -100,7 +100,7 @@ void CGUITextureD3D::Begin(UTILS::COLOR::Color color)
   m_col = color;
 }
 
-void CGUITextureD3D::End()
+void CGUITextureD3D8::End()
 {
   LPDIRECT3DDEVICE8 p3DDevice =
       static_cast<LPDIRECT3DDEVICE8>(CServiceBroker::GetWinSystem()->GetHWContext());
@@ -131,7 +131,7 @@ void CGUITextureD3D::End()
     p3DDevice->SetTexture( 1, NULL );
 }
 
-void CGUITextureD3D::Draw(float *x, float *y, float *z, const CRect &texture, const CRect &diffuse, int orientation)
+void CGUITextureD3D8::Draw(float *x, float *y, float *z, const CRect &texture, const CRect &diffuse, int orientation)
 {
   struct CUSTOMVERTEX {
       FLOAT x, y, z;
@@ -209,7 +209,7 @@ void CGUITextureD3D::Draw(float *x, float *y, float *z, const CRect &texture, co
   device->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, verts, sizeof(CUSTOMVERTEX));
 }
 
-void CGUITextureD3D::DrawQuad(const CRect& rect,
+void CGUITextureD3D8::DrawQuad(const CRect& rect,
                               UTILS::COLOR::Color color,
                               CTexture* texture,
                               const CRect* texCoords)

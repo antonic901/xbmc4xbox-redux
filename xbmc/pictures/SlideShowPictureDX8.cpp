@@ -6,7 +6,7 @@
  *  See LICENSES/README.md for more information.
  */
 
-#include "SlideShowPictureDX.h"
+#include "SlideShowPictureDX8.h"
 
 #include "ServiceBroker.h"
 #include "guilib/Texture.h"
@@ -18,10 +18,10 @@
 
 boost::movelib::unique_ptr<CSlideShowPic> CSlideShowPic::CreateSlideShowPicture()
 {
-  return boost::movelib::unique_ptr<CSlideShowPic>(new CSlideShowPicDX());
+  return boost::movelib::unique_ptr<CSlideShowPic>(new CSlideShowPicDX8());
 }
 
-void CSlideShowPicDX::Render(float* x, float* y, CTexture* pTexture, UTILS::COLOR::Color color)
+void CSlideShowPicDX8::Render(float* x, float* y, CTexture* pTexture, UTILS::COLOR::Color color)
 {
   struct VERTEX
   {

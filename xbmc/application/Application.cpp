@@ -93,7 +93,7 @@
 #include "utils/SystemInfo.h"
 #include "utils/TimeUtils.h"
 #include "utils/log.h"
-#include "windowing/xbox/WinSystemXbox.h"
+#include "windowing/WinSystem.h"
 
 #include <cmath>
 
@@ -350,7 +350,7 @@ bool CApplication::CreateGUI()
 {
   m_frameMoveGuard.lock();
 
-  m_pWinSystem = CWinSystemXbox::CreateWinSystem();
+  m_pWinSystem = CWinSystemBase::CreateWinSystem();
   CServiceBroker::RegisterWinSystem(m_pWinSystem.get());
 
   if (!m_pWinSystem->InitWindowSystem())

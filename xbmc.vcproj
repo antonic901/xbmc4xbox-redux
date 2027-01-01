@@ -4873,13 +4873,13 @@ bundler xbelogo\saveimage.rdf -o xbelogo\saveimage.xbx
 					RelativePath=".\xbmc\windowing\WinSystem.h">
 				</File>
 				<Filter
-					Name="xbox"
+					Name="ogxbox"
 					Filter="">
 					<File
-						RelativePath=".\xbmc\windowing\xbox\WinSystemXbox.cpp">
+						RelativePath=".\xbmc\windowing\ogxbox\WinSystemDX.cpp">
 					</File>
 					<File
-						RelativePath=".\xbmc\windowing\xbox\WinSystemXbox.h">
+						RelativePath=".\xbmc\windowing\ogxbox\WinSystemDX.h">
 					</File>
 				</Filter>
 			</Filter>
@@ -5474,13 +5474,13 @@ bundler xbelogo\saveimage.rdf -o xbelogo\saveimage.xbx
 					RelativePath=".\xbmc\rendering\RenderSystem.h">
 				</File>
 				<Filter
-					Name="xbox"
+					Name="ogxbox"
 					Filter="">
 					<File
-						RelativePath=".\xbmc\rendering\xbox\RenderSystemXbox.cpp">
+						RelativePath=".\xbmc\rendering\ogxbox\RenderSystemDX.cpp">
 					</File>
 					<File
-						RelativePath=".\xbmc\rendering\xbox\RenderSystemXbox.h">
+						RelativePath=".\xbmc\rendering\ogxbox\RenderSystemDX.h">
 					</File>
 				</Filter>
 			</Filter>
@@ -5609,10 +5609,10 @@ bundler xbelogo\saveimage.rdf -o xbelogo\saveimage.xbx
 					RelativePath=".\xbmc\pictures\SlideShowPicture.h">
 				</File>
 				<File
-					RelativePath=".\xbmc\pictures\SlideShowPictureDX.cpp">
+					RelativePath=".\xbmc\pictures\SlideShowPictureDX8.cpp">
 				</File>
 				<File
-					RelativePath=".\xbmc\pictures\SlideShowPictureDX.h">
+					RelativePath=".\xbmc\pictures\SlideShowPictureDX8.h">
 				</File>
 				<Filter
 					Name="interfaces"
@@ -6569,10 +6569,10 @@ bundler xbelogo\saveimage.rdf -o xbelogo\saveimage.xbx
 					RelativePath=".\xbmc\guilib\GUITexture.h">
 				</File>
 				<File
-					RelativePath=".\xbmc\guilib\GUITextureD3D.cpp">
+					RelativePath=".\xbmc\guilib\GUITextureD3D8.cpp">
 				</File>
 				<File
-					RelativePath=".\xbmc\guilib\GUITextureD3D.h">
+					RelativePath=".\xbmc\guilib\GUITextureD3D8.h">
 				</File>
 				<File
 					RelativePath=".\xbmc\guilib\GUIToggleButtonControl.cpp">

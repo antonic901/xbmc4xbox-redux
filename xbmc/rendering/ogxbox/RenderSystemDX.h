@@ -15,11 +15,11 @@
 #include <d3d8.h>
 #include <d3dx8.h>
 
-class CRenderSystemXbox : public CRenderSystemBase
+class CRenderSystemDX : public CRenderSystemBase
 {
 public:
-  CRenderSystemXbox();
-  virtual ~CRenderSystemXbox();
+  CRenderSystemDX();
+  virtual ~CRenderSystemDX();
   virtual bool InitRenderSystem();
   virtual bool DestroyRenderSystem();
 

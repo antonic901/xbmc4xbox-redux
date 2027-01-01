@@ -6,7 +6,7 @@
  *  See LICENSES/README.md for more information.
  */
 
-#include "RenderSystemXbox.h"
+#include "RenderSystemDX.h"
 
 #include "Util.h"
 #include "XBVideoConfig.h"
@@ -26,7 +26,7 @@ static void WaitCallback(DWORD flags)
 #endif
 }
 
-CRenderSystemXbox::CRenderSystemXbox() : CRenderSystemBase(), m_stateBlock(0xffffffff)
+CRenderSystemDX::CRenderSystemDX() : CRenderSystemBase(), m_stateBlock(0xffffffff)
 {
   m_maxTextureSize = 4096;
   ZeroMemory(&m_d3dpp, sizeof(m_d3dpp));
@@ -46,12 +46,12 @@ CRenderSystemXbox::CRenderSystemXbox() : CRenderSystemBase(), m_stateBlock(0xfff
   m_pBackBuffer = NULL;
 }
 
-CRenderSystemXbox::~CRenderSystemXbox()
+CRenderSystemDX::~CRenderSystemDX()
 {
   DestroyRenderSystem();
 }
 
-bool CRenderSystemXbox::InitRenderSystem()
+bool CRenderSystemDX::InitRenderSystem()
 {
   // Create the Direct3D object
   if ((m_pD3D = Direct3DCreate8(D3D_SDK_VERSION)) == NULL)
@@ -110,7 +110,7 @@ bool CRenderSystemXbox::InitRenderSystem()
   return true;
 }
 
-bool CRenderSystemXbox::DestroyRenderSystem()
+bool CRenderSystemDX::DestroyRenderSystem()
 {
   if (m_stateBlock != 0xffffffff)
   {
@@ -122,7 +122,7 @@ bool CRenderSystemXbox::DestroyRenderSystem()
   return true;
 }
 
-bool CRenderSystemXbox::BeginRender()
+bool CRenderSystemDX::BeginRender()
 {
   if (!m_bRenderCreated)
     return false;
@@ -132,7 +132,7 @@ bool CRenderSystemXbox::BeginRender()
   return true;
 }
 
-bool CRenderSystemXbox::EndRender()
+bool CRenderSystemDX::EndRender()
 {
   if (!m_bRenderCreated)
     return false;
@@ -142,13 +142,13 @@ bool CRenderSystemXbox::EndRender()
   return true;
 }
 
-void CRenderSystemXbox::PresentRender(bool rendered, bool videoLayer)
+void CRenderSystemDX::PresentRender(bool rendered, bool videoLayer)
 {
   if (m_bRenderCreated)
     PresentRenderImpl(rendered);
 }
 
-bool CRenderSystemXbox::ClearBuffers(UTILS::COLOR::Color color)
+bool CRenderSystemDX::ClearBuffers(UTILS::COLOR::Color color)
 {
   if (!m_bRenderCreated)
     return false;
@@ -157,7 +157,7 @@ bool CRenderSystemXbox::ClearBuffers(UTILS::COLOR::Color color)
   return SUCCEEDED(m_pd3dDevice->Clear(1, &m_scissors, D3DCLEAR_TARGET, color, 1.0f, 0));
 }
 
-void CRenderSystemXbox::SetViewPort(const CRect& viewPort)
+void CRenderSystemDX::SetViewPort(const CRect& viewPort)
 {
   D3DVIEWPORT8 viewport;
   viewport.X = static_cast<DWORD>(viewPort.x1);
@@ -169,7 +169,7 @@ void CRenderSystemXbox::SetViewPort(const CRect& viewPort)
   m_pd3dDevice->SetViewport(&viewport);
 }
 
-void CRenderSystemXbox::SetScissors(const CRect& rect)
+void CRenderSystemDX::SetScissors(const CRect& rect)
 {
   if (!m_pd3dDevice)
     return;
@@ -202,7 +202,7 @@ void CRenderSystemXbox::SetScissors(const CRect& rect)
     m_pd3dDevice->SetScissors(0, FALSE, NULL);
 }
 
-void CRenderSystemXbox::CaptureStateBlock()
+void CRenderSystemDX::CaptureStateBlock()
 {
   if (m_stateBlock != 0xffffffff)
     m_pd3dDevice->DeleteStateBlock(m_stateBlock);
@@ -211,13 +211,13 @@ void CRenderSystemXbox::CaptureStateBlock()
     m_stateBlock = 0xffffffff;
 }
 
-void CRenderSystemXbox::ApplyStateBlock()
+void CRenderSystemDX::ApplyStateBlock()
 {
   if (m_stateBlock != 0xffffffff)
     m_pd3dDevice->ApplyStateBlock(m_stateBlock);
 }
 
-void CRenderSystemXbox::SetCameraPosition(const CPoint& camera, int screenWidth, int screenHeight)
+void CRenderSystemDX::SetCameraPosition(const CPoint& camera, int screenWidth, int screenHeight)
 {
   const CPoint offset = camera - CPoint(screenWidth * 0.5f, screenHeight * 0.5f);
   D3DVIEWPORT8 viewport;
@@ -242,7 +242,7 @@ void CRenderSystemXbox::SetCameraPosition(const CPoint& camera, int screenWidth,
   m_pd3dDevice->SetTransform(D3DTS_PROJECTION, &projection);
 }
 
-void CRenderSystemXbox::Project(float& x, float& y, float& z)
+void CRenderSystemDX::Project(float& x, float& y, float& z)
 {
   // The GUI camera maps the z = 0 plane directly to screen coordinates.
   if (z == 0.0f)
