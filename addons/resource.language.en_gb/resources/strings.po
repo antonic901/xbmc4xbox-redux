@@ -8400,10 +8400,7 @@ msgctxt "#20183"
 msgid "Reload skin"
 msgstr ""
 
-#: system/settings/settings.xml
-msgctxt "#20184"
-msgid "Rotate pictures using EXIF information"
-msgstr ""
+#empty string with id 20184
 
 msgctxt "#20185"
 msgid "Use poster view styles for TV shows"
@@ -12648,10 +12645,10 @@ msgctxt "#36307"
 msgid "Automatically generate picture thumbnails when entering picture folder."
 msgstr ""
 
-#. Description of setting "Pictures -> Rotate pictures using EXIF information" with label #20184
+#. Description of setting with label #20472 "Show all performers for music videos"
 #: system/settings/settings.xml
 msgctxt "#36308"
-msgid "Pictures will automatically rotate according to information in the EXIF tag, if found."
+msgid "When enabled, shows all performers in the artist list for music videos, not just the main artist"
 msgstr ""
 
 #. Description of setting with label #22022 "Show video files in listings"

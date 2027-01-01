@@ -50,14 +50,12 @@ public:
    \param idealWidth the ideal width of the texture (defaults to 0, no ideal width).
    \param idealHeight the ideal height of the texture (defaults to 0, no ideal height).
    \param requirePixels request BGRA pixels for image processing (defaults to false).
-   \param autoRotate whether the textures should be autorotated based on EXIF information (defaults to false).
    \return a CTexture pointer to the created texture - NULL if the texture failed to load.
    */
   static boost::movelib::unique_ptr<CTexture> LoadFromFile(const std::string& texturePath,
                                                            unsigned int idealWidth = 0,
                                                            unsigned int idealHeight = 0,
-                                                           bool requirePixels = false,
-                                                           bool autoRotate = false);
+                                                           bool requirePixels = false);
 
   /*! \brief Load a texture from a file in memory
    Loads a texture from a file in memory, restricting in size if needed based on maxHeight and maxWidth.
@@ -139,9 +137,9 @@ protected:
   bool LoadFromFileInMem(unsigned char* buffer, size_t size, const std::string& mimeType,
                          unsigned int maxWidth, unsigned int maxHeight);
   bool LoadFromFileInternal(const std::string& texturePath, unsigned int maxWidth,
-                            unsigned int maxHeight, bool requirePixels, bool autoRotate);
-  bool LoadFromJpeg(CJpegIO& jpegfile, bool requirePixels, bool autoRotate);
-  bool LoadFromImage(ImageInfo &image, bool autoRotate = false);
+                            unsigned int maxHeight, bool requirePixels);
+  bool LoadFromJpeg(CJpegIO& jpegfile, bool requirePixels);
+  bool LoadFromImage(ImageInfo &image);
   // helpers for computation of texture parameters for compressed textures
   unsigned int GetPitch(unsigned int width) const;
   unsigned int GetRows(unsigned int height) const;

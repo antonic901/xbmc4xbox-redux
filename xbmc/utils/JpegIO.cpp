@@ -21,7 +21,6 @@
 */
 
 #include "ServiceBroker.h"
-#include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "settings/AdvancedSettings.h"
 #include "filesystem/File.h"
@@ -97,13 +96,6 @@ bool CJpegIO::Read(unsigned char* buffer, unsigned int bufSize, unsigned int min
 
     if (m_cinfo.marker_list)
       m_orientation = GetExifOrientation(m_cinfo.marker_list->data, m_cinfo.marker_list->data_length);
-
-    // fail on images with orientation (fall back to cximage)
-    if (CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("pictures.useexifrotation") && m_orientation > 1 )
-    {
-      CLog::Log(LOGDEBUG, "JpegIO::Read - Exif orientation > 1 so falling back to CXImage");
-      return false;
-    }
 
     m_originalwidth = m_cinfo.image_width;
     m_originalheight = m_cinfo.image_height;

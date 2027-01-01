@@ -147,11 +147,10 @@ void CTexture::ClampToEdge()
 boost::movelib::unique_ptr<CTexture> CTexture::LoadFromFile(const std::string& texturePath,
                                                             unsigned int idealWidth,
                                                             unsigned int idealHeight,
-                                                            bool requirePixels,
-                                                            bool autoRotate)
+                                                            bool requirePixels)
 {
   boost::movelib::unique_ptr<CTexture> texture = CTexture::CreateTexture();
-  if (texture->LoadFromFileInternal(texturePath, idealWidth, idealHeight, requirePixels, autoRotate))
+  if (texture->LoadFromFileInternal(texturePath, idealWidth, idealHeight, requirePixels))
     return boost::move(texture);
   return boost::movelib::unique_ptr<CTexture>();
 }
@@ -171,8 +170,7 @@ boost::movelib::unique_ptr<CTexture> CTexture::LoadFromFileInMemory(unsigned cha
 bool CTexture::LoadFromFileInternal(const std::string& texturePath,
                                     unsigned int maxWidth,
                                     unsigned int maxHeight,
-                                    bool requirePixels,
-                                    bool autoRotate)
+                                    bool requirePixels)
 {
   unsigned int width = maxWidth ? std::min(maxWidth, (unsigned int)CServiceBroker::GetWinSystem()->GetGfxContext().GetMaxTextureSize()) : (unsigned int)CServiceBroker::GetWinSystem()->GetGfxContext().GetMaxTextureSize();
   unsigned int height = maxHeight ? std::min(maxHeight, (unsigned int)CServiceBroker::GetWinSystem()->GetGfxContext().GetMaxTextureSize()) : (unsigned int)CServiceBroker::GetWinSystem()->GetGfxContext().GetMaxTextureSize();
@@ -227,7 +225,7 @@ bool CTexture::LoadFromFileInternal(const std::string& texturePath,
   {
     CJpegIO jpegfile;
     if (jpegfile.Open(texturePath, width, height) && jpegfile.Width() > 0 && jpegfile.Height() > 0)
-      return LoadFromJpeg(jpegfile, requirePixels, autoRotate);
+      return LoadFromJpeg(jpegfile, requirePixels);
   }
 
   DllImageLib dll;
@@ -243,7 +241,7 @@ bool CTexture::LoadFromFileInternal(const std::string& texturePath,
     return false;
   }
 
-  bool success = LoadFromImage(image, autoRotate);
+  bool success = LoadFromImage(image);
   dll.ReleaseImage(&image);
 
   return success;
@@ -266,7 +264,7 @@ bool CTexture::LoadFromFileInMem(unsigned char* buffer,
   {
     CJpegIO jpegfile;
     if (jpegfile.Read(buffer, size, maxWidth, maxHeight) && jpegfile.Width() > 0 && jpegfile.Height() > 0)
-      return LoadFromJpeg(jpegfile, true, false);
+      return LoadFromJpeg(jpegfile, true);
   }
   DllImageLib dll;
   if (!dll.Load())
@@ -291,7 +289,7 @@ bool CTexture::LoadFromFileInMem(unsigned char* buffer,
   return success;
 }
 
-bool CTexture::LoadFromJpeg(CJpegIO& jpegfile, bool requirePixels, bool autoRotate)
+bool CTexture::LoadFromJpeg(CJpegIO& jpegfile, bool requirePixels)
 {
   const bool useL8 = !requirePixels && jpegfile.IsGrayscale();
   Allocate(((jpegfile.Width() + 3) / 4) * 4, ((jpegfile.Height() + 3) / 4) * 4,
@@ -299,7 +297,7 @@ bool CTexture::LoadFromJpeg(CJpegIO& jpegfile, bool requirePixels, bool autoRota
   if (m_pixels == NULL || !jpegfile.Decode(m_pixels, GetPitch(), m_format))
     return false;
 
-  if (autoRotate && jpegfile.Orientation())
+  if (jpegfile.Orientation())
     m_orientation = jpegfile.Orientation() - 1;
   m_hasAlpha = false;
   m_originalWidth = jpegfile.OrgWidth();
@@ -310,7 +308,7 @@ bool CTexture::LoadFromJpeg(CJpegIO& jpegfile, bool requirePixels, bool autoRota
   return true;
 }
 
-bool CTexture::LoadFromImage(ImageInfo &image, bool autoRotate)
+bool CTexture::LoadFromImage(ImageInfo &image)
 {
   m_hasAlpha = NULL != image.alpha;
 
@@ -318,7 +316,7 @@ bool CTexture::LoadFromImage(ImageInfo &image, bool autoRotate)
   if (m_pixels == NULL)
     return false;
 
-  if (autoRotate && image.exifInfo.Orientation)
+  if (image.exifInfo.Orientation)
     m_orientation = image.exifInfo.Orientation - 1;
 
   m_originalWidth = image.originalwidth;
