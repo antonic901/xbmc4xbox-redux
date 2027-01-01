@@ -1,84 +1,45 @@
 /*
-*      Copyright (C) 2005-2008 Team XBMC
-*      http://www.xbmc.org
-*
-*  This Program is free software; you can redistribute it and/or modify
-*  it under the terms of the GNU General Public License as published by
-*  the Free Software Foundation; either version 2, or (at your option)
-*  any later version.
-*
-*  This Program is distributed in the hope that it will be useful,
-*  but WITHOUT ANY WARRANTY; without even the implied warranty of
-*  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-*  GNU General Public License for more details.
-*
-*  You should have received a copy of the GNU General Public License
-*  along with XBMC; see the file COPYING.  If not, write to
-*  the Free Software Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.
-*  http://www.gnu.org/copyleft/gpl.html
-*
-*/
+ *  Copyright (C) 2005-2018 Team Kodi
+ *  This file is part of Kodi - https://kodi.tv
+ *
+ *  SPDX-License-Identifier: GPL-2.0-or-later
+ *  See LICENSES/README.md for more information.
+ */
 
 #include "Texture.h"
-#include "utils/log.h"
-#include "utils/URIUtils.h"
-#include "pictures/DllImageLib.h"
+
 #include "DDSImage.h"
-#include "filesystem/SpecialProtocol.h"
-#include "utils/JpegIO.h"
+#include "ServiceBroker.h"
+#include "filesystem/File.h"
+#include "pictures/DllImageLib.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/SettingsComponent.h"
+#include "utils/JpegIO.h"
+#include "utils/URIUtils.h"
+#include "utils/log.h"
 #include "windowing/GraphicContext.h"
-#include "filesystem/File.h"
 
-#include <boost/move/make_unique.hpp>
+#include <algorithm>
+#include <cstring>
+#include <exception>
+#include <utility>
 
 /************************************************************************/
 /*                                                                      */
 /************************************************************************/
-CTexture::CTexture(unsigned int width, unsigned int height, unsigned int format, IDirect3DTexture8* texture /* = NULL */, IDirect3DPalette8* palette /* = NULL */, bool packed /* = false */)
- : m_hasAlpha( true ),
-   m_packed( packed )
+CTexture::CTexture(unsigned int width, unsigned int height, XB_FMT format)
+  : m_hasAlpha(true), m_mipmapping(false), m_scalingMethod(LINEAR), m_bCacheMemory(false)
 {
   m_pixels = NULL;
-  m_texture = texture;
-  m_palette = palette;
+  m_loadedToGPU = false;
   Allocate(width, height, format);
-  GetTextureInfo();
 }
 
 CTexture::~CTexture()
 {
-  if (m_packed)
-  {
-    if (m_texture)
-    {
-      m_texture->BlockUntilNotBusy();
-      void* Data = (void*)(*(DWORD*)(((char*)m_texture) + sizeof(D3DTexture)));
-      if (Data)
-        XPhysicalFree(Data);
-      SAFE_DELETE_ARRAY(m_texture);
-    }
-    if (m_palette)
-    {
-      if ((m_palette->Common & D3DCOMMON_REFCOUNT_MASK) > 1)
-      {
-        SAFE_RELEASE(m_palette);
-      }
-      else
-      {
-        SAFE_DELETE(m_palette);
-      }
-    }
-  }
-  else
-  {
-    SAFE_RELEASE(m_texture);
-    SAFE_RELEASE(m_palette);
-  }
 }
 
-void CTexture::Allocate(unsigned int width, unsigned int height, unsigned int format)
+void CTexture::Allocate(unsigned int width, unsigned int height, XB_FMT format)
 {
   m_imageWidth = m_originalWidth = width;
   m_imageHeight = m_originalHeight = height;
@@ -91,49 +52,127 @@ void CTexture::Allocate(unsigned int width, unsigned int height, unsigned int fo
   m_texCoordsArePixels = false;
 }
 
-bool CTexture::GetTextureInfo()
+void CTexture::Update(unsigned int width,
+                      unsigned int height,
+                      unsigned int pitch,
+                      XB_FMT format,
+                      const unsigned char* pixels,
+                      bool loadToGPU)
 {
-  if (!m_texture)
-    return false;
+  if (pixels == NULL)
+    return;
 
-  D3DSURFACE_DESC desc;
-  if (!(D3D_OK == m_texture->GetLevelDesc(0, &desc)))
-    return false;
+  if (format & XB_FMT_DXT_MASK)
+    return;
 
-  // GetLevelDesc(...) will automatically round texture to nearest power of 2, so no need to manually call PadPow2
-  m_textureWidth = (unsigned int)desc.Width;
-  m_textureHeight = (unsigned int)desc.Height;
-  m_texCoordsArePixels = (unsigned int)desc.Format == D3DFMT_LIN_A8R8G8B8;
+  Allocate(width, height, format);
 
-  D3DLOCKED_RECT lr;
-  if (!(D3D_OK == m_texture->LockRect(0, &lr, NULL, 0)))
-    return false;
+  if (m_pixels == NULL)
+    return;
 
-  m_pitch = (unsigned int)lr.Pitch;
-  m_pixels = (unsigned char *)lr.pBits;
+  unsigned int srcPitch = pitch ? pitch : GetPitch(width);
+  unsigned int srcRows = GetRows(height);
+  unsigned int dstPitch = GetPitch();
+  unsigned int dstRows = GetRows(m_textureHeight);
 
-  m_texture->UnlockRect(0);
+  if (m_format == XB_FMT_RGB8)
+  {
+    for (unsigned int y = 0; y < srcRows && y < dstRows; y++)
+    {
+      unsigned char *dst2 = m_pixels + y * dstPitch;
+      const unsigned char *src2 = pixels + y * srcPitch;
+      for (unsigned int x = 0; x < m_imageWidth; x++, dst2 += 4, src2 += 3)
+      {
+        dst2[0] = src2[2];
+        dst2[1] = src2[1];
+        dst2[2] = src2[0];
+        dst2[3] = 0xff;
+      }
+    }
+    m_format = XB_FMT_A8R8G8B8;
+  }
+  else if (srcPitch == dstPitch)
+    memcpy(m_pixels, pixels, srcPitch * std::min(srcRows, dstRows));
+  else
+  {
+    const unsigned char *src = pixels;
+    unsigned char* dst = m_pixels;
+    for (unsigned int y = 0; y < srcRows && y < dstRows; y++)
+    {
+      memcpy(dst, src, std::min(srcPitch, dstPitch));
+      src += srcPitch;
+      dst += dstPitch;
+    }
+  }
+  ClampToEdge();
 
-  return true;
+  if (loadToGPU)
+    LoadToGPU();
 }
 
-boost::movelib::unique_ptr<CTexture> CTexture::LoadFromFile(const std::string& texturePath, unsigned int idealWidth, unsigned int idealHeight, bool autoRotate)
+void CTexture::ClampToEdge()
 {
-  boost::movelib::unique_ptr<CTexture> texture = boost::movelib::make_unique<CTexture>();
-  if (texture->LoadFromFileInternal(texturePath, idealWidth, idealHeight, autoRotate))
+  if (m_pixels == NULL)
+    return;
+
+  unsigned int imagePitch = GetPitch(m_imageWidth);
+  unsigned int imageRows = GetRows(m_imageHeight);
+  unsigned int texturePitch = GetPitch(m_textureWidth);
+  unsigned int textureRows = GetRows(m_textureHeight);
+  if (imagePitch < texturePitch)
+  {
+    unsigned int blockSize = GetBlockSize();
+    unsigned char *src = m_pixels + imagePitch - blockSize;
+    unsigned char *dst = m_pixels;
+    for (unsigned int y = 0; y < imageRows; y++)
+    {
+      for (unsigned int x = imagePitch; x < texturePitch; x += blockSize)
+        memcpy(dst + x, src, blockSize);
+      src += GetPitch();
+      dst += GetPitch();
+    }
+  }
+
+  if (imageRows < textureRows)
+  {
+    unsigned char *dst = m_pixels + imageRows * GetPitch();
+    for (unsigned int y = imageRows; y < textureRows; y++)
+    {
+      memcpy(dst, dst - GetPitch(), texturePitch);
+      dst += GetPitch();
+    }
+  }
+}
+
+boost::movelib::unique_ptr<CTexture> CTexture::LoadFromFile(const std::string& texturePath,
+                                                            unsigned int idealWidth,
+                                                            unsigned int idealHeight,
+                                                            bool requirePixels,
+                                                            bool autoRotate)
+{
+  boost::movelib::unique_ptr<CTexture> texture = CTexture::CreateTexture();
+  if (texture->LoadFromFileInternal(texturePath, idealWidth, idealHeight, requirePixels, autoRotate))
     return boost::move(texture);
-  return NULL;
+  return boost::movelib::unique_ptr<CTexture>();
 }
 
-boost::movelib::unique_ptr<CTexture> CTexture::LoadFromFileInMemory(unsigned char *buffer, size_t bufferSize, const std::string &mimeType, unsigned int idealWidth, unsigned int idealHeight)
+boost::movelib::unique_ptr<CTexture> CTexture::LoadFromFileInMemory(unsigned char* buffer,
+                                                                    size_t bufferSize,
+                                                                    const std::string& mimeType,
+                                                                    unsigned int idealWidth,
+                                                                    unsigned int idealHeight)
 {
-  boost::movelib::unique_ptr<CTexture> texture = boost::movelib::make_unique<CTexture>();
+  boost::movelib::unique_ptr<CTexture> texture = CTexture::CreateTexture();
   if (texture->LoadFromFileInMem(buffer, bufferSize, mimeType, idealWidth, idealHeight))
     return boost::move(texture);
-  return NULL;
+  return boost::movelib::unique_ptr<CTexture>();
 }
 
-bool CTexture::LoadFromFileInternal(const std::string& texturePath, unsigned int maxWidth, unsigned int maxHeight, bool autoRotate)
+bool CTexture::LoadFromFileInternal(const std::string& texturePath,
+                                    unsigned int maxWidth,
+                                    unsigned int maxHeight,
+                                    bool requirePixels,
+                                    bool autoRotate)
 {
   unsigned int width = maxWidth ? std::min(maxWidth, (unsigned int)CServiceBroker::GetWinSystem()->GetGfxContext().GetMaxTextureSize()) : (unsigned int)CServiceBroker::GetWinSystem()->GetGfxContext().GetMaxTextureSize();
   unsigned int height = maxHeight ? std::min(maxHeight, (unsigned int)CServiceBroker::GetWinSystem()->GetGfxContext().GetMaxTextureSize()) : (unsigned int)CServiceBroker::GetWinSystem()->GetGfxContext().GetMaxTextureSize();
@@ -145,7 +184,7 @@ bool CTexture::LoadFromFileInternal(const std::string& texturePath, unsigned int
     correctly for use by xbmc. These DDS files are pre-padded to POT to simplify/speedup
     handling.
   */
-  if (CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_useDDSFanart)
+  if (!requirePixels && CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_useDDSFanart)
   {
     //If a .dds version of the image exists we load it instead.
     std::string ddsPath = URIUtils::ReplaceExtension(texturePath, ".dds");
@@ -163,17 +202,11 @@ bool CTexture::LoadFromFileInternal(const std::string& texturePath, unsigned int
         m_originalHeight = img.GetOrgHeight();
 
         //Texture is created using GetWidth and GetHeight, which return texture size (always POT)
-        CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->CreateTexture(img.GetWidth(), img.GetHeight(), 1, 0, D3DFMT_DXT1 , D3DPOOL_MANAGED, &m_texture);
-        if (m_texture)
+        if (m_pixels)
         {
-          D3DLOCKED_RECT lr;
-          if ( D3D_OK == m_texture->LockRect( 0, &lr, NULL, 0 ))
-          {
-            //DDS Textures are always POT and don't need decoding, just memcpy into the texture.
-            memcpy(lr.pBits, img.GetData(), img.GetSize());
-            m_texture->UnlockRect( 0 );
-          }
-          return GetTextureInfo();
+          //DDS Textures are always POT and don't need decoding, just memcpy into the texture.
+          memcpy(m_pixels, img.GetData(), img.GetSize());
+          return true;
         }
         else
         {
@@ -190,47 +223,11 @@ bool CTexture::LoadFromFileInternal(const std::string& texturePath, unsigned int
   }
 
   //ImageLib is sooo sloow for jpegs. Try our own decoder first. If it fails, fall back to ImageLib.
-  if (URIUtils::HasExtension(texturePath, ".jpg|.tbn"))
+  if (URIUtils::HasExtension(texturePath, ".jpg|.jpeg|.tbn"))
   {
     CJpegIO jpegfile;
-    if (jpegfile.Open(texturePath, width, height))
-    {
-      if (jpegfile.OrgWidth() == 0 || jpegfile.OrgHeight() == 0)
-        return NULL;
-
-      if (jpegfile.Width() > 0 && jpegfile.Height() > 0)
-      {
-        Allocate(jpegfile.Width(), jpegfile.Height(), XB_FMT_A8R8G8B8);
-        m_originalWidth = jpegfile.OrgWidth();
-        m_originalHeight = jpegfile.OrgHeight();
-
-        CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->CreateTexture(((jpegfile.Width() + 3) / 4) * 4, ((jpegfile.Height() + 3) / 4) * 4, 1, 0, D3DFMT_LIN_A8R8G8B8 , D3DPOOL_MANAGED, &m_texture);
-        if (m_texture)
-        {
-          D3DLOCKED_RECT lr;
-          if ( D3D_OK == m_texture->LockRect( 0, &lr, NULL, 0 ))
-          {
-            DWORD destPitch = lr.Pitch;
-            bool ret = jpegfile.Decode((BYTE *)lr.pBits, destPitch, XB_FMT_A8R8G8B8);
-            m_texture->UnlockRect( 0 );
-            if (ret)
-            {
-              if (autoRotate && jpegfile.Orientation())
-                m_orientation = jpegfile.Orientation() - 1;
-              m_hasAlpha = false;
-              return GetTextureInfo();
-            }
-            else
-              return false;
-          }
-        }
-        else
-        {
-          CLog::Log(LOGERROR, "%s - failed to create texture while loading image %s", __FUNCTION__, texturePath.c_str());
-          return false;
-        }
-      }
-    }
+    if (jpegfile.Open(texturePath, width, height) && jpegfile.Width() > 0 && jpegfile.Height() > 0)
+      return LoadFromJpeg(jpegfile, requirePixels, autoRotate);
   }
 
   DllImageLib dll;
@@ -246,13 +243,17 @@ bool CTexture::LoadFromFileInternal(const std::string& texturePath, unsigned int
     return false;
   }
 
-  LoadFromImage(image, autoRotate);
+  bool success = LoadFromImage(image, autoRotate);
   dll.ReleaseImage(&image);
 
-  return GetTextureInfo();
+  return success;
 }
 
-bool CTexture::LoadFromFileInMem(unsigned char* buffer, size_t size, const std::string& mimeType, unsigned int maxWidth, unsigned int maxHeight)
+bool CTexture::LoadFromFileInMem(unsigned char* buffer,
+                                 size_t size,
+                                 const std::string& mimeType,
+                                 unsigned int maxWidth,
+                                 unsigned int maxHeight)
 {
   if (!buffer || !size)
     return false;
@@ -264,36 +265,8 @@ bool CTexture::LoadFromFileInMem(unsigned char* buffer, size_t size, const std::
   if (mimeType == "image/jpeg")
   {
     CJpegIO jpegfile;
-    if (jpegfile.Read(buffer, size, maxWidth, maxHeight))
-    {
-      if (jpegfile.Width() > 0 && jpegfile.Height() > 0)
-      {
-        Allocate(jpegfile.Width(), jpegfile.Height(), XB_FMT_A8R8G8B8);
-        CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->CreateTexture(((jpegfile.Width() + 3) / 4) * 4, ((jpegfile.Height() + 3) / 4) * 4, 1, 0, D3DFMT_LIN_A8R8G8B8 , D3DPOOL_MANAGED, &m_texture);
-        if (m_texture)
-        {
-          D3DLOCKED_RECT lr;
-          if ( D3D_OK == m_texture->LockRect( 0, &lr, NULL, 0 ))
-          {
-            DWORD destPitch = lr.Pitch;
-            bool ret = jpegfile.Decode((BYTE *)lr.pBits, destPitch, XB_FMT_A8R8G8B8);
-            m_texture->UnlockRect( 0 );
-            if (ret)
-            {
-              m_hasAlpha = false;
-              return GetTextureInfo();
-            }
-            else
-              return false;
-          }
-        }
-        else
-        {
-          CLog::Log(LOGERROR, "%s - failed to create texture while loading image from memory", __FUNCTION__);
-          return false;
-        }
-      }
-    }
+    if (jpegfile.Read(buffer, size, maxWidth, maxHeight) && jpegfile.Width() > 0 && jpegfile.Height() > 0)
+      return LoadFromJpeg(jpegfile, true, false);
   }
   DllImageLib dll;
   if (!dll.Load())
@@ -312,76 +285,108 @@ bool CTexture::LoadFromFileInMem(unsigned char* buffer, size_t size, const std::
     CLog::Log(LOGERROR, "Texture manager unable to load image from memory");
     return false;
   }
-  LoadFromImage(image);
+  bool success = LoadFromImage(image);
   dll.ReleaseImage(&image);
 
-  return GetTextureInfo();
+  return success;
 }
 
-void CTexture::LoadFromImage(ImageInfo &image, bool autoRotate)
+bool CTexture::LoadFromJpeg(CJpegIO& jpegfile, bool requirePixels, bool autoRotate)
+{
+  const bool useL8 = !requirePixels && jpegfile.IsGrayscale();
+  Allocate(((jpegfile.Width() + 3) / 4) * 4, ((jpegfile.Height() + 3) / 4) * 4,
+           useL8 ? XB_FMT_L8 : XB_FMT_A8R8G8B8);
+  if (m_pixels == NULL || !jpegfile.Decode(m_pixels, GetPitch(), m_format))
+    return false;
+
+  if (autoRotate && jpegfile.Orientation())
+    m_orientation = jpegfile.Orientation() - 1;
+  m_hasAlpha = false;
+  m_originalWidth = jpegfile.OrgWidth();
+  m_originalHeight = jpegfile.OrgHeight();
+  m_imageWidth = jpegfile.Width();
+  m_imageHeight = jpegfile.Height();
+  ClampToEdge();
+  return true;
+}
+
+bool CTexture::LoadFromImage(ImageInfo &image, bool autoRotate)
 {
   m_hasAlpha = NULL != image.alpha;
 
   Allocate(image.width, image.height, XB_FMT_A8R8G8B8);
+  if (m_pixels == NULL)
+    return false;
+
   if (autoRotate && image.exifInfo.Orientation)
     m_orientation = image.exifInfo.Orientation - 1;
 
   m_originalWidth = image.originalwidth;
   m_originalHeight = image.originalheight;
 
-  CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->CreateTexture(image.width, image.height, 1, 0, D3DFMT_LIN_A8R8G8B8 , D3DPOOL_MANAGED, &m_texture);
-  if (m_texture)
+  // CxImage aligns rows to 4 byte boundaries
+  unsigned int srcPitch = ((image.width + 1)* 3 / 4) * 4;
+  for (unsigned int y = 0; y < image.height; y++)
   {
-    D3DLOCKED_RECT lr;
-    if ( D3D_OK == m_texture->LockRect( 0, &lr, NULL, 0 ))
+    unsigned char *dst = m_pixels + y * GetPitch();
+    unsigned char *src = image.texture + (image.height - 1 - y) * srcPitch;
+    unsigned char *alpha = image.alpha ? image.alpha + (image.height - 1 - y) * image.width : NULL;
+    for (unsigned int x = 0; x < image.width; x++)
     {
-      DWORD destPitch = lr.Pitch;
-      // CxImage aligns rows to 4 byte boundaries
-      DWORD srcPitch = ((image.width + 1)* 3 / 4) * 4;
-      for (unsigned int y = 0; y < image.height; y++)
-      {
-        BYTE *dst = (BYTE *)lr.pBits + y * destPitch;
-        BYTE *src = image.texture + (image.height - 1 - y) * srcPitch;
-        BYTE *alpha = image.alpha + (image.height - 1 - y) * image.width;
-        for (unsigned int x = 0; x < image.width; x++)
-        {
-          *dst++ = *src++;
-          *dst++ = *src++;
-          *dst++ = *src++;
-          *dst++ = (image.alpha) ? *alpha++ : 0xff;  // alpha
-        }
-      }
-      m_texture->UnlockRect( 0 );
+      *dst++ = *src++;
+      *dst++ = *src++;
+      *dst++ = *src++;
+      *dst++ = (image.alpha) ? *alpha++ : 0xff;  // alpha
     }
   }
-  else
-    CLog::Log(LOGERROR, "%s - failed to create texture while loading image %s", __FUNCTION__);
+  ClampToEdge();
+  return true;
 }
 
-bool CTexture::LoadPaletted(unsigned int width, unsigned int height, unsigned int pitch, unsigned int format, const unsigned char *pixels, IDirect3DPalette8 *palette)
+bool CTexture::LoadFromMemory(unsigned int width,
+                              unsigned int height,
+                              unsigned int pitch,
+                              XB_FMT format,
+                              bool hasAlpha,
+                              const unsigned char* pixels)
 {
-  m_imageWidth = width;
-  m_imageHeight = height;
-  m_format = format;
-  m_palette = palette;
+  if (!pixels || (format & XB_FMT_DXT_MASK))
+    return false;
 
-  int w = PadPow2(width);
-  int h = PadPow2(height);
+  m_hasAlpha = hasAlpha;
+  Update(width, height, pitch, format, pixels, false);
+  return m_pixels != NULL;
+}
 
-  if (D3DXCreateTexture(CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice(), w, h, 1, 0, D3DFMT_P8, D3DPOOL_MANAGED, &m_texture) == D3D_OK)
+bool CTexture::LoadPaletted(unsigned int width,
+                            unsigned int height,
+                            unsigned int pitch,
+                            XB_FMT format,
+                            const unsigned char* pixels,
+                            const COLOR* palette)
+{
+  if (pixels == NULL || palette == NULL || format != XB_FMT_A8R8G8B8)
+    return false;
+
+  Allocate(width, height, format);
+  if (m_pixels == NULL)
+    return false;
+
+  for (unsigned int y = 0; y < m_imageHeight; y++)
   {
-    D3DLOCKED_RECT lr;
-    RECT rc = { 0, 0, width, height };
-    if ( D3D_OK == m_texture->LockRect( 0, &lr, &rc, 0 ))
+    unsigned char *dest = m_pixels + y * GetPitch();
+    const unsigned char *src = pixels + y * pitch;
+    for (unsigned int x = 0; x < m_imageWidth; x++)
     {
-      POINT pt = { 0, 0 };
-      XGSwizzleRect(pixels, pitch, &rc, lr.pBits, w, h, &pt, 1);
-
-      m_texture->UnlockRect( 0 );
-      return GetTextureInfo();
+      COLOR col = palette[*src++];
+      *dest++ = col.b;
+      *dest++ = col.g;
+      *dest++ = col.r;
+      *dest++ = col.x;
     }
   }
-  return false;
+  ClampToEdge();
+  return true;
 }
 
 unsigned int CTexture::PadPow2(unsigned int x)
@@ -395,11 +400,51 @@ unsigned int CTexture::PadPow2(unsigned int x)
   return ++x;
 }
 
+bool CTexture::SwapBlueRed(unsigned char* pixels,
+                           unsigned int height,
+                           unsigned int pitch,
+                           unsigned int elements,
+                           unsigned int offset)
+{
+  if (!pixels) return false;
+  unsigned char *dst = pixels;
+  for (unsigned int y = 0; y < height; y++)
+  {
+    dst = pixels + (y * pitch);
+    for (unsigned int x = 0; x < pitch; x+=elements)
+      std::swap(dst[x+offset], dst[x+2+offset]);
+  }
+  return true;
+}
+
+unsigned int CTexture::GetPitch(unsigned int width) const
+{
+  switch (m_format)
+  {
+  case XB_FMT_DXT1:
+    return ((width + 3) / 4) * 8;
+  case XB_FMT_DXT3:
+  case XB_FMT_DXT5:
+  case XB_FMT_DXT5_YCoCg:
+    return ((width + 3) / 4) * 16;
+  case XB_FMT_A8:
+  case XB_FMT_L8:
+    return width;
+  case XB_FMT_RGB8:
+    return (((width + 1)* 3 / 4) * 4);
+  case XB_FMT_RGBA8:
+  case XB_FMT_A8R8G8B8:
+  default:
+    return width*4;
+  }
+}
+
 unsigned int CTexture::GetRows(unsigned int height) const
 {
   switch (m_format)
   {
   case XB_FMT_DXT1:
+    return (height + 3) / 4;
   case XB_FMT_DXT3:
   case XB_FMT_DXT5:
   case XB_FMT_DXT5_YCoCg:
@@ -409,7 +454,35 @@ unsigned int CTexture::GetRows(unsigned int height) const
   }
 }
 
+unsigned int CTexture::GetBlockSize() const
+{
+  switch (m_format)
+  {
+  case XB_FMT_DXT1:
+    return 8;
+  case XB_FMT_DXT3:
+  case XB_FMT_DXT5:
+  case XB_FMT_DXT5_YCoCg:
+    return 16;
+  case XB_FMT_A8:
+  case XB_FMT_L8:
+    return 1;
+  default:
+    return 4;
+  }
+}
+
 bool CTexture::HasAlpha() const
 {
   return m_hasAlpha;
+}
+
+void CTexture::SetMipmapping()
+{
+  m_mipmapping = true;
+}
+
+bool CTexture::IsMipmapped() const
+{
+  return m_mipmapping;
 }

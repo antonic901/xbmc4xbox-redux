@@ -249,20 +249,15 @@ boost::movelib::unique_ptr<CTexture> CPicture::CreateTiledThumb(const std::vecto
   unsigned int tile_gap = 1;
   bool success = false; // Flag that we at least had one successful image processed
 
-  std::string strMimeType("image/jpeg");
-
   // create a buffer for the resulting thumb
   boost::movelib::unique_ptr<uint32_t[]> buffer = boost::movelib::make_unique<uint32_t[]>(imageRes * imageRes);
   for (unsigned int i = 0; i < files.size(); ++i)
   {
-    if (strMimeType == "image/jpeg" && !URIUtils::HasExtension(files[i], ".jpg|.jpeg"))
-      strMimeType = "image/" + URIUtils::GetExtension(files[i]).substr(1);
-
     int x = i % num_across;
     int y = i / num_across;
     // load in the image
     unsigned int width = tile_width - 2 * tile_gap, height = tile_height - 2 * tile_gap;
-    boost::movelib::unique_ptr<CTexture> texture = CTexture::LoadFromFile(files[i], width, height, true);
+    boost::movelib::unique_ptr<CTexture> texture = CTexture::LoadFromFile(files[i], width, height, true, true);
     if (texture && texture->GetWidth() && texture->GetHeight())
     {
       GetScale(texture->GetWidth(), texture->GetHeight(), width, height);
@@ -294,10 +289,10 @@ boost::movelib::unique_ptr<CTexture> CPicture::CreateTiledThumb(const std::vecto
     }
   }
 
-  boost::movelib::unique_ptr<CTexture> result = boost::movelib::make_unique<CTexture>();
-  if (success)
-    result->LoadFromFileInMemory(reinterpret_cast<unsigned char*>(buffer.get()), imageRes * imageRes,
-                           strMimeType, imageRes, imageRes);
+  boost::movelib::unique_ptr<CTexture> result = CTexture::CreateTexture();
+  if (!success || !result->LoadFromMemory(imageRes, imageRes, imageRes * 4, XB_FMT_A8R8G8B8, true,
+                                          reinterpret_cast<unsigned char*>(buffer.get())))
+    return boost::movelib::unique_ptr<CTexture>();
 
   return boost::move(result);
 }

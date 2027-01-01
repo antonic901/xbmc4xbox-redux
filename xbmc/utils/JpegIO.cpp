@@ -178,9 +178,11 @@ bool CJpegIO::Decode(const unsigned char *pixels, unsigned int pitch, unsigned i
   }
   else
   {
+    if (format == XB_FMT_L8)
+      m_cinfo.out_color_space = JCS_GRAYSCALE;
     tb_jpeg_start_decompress(&m_cinfo);
 
-    if (format == XB_FMT_RGB8)
+    if (format == XB_FMT_RGB8 || format == XB_FMT_L8)
     {
       while (m_cinfo.output_scanline < m_height)
       {

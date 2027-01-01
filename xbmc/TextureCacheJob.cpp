@@ -144,7 +144,7 @@ bool CTextureCacheJob::CacheTexture(boost::movelib::unique_ptr<CTexture>* out_te
 #ifdef _XBOX
       { // load cached image
         texture.reset();
-        *out_texture = CTexture::LoadFromFile(CTextureCache::GetCachedPath(m_details.file), width, height, CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("pictures.useexifrotation"));
+        *out_texture = CTexture::LoadFromFile(CTextureCache::GetCachedPath(m_details.file), width, height, false, CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("pictures.useexifrotation"));
       }
 #else
         *out_texture = boost::move(texture);
@@ -251,7 +251,7 @@ boost::movelib::unique_ptr<CTexture> CTextureCacheJob::LoadImage(const std::stri
     return boost::movelib::unique_ptr<CTexture>();
 
   boost::movelib::unique_ptr<CTexture> texture =
-      CTexture::LoadFromFile(image, width, height, CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("pictures.useexifrotation"));
+      CTexture::LoadFromFile(image, width, height, requirePixels, CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("pictures.useexifrotation"));
   if (!texture)
     return boost::movelib::unique_ptr<CTexture>();
 

@@ -51,6 +51,7 @@ public:
   unsigned int   OrgWidth()       { return m_originalwidth; }
   unsigned int   OrgHeight()      { return m_originalheight; }
   unsigned int   Orientation() { return m_orientation; }
+  bool           IsGrayscale() const { return m_cinfo.jpeg_color_space == JCS_GRAYSCALE; }
 
 protected:
   static  void   jpeg_error_exit(j_common_ptr cinfo);

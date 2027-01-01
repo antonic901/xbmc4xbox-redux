@@ -1,7 +1,7 @@
 
 
 #include "TextureBundle.h"
-#include "Texture.h"
+#include "TextureDX8.h"
 #include "windowing/GraphicContext.h"
 #include "utils/CharsetConverter.h"
 #include "liblzo/LZO1X.H"
@@ -462,8 +462,8 @@ bool CTextureBundle::LoadTexture(const std::string& Filename, CTexture** ppTextu
     goto PackedLoadError;
 
 #ifdef HAS_XBOX_D3D
-  *ppTexture = new CTexture(RealSize[0], RealSize[1], XB_FMT_A8R8G8B8, (LPDIRECT3DTEXTURE8)pTex, NULL, true);
-  (*ppTexture)->GetTextureObject()->Register(ResData);
+  pTex->Register(ResData);
+  *ppTexture = new CDX8Texture(RealSize[0], RealSize[1], pTex, pPal);
 #else
   GetTextureFromData(pTex, ResData, ppTexture);
   delete[] pTex;
@@ -471,10 +471,7 @@ bool CTextureBundle::LoadTexture(const std::string& Filename, CTexture** ppTextu
 #ifdef HAS_XBOX_D3D
   *(DWORD*)(pTex + 1) = (DWORD)(BYTE*)UnpackedBuf;
   if (pPal)
-  {
-    (*ppTexture)->SetPaletteObject((LPDIRECT3DPALETTE8)pPal);
-    (*ppTexture)->GetPaletteObject()->Register(ResData);
-  }
+    pPal->Register(ResData);
   UnpackedBuf.Release();
 #endif
 
@@ -559,8 +556,8 @@ int CTextureBundle::LoadAnim(const std::string& Filename, CTexture*** ppTextures
       goto PackedAnimError;
 
 #ifdef HAS_XBOX_D3D
-    (*ppTextures)[i] = new CTexture(pAnimInfo->RealSize[0], pAnimInfo->RealSize[1], XB_FMT_A8R8G8B8, (LPDIRECT3DTEXTURE8)ppTex[i], NULL, true);
-    (*ppTextures)[i]->GetTextureObject()->Register(ResData);
+    ppTex[i]->Register(ResData);
+    (*ppTextures)[i] = new CDX8Texture(pAnimInfo->RealSize[0], pAnimInfo->RealSize[1], ppTex[i], i == 0 ? pPal : NULL);
 #else
     GetTextureFromData(ppTex[i], ResData, &(*ppTextures)[i]);
 #endif
@@ -573,10 +570,7 @@ int CTextureBundle::LoadAnim(const std::string& Filename, CTexture*** ppTextures
 
 #ifdef HAS_XBOX_D3D
   if (pPal)
-  {
-    (*ppTextures)[0]->SetPaletteObject((LPDIRECT3DPALETTE8)pPal);
-    (*ppTextures)[0]->GetPaletteObject()->Register(ResData);
-  }
+    pPal->Register(ResData);
   UnpackedBuf.Release();
 #endif
 

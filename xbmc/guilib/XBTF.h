@@ -1,31 +1,29 @@
 /*
- *      Copyright (C) 2005-2013 Team XBMC
- *      http://xbmc.org
+ *  Copyright (C) 2005-2018 Team Kodi
+ *  This file is part of Kodi - https://kodi.tv
  *
- *  This Program is free software; you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation; either version 2, or (at your option)
- *  any later version.
- *
- *  This Program is distributed in the hope that it will be useful,
- *  but WITHOUT ANY WARRANTY; without even the implied warranty of
- *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- *  GNU General Public License for more details.
- *
- *  You should have received a copy of the GNU General Public License
- *  along with XBMC; see the file COPYING.  If not, see
- *  <http://www.gnu.org/licenses/>.
- *
+ *  SPDX-License-Identifier: GPL-2.0-or-later
+ *  See LICENSES/README.md for more information.
  */
-#ifndef XBTF_H_
-#define XBTF_H_
 
-#define XB_FMT_DXT1        1
-#define XB_FMT_DXT3        2
-#define XB_FMT_DXT5        4
-#define XB_FMT_DXT5_YCoCg  8
-#define XB_FMT_A8R8G8B8   16
-#define XB_FMT_A8         32
-#define XB_FMT_RGB8      128
+#pragma once
 
-#endif
+// clang-format off
+enum XB_FMT
+{
+  XB_FMT_UNKNOWN     = 0x0,
+  XB_FMT_DXT1        = 0x1,
+  XB_FMT_DXT3        = 0x2,
+  XB_FMT_DXT5        = 0x4,
+  XB_FMT_DXT5_YCoCg  = 0x8,
+  XB_FMT_DXT_MASK    = 0xF,
+
+  XB_FMT_A8R8G8B8    = 0x10, // texture.xbt byte order (matches BGRA8)
+  XB_FMT_A8          = 0x20,
+  XB_FMT_RGBA8       = 0x40,
+  XB_FMT_RGB8        = 0x80,
+  XB_FMT_L8          = 0x100,
+  XB_FMT_MASK        = 0xFFFF,
+  XB_FMT_OPAQUE      = 0x10000,
+};
+// clang-format on

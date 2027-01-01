@@ -10,7 +10,7 @@
 #include "GUITextureD3D.h"
 
 #include "ServiceBroker.h"
-#include "Texture.h"
+#include "TextureDX8.h"
 #include "windowing/GraphicContext.h"
 
 CGUITexture* CGUITextureD3D::CreateTexture(
@@ -37,7 +37,7 @@ CGUITextureD3D* CGUITextureD3D::Clone() const
 
 void CGUITextureD3D::Begin(UTILS::COLOR::Color color)
 {
-  const boost::shared_ptr<CTexture>& texture = m_texture.m_textures[m_currentFrame];
+  CDX8Texture* texture = static_cast<CDX8Texture*>(m_texture.m_textures[m_currentFrame].get());
   LPDIRECT3DDEVICE8 p3DDevice = CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice();
 
   // Set state to render the image
@@ -48,13 +48,13 @@ void CGUITextureD3D::Begin(UTILS::COLOR::Color color)
       p3DDevice->SetPalette( 0, texture->GetPaletteObject());
     else
     { // for image formats which are made of multiple textures (ex. GIFs), palette is stored in first texture
-      p3DDevice->SetPalette( 0, m_texture.m_textures[0]->GetPaletteObject());
+      p3DDevice->SetPalette( 0, static_cast<CDX8Texture*>(m_texture.m_textures[0].get())->GetPaletteObject());
     }
   }
   if (m_diffuse.size())
-    p3DDevice->SetPalette( 1, m_diffuse.m_textures[0]->GetPaletteObject());
+    p3DDevice->SetPalette( 1, static_cast<CDX8Texture*>(m_diffuse.m_textures[0].get())->GetPaletteObject());
 #endif
-  p3DDevice->SetTexture( 0, texture->GetTextureObject() );
+  texture->BindToUnit(0);
   p3DDevice->SetTextureStageState( 0, D3DTSS_MAGFILTER, D3DTEXF_LINEAR );
   p3DDevice->SetTextureStageState( 0, D3DTSS_MINFILTER, D3DTEXF_LINEAR );
   p3DDevice->SetTextureStageState( 0, D3DTSS_COLOROP, D3DTOP_MODULATE );
@@ -67,7 +67,7 @@ void CGUITextureD3D::Begin(UTILS::COLOR::Color color)
   p3DDevice->SetTextureStageState( 0, D3DTSS_ADDRESSV, D3DTADDRESS_CLAMP );
   if (m_diffuse.size())
   {
-    p3DDevice->SetTexture( 1, m_diffuse.m_textures[0]->GetTextureObject() );
+    m_diffuse.m_textures[0]->BindToUnit(1);
     p3DDevice->SetTextureStageState( 1, D3DTSS_MAGFILTER, D3DTEXF_LINEAR );
     p3DDevice->SetTextureStageState( 1, D3DTSS_MINFILTER, D3DTEXF_LINEAR );
     p3DDevice->SetTextureStageState( 1, D3DTSS_COLORARG1, D3DTA_TEXTURE );
@@ -222,7 +222,7 @@ void CGUITextureD3D::DrawQuad(const CRect& rect,
   if (texture)
   {
     // Set state to render the image
-    p3DDevice->SetTexture( 0, texture->GetTextureObject() );
+    texture->BindToUnit(0);
     p3DDevice->SetTextureStageState( 0, D3DTSS_COLOROP, D3DTOP_MODULATE );
     p3DDevice->SetTextureStageState( 0, D3DTSS_COLORARG1, D3DTA_TEXTURE );
     p3DDevice->SetTextureStageState( 0, D3DTSS_COLORARG2, D3DTA_DIFFUSE );

@@ -6653,6 +6653,12 @@ bundler xbelogo\saveimage.rdf -o xbelogo\saveimage.xbx
 					RelativePath=".\xbmc\guilib\TextureBundle.h">
 				</File>
 				<File
+					RelativePath=".\xbmc\guilib\TextureDX8.cpp">
+				</File>
+				<File
+					RelativePath=".\xbmc\guilib\TextureDX8.h">
+				</File>
+				<File
 					RelativePath=".\xbmc\guilib\TextureManager.cpp">
 				</File>
 				<File

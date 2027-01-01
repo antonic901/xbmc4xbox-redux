@@ -9,7 +9,7 @@
 #include "TextureManager.h"
 
 #include "ServiceBroker.h"
-#include "Texture.h"
+#include "TextureDX8.h"
 #include "URL.h"
 #include "commons/ilog.h"
 #include "filesystem/Directory.h"
@@ -204,7 +204,7 @@ void CTextureMap::Add(boost::movelib::unique_ptr<CTexture> texture, int delay)
 {
   if (texture)
 #ifdef HAS_XBOX_D3D
-    m_memUsage += sizeof(CTexture) + (texture->GetPitch() * texture->GetRows()); // This is equal to D3DSURFACE_DESC.Size
+    m_memUsage += sizeof(CDX8Texture) + (texture->GetPitch() * texture->GetRows()); // This is equal to D3DSURFACE_DESC.Size
 #else
     m_memUsage += sizeof(CTexture) + (texture->GetTextureWidth() * texture->GetTextureHeight() * 4);
 #endif

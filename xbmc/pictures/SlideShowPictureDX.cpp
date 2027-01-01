@@ -50,7 +50,7 @@ void CSlideShowPicDX::Render(float* x, float* y, CTexture* pTexture, UTILS::COLO
   // Set state to render the image
   if (pTexture != NULL)
   {
-    CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetTexture( 0, pTexture->GetTextureObject() );
+    pTexture->BindToUnit(0);
   }
 
   CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetTextureStageState( 0, D3DTSS_COLOROP, D3DTOP_MODULATE );

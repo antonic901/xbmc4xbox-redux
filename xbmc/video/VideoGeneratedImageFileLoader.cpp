@@ -67,7 +67,7 @@ boost::movelib::unique_ptr<CTexture> VIDEO::CVideoGeneratedImageFileLoader::Load
   details.file = CTextureCache::GetCacheFile(item.GetPath()) + ".jpg";
   if (CDVDFileInfo::ExtractThumb(item.GetPath(), details, NULL, -1))
   {
-    return CTexture::LoadFromFile(details.file);
+    return CTexture::LoadFromFile(details.file, 0, 0, true);
   }
   return boost::movelib::unique_ptr<CTexture>();
 }

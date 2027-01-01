@@ -1,55 +1,47 @@
 /*
- *      Copyright (C) 2005-2008 Team XBMC
- *      http://www.xbmc.org
+ *  Copyright (C) 2005-2018 Team Kodi
+ *  This file is part of Kodi - https://kodi.tv
  *
- *  This Program is free software; you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation; either version 2, or (at your option)
- *  any later version.
- *
- *  This Program is distributed in the hope that it will be useful,
- *  but WITHOUT ANY WARRANTY; without even the implied warranty of
- *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- *  GNU General Public License for more details.
- *
- *  You should have received a copy of the GNU General Public License
- *  along with XBMC; see the file COPYING.  If not, write to
- *  the Free Software Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.
- *  http://www.gnu.org/copyleft/gpl.html
- *
+ *  SPDX-License-Identifier: GPL-2.0-or-later
+ *  See LICENSES/README.md for more information.
  */
 
-/*!
-\file Texture.h
-\brief
-*/
+#pragma once
 
-#ifndef GUILIB_TEXTURE_H
-#define GUILIB_TEXTURE_H
-
-#include "system.h" // <xtl.h>, SAFE_RELEASE
 #include "XBTF.h"
 
+#include <cstddef>
 #include <boost/move/unique_ptr.hpp>
-
 #include <string>
 
+class CJpegIO;
 struct ImageInfo;
+
+
+#pragma pack(1)
+struct COLOR {unsigned char b,g,r,x;};	// Windows GDI expects 4bytes per color
+#pragma pack()
+
+enum TEXTURE_SCALING
+{
+  LINEAR,
+  NEAREST,
+};
 
 /*!
 \ingroup textures
 \brief Base texture class, subclasses of which depend on the render spec (DX, GL etc.)
-This class is not real backport from Kodi/XBMC. This class is abstraction of current way how textures are loaded by XBMC4Xbox
-and it's DirectX dependant. This class export same methods just like the one from Kodi. For example CTexture::LoadFromFile
-before was known as CPicture::Load.
 */
 class CTexture
 {
 
 public:
-  CTexture(unsigned int width = 0, unsigned int height = 0, unsigned int format = XB_FMT_A8R8G8B8,
-               IDirect3DTexture8* texture = NULL, IDirect3DPalette8* palette = NULL, bool packed = false);
+  CTexture(unsigned int width = 0, unsigned int height = 0, XB_FMT format = XB_FMT_A8R8G8B8);
   virtual ~CTexture();
+
+  static boost::movelib::unique_ptr<CTexture> CreateTexture(unsigned int width = 0,
+                                                            unsigned int height = 0,
+                                                            XB_FMT format = XB_FMT_A8R8G8B8);
 
   /*! \brief Load a texture from a file
    Loads a texture from a file, restricting in size if needed based on maxHeight and maxWidth.
@@ -57,11 +49,15 @@ public:
    \param texturePath the path of the texture to load.
    \param idealWidth the ideal width of the texture (defaults to 0, no ideal width).
    \param idealHeight the ideal height of the texture (defaults to 0, no ideal height).
+   \param requirePixels request BGRA pixels for image processing (defaults to false).
    \param autoRotate whether the textures should be autorotated based on EXIF information (defaults to false).
    \return a CTexture pointer to the created texture - NULL if the texture failed to load.
    */
-  static boost::movelib::unique_ptr<CTexture> LoadFromFile(const std::string& texturePath, unsigned int idealWidth = 0, unsigned int idealHeight = 0,
-                                    bool autoRotate = false);
+  static boost::movelib::unique_ptr<CTexture> LoadFromFile(const std::string& texturePath,
+                                                           unsigned int idealWidth = 0,
+                                                           unsigned int idealHeight = 0,
+                                                           bool requirePixels = false,
+                                                           bool autoRotate = false);
 
   /*! \brief Load a texture from a file in memory
    Loads a texture from a file in memory, restricting in size if needed based on maxHeight and maxWidth.
@@ -71,18 +67,41 @@ public:
    \param mimeType the mime type of the file in buffer.
    \param idealWidth the ideal width of the texture (defaults to 0, no ideal width).
    \param idealHeight the ideal height of the texture (defaults to 0, no ideal height).
-   \return a CTexture pointer to the created texture - NULL if the texture failed to load.
+   \return a CTexture std::unique_ptr to the created texture - nullptr if the texture failed to load.
    */
-  static boost::movelib::unique_ptr<CTexture> LoadFromFileInMemory(unsigned char* buffer, size_t bufferSize, const std::string& mimeType,
-                                            unsigned int idealWidth = 0, unsigned int idealHeight = 0);
+  static boost::movelib::unique_ptr<CTexture> LoadFromFileInMemory(unsigned char* buffer,
+                                                                   size_t bufferSize,
+                                                                   const std::string& mimeType,
+                                                                   unsigned int idealWidth = 0,
+                                                                   unsigned int idealHeight = 0);
 
-  bool LoadPaletted(unsigned int width, unsigned int height, unsigned int pitch, unsigned int format, const unsigned char *pixels, IDirect3DPalette8 *palette);
+  bool LoadFromMemory(unsigned int width,
+                      unsigned int height,
+                      unsigned int pitch,
+                      XB_FMT format,
+                      bool hasAlpha,
+                      const unsigned char* pixels);
+  bool LoadPaletted(unsigned int width,
+                    unsigned int height,
+                    unsigned int pitch,
+                    XB_FMT format,
+                    const unsigned char* pixels,
+                    const COLOR* palette);
 
   bool HasAlpha() const;
+  void SetAlpha(bool hasAlpha) { m_hasAlpha = hasAlpha; }
 
-  IDirect3DTexture8* GetTextureObject() const { return m_texture; }
-  IDirect3DPalette8* GetPaletteObject() const { return m_palette; }
-  void SetPaletteObject(IDirect3DPalette8* palette) { m_palette = palette; }
+  void SetMipmapping();
+  bool IsMipmapped() const;
+  void SetScalingMethod(TEXTURE_SCALING scalingMethod) { m_scalingMethod = scalingMethod; }
+  TEXTURE_SCALING GetScalingMethod() const { return m_scalingMethod; }
+  void SetCacheMemory(bool bCacheMemory) { m_bCacheMemory = bCacheMemory; }
+  bool GetCacheMemory() const { return m_bCacheMemory; }
+
+  virtual void CreateTextureObject() = 0;
+  virtual void DestroyTextureObject() = 0;
+  virtual void LoadToGPU() = 0;
+  virtual void BindToUnit(unsigned int unit) = 0;
 
   unsigned char* GetPixels() const { return m_pixels; }
   unsigned int GetPitch() const { return m_pitch; }
@@ -100,23 +119,33 @@ public:
   int GetOrientation() const { return m_orientation; }
   void SetOrientation(int orientation) { m_orientation = orientation; }
 
-  void Allocate(unsigned int width, unsigned int height, unsigned int format);
-  // populates some general info about loaded texture (width, height, pitch etc.)
-  bool GetTextureInfo();
+  void Update(unsigned int width,
+              unsigned int height,
+              unsigned int pitch,
+              XB_FMT format,
+              const unsigned char* pixels,
+              bool loadToGPU);
+  virtual void Allocate(unsigned int width, unsigned int height, XB_FMT format);
+  void ClampToEdge();
 
   static unsigned int PadPow2(unsigned int x);
+  static bool SwapBlueRed(unsigned char *pixels, unsigned int height, unsigned int pitch, unsigned int elements = 4, unsigned int offset=0);
 
 private:
   // no copy constructor
-  CTexture(const CTexture &copy);
+  CTexture(const CTexture& copy);
 
 protected:
   bool LoadFromFileInMem(unsigned char* buffer, size_t size, const std::string& mimeType,
                          unsigned int maxWidth, unsigned int maxHeight);
-  bool LoadFromFileInternal(const std::string& texturePath, unsigned int maxWidth, unsigned int maxHeight, bool autoRotate);
-  void LoadFromImage(ImageInfo &image, bool autoRotate = false);
+  bool LoadFromFileInternal(const std::string& texturePath, unsigned int maxWidth,
+                            unsigned int maxHeight, bool requirePixels, bool autoRotate);
+  bool LoadFromJpeg(CJpegIO& jpegfile, bool requirePixels, bool autoRotate);
+  bool LoadFromImage(ImageInfo &image, bool autoRotate = false);
   // helpers for computation of texture parameters for compressed textures
+  unsigned int GetPitch(unsigned int width) const;
   unsigned int GetRows(unsigned int height) const;
+  unsigned int GetBlockSize() const;
 
   unsigned int m_imageWidth;
   unsigned int m_imageHeight;
@@ -125,22 +154,14 @@ protected:
   unsigned int m_originalWidth;   ///< original image width before scaling or cropping
   unsigned int m_originalHeight;  ///< original image height before scaling or cropping
 
-  IDirect3DTexture8* m_texture;
-  /* NOTICE for future:
-    Note that in SDL and Win32 we already convert the paletted textures into normal textures,
-    so there's no chance of having m_palette as a real palette */
-  IDirect3DPalette8* m_palette;
-
-  // this variable should hold Data which represents loaded Texture
   unsigned char* m_pixels;
-  unsigned int m_format;
   unsigned int m_pitch;
+  XB_FMT m_format;
   int m_orientation;
   bool m_hasAlpha;
-  // What is this? On Kodi it's always false
+  bool m_mipmapping;
+  TEXTURE_SCALING m_scalingMethod;
+  bool m_bCacheMemory;
+  bool m_loadedToGPU;
   bool m_texCoordsArePixels;
-  // true if texture is loaded from .XPR
-  bool m_packed;
 };
-
-#endif
