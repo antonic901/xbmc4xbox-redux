@@ -20,8 +20,9 @@
 
 #include "system.h"
 #include "emu_dx8.h"
-#include "windowing/GraphicContext.h"
+#include "ServiceBroker.h"
 #include "filesystem/SpecialProtocol.h"
+#include "windowing/WinSystem.h"
 
 extern "C"
 {
@@ -31,30 +32,42 @@ extern "C"
   }
   void d3dSetTextureStageState( int x, DWORD dwY, DWORD dwZ)
   {
-    CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetTextureStageState(x, (D3DTEXTURESTAGESTATETYPE)dwY, dwZ);
+    LPDIRECT3DDEVICE8 device =
+        static_cast<LPDIRECT3DDEVICE8>(CServiceBroker::GetWinSystem()->GetHWContext());
+    device->SetTextureStageState(x, (D3DTEXTURESTAGESTATETYPE)dwY, dwZ);
   }
 
   void d3dSetRenderState(DWORD dwY, DWORD dwZ)
   {
-    CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetRenderState((D3DRENDERSTATETYPE)dwY, dwZ);
+    LPDIRECT3DDEVICE8 device =
+        static_cast<LPDIRECT3DDEVICE8>(CServiceBroker::GetWinSystem()->GetHWContext());
+    device->SetRenderState((D3DRENDERSTATETYPE)dwY, dwZ);
   }
   void d3dGetRenderState(DWORD dwY, DWORD* dwZ)
   {
-    CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->GetRenderState((D3DRENDERSTATETYPE)dwY, dwZ);
+    LPDIRECT3DDEVICE8 device =
+        static_cast<LPDIRECT3DDEVICE8>(CServiceBroker::GetWinSystem()->GetHWContext());
+    device->GetRenderState((D3DRENDERSTATETYPE)dwY, dwZ);
   }
   void d3dSetTransform( DWORD dwY, D3DMATRIX* dwZ )
   {
-    CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetTransform( (D3DTRANSFORMSTATETYPE)dwY, dwZ );
+    LPDIRECT3DDEVICE8 device =
+        static_cast<LPDIRECT3DDEVICE8>(CServiceBroker::GetWinSystem()->GetHWContext());
+    device->SetTransform( (D3DTRANSFORMSTATETYPE)dwY, dwZ );
   }
 
   bool d3dCreateTexture(unsigned int width, unsigned int height, LPDIRECT3DTEXTURE8 *pTexture)
   {
-    return (D3D_OK == CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->CreateTexture(width, height, 1, 0, D3DFMT_LIN_A8R8G8B8 , D3DPOOL_MANAGED, pTexture));
+    LPDIRECT3DDEVICE8 device =
+        static_cast<LPDIRECT3DDEVICE8>(CServiceBroker::GetWinSystem()->GetHWContext());
+    return (D3D_OK == device->CreateTexture(width, height, 1, 0, D3DFMT_LIN_A8R8G8B8 , D3DPOOL_MANAGED, pTexture));
   }
 
   void d3dDrawIndexedPrimitive(D3DPRIMITIVETYPE primType, unsigned int minIndex, unsigned int numVertices, unsigned int startIndex, unsigned int primCount)
   {
-    CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->DrawIndexedPrimitive(primType, minIndex, numVertices, startIndex, primCount);
+    LPDIRECT3DDEVICE8 device =
+        static_cast<LPDIRECT3DDEVICE8>(CServiceBroker::GetWinSystem()->GetHWContext());
+    device->DrawIndexedPrimitive(primType, minIndex, numVertices, startIndex, primCount);
   }
 
 #ifdef _XBOX

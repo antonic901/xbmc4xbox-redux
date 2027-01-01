@@ -70,6 +70,9 @@ struct RESOLUTION_INFO
   //!< Pixel aspect ratio
   float fPixelRatio;
 
+  //!< Refresh rate
+  float fRefreshRate;
+
   //!< Resolution mode description
   std::string strMode;
 

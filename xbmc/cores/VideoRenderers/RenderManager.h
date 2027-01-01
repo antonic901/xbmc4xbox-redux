@@ -107,6 +107,7 @@ protected:
   void PresentBob();
   void PresentBlend();
 
+  LPDIRECT3DDEVICE8 m_pD3DDevice;
   bool m_bPauseDrawing;   // true if we should pause rendering
 
   bool m_bIsStarted;

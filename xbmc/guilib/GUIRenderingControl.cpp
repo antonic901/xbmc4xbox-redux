@@ -51,7 +51,7 @@ bool CGUIRenderingControl::InitCallback(IRenderingCallback *callback)
 
   void *device = NULL;
 #ifdef HAS_XBOX_D3D
-  device = CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice();
+  device = CServiceBroker::GetWinSystem()->GetHWContext();
 #endif
   if (callback->Create((int)(x+0.5f), (int)(y+0.5f), (int)(w+0.5f), (int)(h+0.5f), device))
     m_callback = callback;

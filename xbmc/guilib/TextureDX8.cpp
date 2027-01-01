@@ -10,7 +10,9 @@
 
 #include "ServiceBroker.h"
 #include "utils/log.h"
-#include "windowing/GraphicContext.h"
+#include "windowing/WinSystem.h"
+
+#include <xgraphics.h>
 
 boost::movelib::unique_ptr<CTexture> CTexture::CreateTexture(unsigned int width,
                                                              unsigned int height,
@@ -70,7 +72,9 @@ void CDX8Texture::CreateTextureObject()
   if (m_texture || !m_textureWidth || !m_textureHeight)
     return;
 
-  if (CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->CreateTexture(
+  LPDIRECT3DDEVICE8 device =
+      static_cast<LPDIRECT3DDEVICE8>(CServiceBroker::GetWinSystem()->GetHWContext());
+  if (device->CreateTexture(
           m_textureWidth, m_textureHeight, 1, 0, GetFormat(), D3DPOOL_MANAGED, &m_texture) != D3D_OK ||
       !GetTextureInfo())
   {
@@ -186,5 +190,7 @@ void CDX8Texture::LoadToGPU()
 void CDX8Texture::BindToUnit(unsigned int unit)
 {
   LoadToGPU();
-  CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetTexture(unit, m_texture);
+  LPDIRECT3DDEVICE8 device =
+      static_cast<LPDIRECT3DDEVICE8>(CServiceBroker::GetWinSystem()->GetHWContext());
+  device->SetTexture(unit, m_texture);
 }

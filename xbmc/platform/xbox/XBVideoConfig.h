@@ -19,8 +19,10 @@
  *
  */
 
-#include "windowing/GraphicContext.h"
 #include "settings/lib/ISettingsHandler.h"
+#include "windowing/Resolution.h"
+
+#include <xtl.h>
 
 #define XC_VIDEO_FLAGS 8
 

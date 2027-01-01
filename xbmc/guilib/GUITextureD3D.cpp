@@ -38,7 +38,8 @@ CGUITextureD3D* CGUITextureD3D::Clone() const
 void CGUITextureD3D::Begin(UTILS::COLOR::Color color)
 {
   CDX8Texture* texture = static_cast<CDX8Texture*>(m_texture.m_textures[m_currentFrame].get());
-  LPDIRECT3DDEVICE8 p3DDevice = CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice();
+  LPDIRECT3DDEVICE8 p3DDevice =
+      static_cast<LPDIRECT3DDEVICE8>(CServiceBroker::GetWinSystem()->GetHWContext());
 
   // Set state to render the image
 #ifdef HAS_XBOX_D3D
@@ -101,7 +102,8 @@ void CGUITextureD3D::Begin(UTILS::COLOR::Color color)
 
 void CGUITextureD3D::End()
 {
-  LPDIRECT3DDEVICE8 p3DDevice = CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice();
+  LPDIRECT3DDEVICE8 p3DDevice =
+      static_cast<LPDIRECT3DDEVICE8>(CServiceBroker::GetWinSystem()->GetHWContext());
 #ifdef HAS_XBOX_D3D
   if (CServiceBroker::GetWinSystem()->GetGfxContext().RectIsAngled(m_vertex.x1, m_vertex.y1, m_vertex.x2, m_vertex.y2))
   {
@@ -202,7 +204,9 @@ void CGUITextureD3D::Draw(float *x, float *y, float *z, const CRect &texture, co
   }
   verts[3].color = m_col;
 
-  CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, verts, sizeof(CUSTOMVERTEX));
+  LPDIRECT3DDEVICE8 device =
+      static_cast<LPDIRECT3DDEVICE8>(CServiceBroker::GetWinSystem()->GetHWContext());
+  device->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, verts, sizeof(CUSTOMVERTEX));
 }
 
 void CGUITextureD3D::DrawQuad(const CRect& rect,
@@ -217,7 +221,8 @@ void CGUITextureD3D::DrawQuad(const CRect& rect,
       FLOAT tu2, tv2;
   };
 
-  LPDIRECT3DDEVICE8 p3DDevice = CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice();
+  LPDIRECT3DDEVICE8 p3DDevice =
+      static_cast<LPDIRECT3DDEVICE8>(CServiceBroker::GetWinSystem()->GetHWContext());
 
   if (texture)
   {

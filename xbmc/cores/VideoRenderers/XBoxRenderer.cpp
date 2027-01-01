@@ -369,6 +369,18 @@ void CXBoxRenderer::DrawAlpha(int x0, int y0, int w, int h, unsigned char *src, 
   m_OSDRendered = true;
 }
 
+CRect CXBoxRenderer::ClipToViewWindow()
+{
+  CGraphicContext& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
+  const CRect scissors = gfx.GetScissors();
+  if (!gfx.IsFullScreenVideo() && !gfx.IsCalibrating())
+  {
+    CRect view = gfx.GetViewWindow();
+    gfx.SetScissors(view.Intersect(scissors));
+  }
+  return scissors;
+}
+
 //********************************************************************************************************
 void CXBoxRenderer::RenderOSD()
 {
@@ -425,10 +437,7 @@ void CXBoxRenderer::RenderOSD()
   //m_pD3DDevice->SetTextureStageState( 1, D3DTSS_MINFILTER, D3DTEXF_LINEAR /*g_settings.m_minFilter*/ );
 
   // clip the output if we are not in FSV so that zoomed subs don't go all over the GUI
-  if ( !(CServiceBroker::GetWinSystem()->GetGfxContext().IsFullScreenVideo() || CServiceBroker::GetWinSystem()->GetGfxContext().IsCalibrating() ))
-  {
-    CServiceBroker::GetWinSystem()->GetGfxContext().ClipToViewWindow();
-  }
+  const CRect scissors = ClipToViewWindow();
 
   // Render the image
   m_pD3DDevice->Begin(D3DPT_QUADLIST);
@@ -450,7 +459,7 @@ void CXBoxRenderer::RenderOSD()
   m_pD3DDevice->SetTexture(1, NULL);
   m_pD3DDevice->SetTextureStageState( 1, D3DTSS_ALPHAKILL, D3DTALPHAKILL_DISABLE );
 
-  m_pD3DDevice->SetScissors(0, FALSE, NULL);
+  CServiceBroker::GetWinSystem()->GetGfxContext().SetScissors(scissors);
 
   //Okey, when the gpu is done with the textures here, they are free to be modified again
   //this is very weird.. D3DCALLBACK_READ is not enough.. if that is used, we start flushing
@@ -485,6 +494,12 @@ void CXBoxRenderer::GetVideoRect(RECT &rectSrc, RECT &rectDest)
 
 void CXBoxRenderer::CalcNormalDisplayRect(float fOffsetX1, float fOffsetY1, float fScreenWidth, float fScreenHeight, float fInputFrameRatio, float fZoomAmount)
 {
+  if (fScreenWidth == 0 || fScreenHeight == 0)
+  {
+    rd.left = rd.top = rd.right = rd.bottom = 0;
+    return;
+  }
+
   // scale up image as much as possible
   // and keep the aspect ratio (introduces with black bars)
   // calculate the correct output frame ratio (using the users pixel ratio setting
@@ -1287,10 +1302,7 @@ void CXBoxRenderer::RenderLowMem(DWORD flags)
   CSingleLock lock(CServiceBroker::GetWinSystem()->GetGfxContext());
   int index = m_iYV12RenderBuffer;
   // set scissors if we are not in fullscreen video
-  if ( !(CServiceBroker::GetWinSystem()->GetGfxContext().IsFullScreenVideo() || CServiceBroker::GetWinSystem()->GetGfxContext().IsCalibrating() ))
-  {
-    CServiceBroker::GetWinSystem()->GetGfxContext().ClipToViewWindow();
-  }
+  const CRect scissors = ClipToViewWindow();
 
   if( WaitForSingleObject(m_eventTexturesDone[index], 500) == WAIT_TIMEOUT )
     CLog::Log(LOGWARNING, "%s - Timeout waiting for texture %d", __FUNCTION__, index);
@@ -1345,7 +1357,7 @@ void CXBoxRenderer::RenderLowMem(DWORD flags)
   m_pD3DDevice->SetTexture(2, NULL);
 
   m_pD3DDevice->SetPixelShader( NULL );
-  m_pD3DDevice->SetScissors(0, FALSE, NULL );
+  CServiceBroker::GetWinSystem()->GetGfxContext().SetScissors(scissors);
 
   //Okey, when the gpu is done with the textures here, they are free to be modified again
   m_pD3DDevice->InsertCallback(D3DCALLBACK_WRITE,&TextureCallback, (DWORD)m_eventTexturesDone[index]);

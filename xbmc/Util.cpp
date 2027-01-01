@@ -85,6 +85,7 @@
 #include "utils/RssReader.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/DisplaySettings.h"
+#include "threads/SingleLock.h"
 #include "utils/TimeUtils.h"
 #include "utils/URIUtils.h"
 #include "cores/dvdplayer/DVDSubtitles/DVDSubtitleTagSami.h"
@@ -828,8 +829,10 @@ bool CUtil::CacheXBEIcon(const std::string& strFilePath, const std::string& strI
         success = false;
 
         // this part of code before was in CPicture::CreateThumbnailFromSwizzledTexture
+        LPDIRECT3DDEVICE8 device =
+            static_cast<LPDIRECT3DDEVICE8>(CServiceBroker::GetWinSystem()->GetHWContext());
         LPDIRECT3DTEXTURE8 linTexture = NULL;
-        if (D3D_OK == D3DXCreateTexture(CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice(), iWidth, iHeight, 1, 0, D3DFMT_LIN_A8R8G8B8, D3DPOOL_MANAGED, &linTexture))
+        if (D3D_OK == device->CreateTexture(iWidth, iHeight, 1, 0, D3DFMT_LIN_A8R8G8B8, D3DPOOL_MANAGED, &linTexture))
         {
           LPDIRECT3DSURFACE8 source;
           LPDIRECT3DSURFACE8 dest;
@@ -1549,13 +1552,16 @@ std::string CUtil::GetNextPathname(const std::string &path_template, int max)
 
 void CUtil::InitGamma()
 {
-  CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->GetGammaRamp(&oldramp);
+  LPDIRECT3DDEVICE8 device =
+      static_cast<LPDIRECT3DDEVICE8>(CServiceBroker::GetWinSystem()->GetHWContext());
+  device->GetGammaRamp(&oldramp);
 }
 void CUtil::RestoreBrightnessContrastGamma()
 {
-  CServiceBroker::GetWinSystem()->GetGfxContext().Lock();
-  CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetGammaRamp(GAMMA_RAMP_FLAG, &oldramp);
-  CServiceBroker::GetWinSystem()->GetGfxContext().Unlock();
+  CSingleLock lock(CServiceBroker::GetWinSystem()->GetGfxContext());
+  LPDIRECT3DDEVICE8 device =
+      static_cast<LPDIRECT3DDEVICE8>(CServiceBroker::GetWinSystem()->GetHWContext());
+  device->SetGammaRamp(GAMMA_RAMP_FLAG, &oldramp);
 }
 
 void CUtil::SetBrightnessContrastGammaPercent(float brightness, float contrast, float gamma, bool immediate)
@@ -1586,9 +1592,10 @@ void CUtil::SetBrightnessContrastGamma(float Brightness, float Contrast, float G
   }
 
   // set ramp next v sync
-  CServiceBroker::GetWinSystem()->GetGfxContext().Lock();
-  CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetGammaRamp(bImmediate ? GAMMA_RAMP_FLAG : 0, &ramp);
-  CServiceBroker::GetWinSystem()->GetGfxContext().Unlock();
+  CSingleLock lock(CServiceBroker::GetWinSystem()->GetGfxContext());
+  LPDIRECT3DDEVICE8 device =
+      static_cast<LPDIRECT3DDEVICE8>(CServiceBroker::GetWinSystem()->GetHWContext());
+  device->SetGammaRamp(bImmediate ? GAMMA_RAMP_FLAG : 0, &ramp);
 }
 
 void CUtil::FlashScreen(bool bImmediate, bool bOn)
@@ -1598,21 +1605,22 @@ void CUtil::FlashScreen(bool bImmediate, bool bOn)
   if (bInFlash == bOn)
     return ;
   bInFlash = bOn;
-  CServiceBroker::GetWinSystem()->GetGfxContext().Lock();
+  CSingleLock lock(CServiceBroker::GetWinSystem()->GetGfxContext());
+  LPDIRECT3DDEVICE8 device =
+      static_cast<LPDIRECT3DDEVICE8>(CServiceBroker::GetWinSystem()->GetHWContext());
   if (bOn)
   {
-    CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->GetGammaRamp(&flashramp);
+    device->GetGammaRamp(&flashramp);
     SetBrightnessContrastGamma(0.5f, 1.2f, 2.0f, bImmediate);
   }
   else
-    CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->SetGammaRamp(bImmediate ? GAMMA_RAMP_FLAG : 0, &flashramp);
-  CServiceBroker::GetWinSystem()->GetGfxContext().Unlock();
+    device->SetGammaRamp(bImmediate ? GAMMA_RAMP_FLAG : 0, &flashramp);
 }
 
 void CUtil::TakeScreenshot(const std::string& strFileName, bool flashScreen)
 {
     LPDIRECT3DSURFACE8 lpSurface = NULL;
-    CServiceBroker::GetWinSystem()->GetGfxContext().Lock();
+    CSingleLock lock(CServiceBroker::GetWinSystem()->GetGfxContext());
     std::string strFileNameTranslated = CSpecialProtocol::TranslatePath(strFileName);
     const CApplicationComponents &components = CServiceBroker::GetAppComponents();
     const boost::shared_ptr<const CApplicationPlayer> appPlayer = components.GetComponent<CApplicationPlayer>();
@@ -1630,15 +1638,17 @@ void CUtil::TakeScreenshot(const std::string& strFileName, bool flashScreen)
       g_application.Render();
       memcpy(&CDisplaySettings::GetInstance().GetResolutionInfo(CServiceBroker::GetWinSystem()->GetGfxContext().GetVideoResolution()).Overscan, &oscan, sizeof(OVERSCAN));
     }
+    LPDIRECT3DDEVICE8 device =
+        static_cast<LPDIRECT3DDEVICE8>(CServiceBroker::GetWinSystem()->GetHWContext());
     // now take screenshot
 #ifdef HAS_XBOX_D3D
-    CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->BlockUntilVerticalBlank();
+    device->BlockUntilVerticalBlank();
 #endif
 #ifdef HAS_XBOX_D3D
-    if (SUCCEEDED(CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->GetBackBuffer( -1, D3DBACKBUFFER_TYPE_MONO, &lpSurface)))
+    if (SUCCEEDED(device->GetBackBuffer( -1, D3DBACKBUFFER_TYPE_MONO, &lpSurface)))
 #else
     g_application.RenderNoPresent();
-    if (SUCCEEDED(CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->GetBackBuffer( 0, D3DBACKBUFFER_TYPE_MONO, &lpSurface)))
+    if (SUCCEEDED(device->GetBackBuffer( 0, D3DBACKBUFFER_TYPE_MONO, &lpSurface)))
 #endif
     {
       if (FAILED(XGWriteSurfaceToFile(lpSurface, strFileNameTranslated.c_str())))
@@ -1656,16 +1666,16 @@ void CUtil::TakeScreenshot(const std::string& strFileName, bool flashScreen)
       }
       lpSurface->Release();
     }
-    CServiceBroker::GetWinSystem()->GetGfxContext().Unlock();
+    lock.Leave();
     if (flashScreen)
     {
 #ifdef HAS_XBOX_D3D
-      CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->BlockUntilVerticalBlank();
+      device->BlockUntilVerticalBlank();
 #endif
       FlashScreen(true, true);
       KODI::TIME::Sleep(10);
 #ifdef HAS_XBOX_D3D
-      CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->BlockUntilVerticalBlank();
+      device->BlockUntilVerticalBlank();
 #endif
       FlashScreen(true, false);
     }

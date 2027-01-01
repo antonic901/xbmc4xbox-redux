@@ -15,6 +15,7 @@
 #include "URL.h"
 #include "filesystem/File.h"
 #include "filesystem/SpecialProtocol.h"
+#include "rendering/RenderSystem.h"
 #include "threads/SystemClock.h"
 #include "utils/MathUtils.h"
 #include "utils/log.h"
@@ -172,6 +173,7 @@ XBMC_GLOBAL_REF(CFreeTypeLibrary, g_freeTypeLibrary); // our freetype library
 
 CGUIFontTTF::CGUIFontTTF(const std::string& fontIdent)
   : m_fontIdent(fontIdent),
+    m_renderSystem(CServiceBroker::GetRenderSystem()),
     m_height(0.0f),
     m_textureWidth(0),
     m_textureHeight(0),
@@ -306,8 +308,8 @@ bool CGUIFontTTF::Load(
   m_textureHeight = 0;
   m_textureWidth = ((m_cellHeight * CHARS_PER_TEXTURE_LINE) & ~63) + 64;
 
-  if (m_textureWidth > CServiceBroker::GetWinSystem()->GetGfxContext().GetMaxTextureSize())
-    m_textureWidth = CServiceBroker::GetWinSystem()->GetGfxContext().GetMaxTextureSize();
+  if (m_textureWidth > m_renderSystem->GetMaxTextureSize())
+    m_textureWidth = m_renderSystem->GetMaxTextureSize();
   m_textureScaleX = 1.0f / m_textureWidth;
 
   // set the posX and posY so that our texture will be created on first character write.
@@ -818,10 +820,10 @@ bool CGUIFontTTF::CacheCharacter(FT_UInt glyphIndex, uint32_t style, Character* 
         // create the new larger texture
         unsigned int newHeight = m_posY + GetTextureLineHeight();
         // check for max height
-        if (newHeight > CServiceBroker::GetWinSystem()->GetGfxContext().GetMaxTextureSize())
+        if (newHeight > m_renderSystem->GetMaxTextureSize())
         {
           CLog::Log(LOGDEBUG, "New cache texture is too large (%u > %u pixels long)", newHeight,
-                     CServiceBroker::GetWinSystem()->GetGfxContext().GetMaxTextureSize());
+                     m_renderSystem->GetMaxTextureSize());
           FT_Done_Glyph(glyph);
           return false;
         }

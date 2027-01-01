@@ -121,9 +121,9 @@ void CBackgroundPicLoader::Process()
             int iSize = texture->GetWidth() * texture->GetHeight() - MAX_PICTURE_SIZE;
             if ((iSize + (int)texture->GetWidth() > 0) || (iSize + (int)texture->GetHeight() > 0))
               bFullSize = true;
-            if (!bFullSize && texture->GetWidth() == CServiceBroker::GetWinSystem()->GetGfxContext().GetMaxTextureSize())
+            if (!bFullSize && texture->GetWidth() == CServiceBroker::GetRenderSystem()->GetMaxTextureSize())
               bFullSize = true;
-            if (!bFullSize && texture->GetHeight() == CServiceBroker::GetWinSystem()->GetGfxContext().GetMaxTextureSize())
+            if (!bFullSize && texture->GetHeight() == CServiceBroker::GetRenderSystem()->GetMaxTextureSize())
               bFullSize = true;
           }
         }
@@ -1282,8 +1282,8 @@ void CGUIWindowSlideShow::AddItems(const std::string &strPath, path_set *recursi
 
 void CGUIWindowSlideShow::GetCheckedSize(float width, float height, int &maxWidth, int &maxHeight)
 {
-  maxWidth = CServiceBroker::GetWinSystem()->GetGfxContext().GetMaxTextureSize() / 2; // 2048 MAX
-  maxHeight = CServiceBroker::GetWinSystem()->GetGfxContext().GetMaxTextureSize() / 2; // 2048 MAX
+  maxWidth = CServiceBroker::GetRenderSystem()->GetMaxTextureSize() / 2; // 2048 MAX
+  maxHeight = CServiceBroker::GetRenderSystem()->GetMaxTextureSize() / 2; // 2048 MAX
 }
 
 std::string CGUIWindowSlideShow::GetPicturePath(CFileItem *item)

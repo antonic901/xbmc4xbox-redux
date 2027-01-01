@@ -229,6 +229,6 @@ void CVisualization::GetProperties(struct KODI_ADDON_VISUALIZATION_PROPS* props)
   props->y = m_y;
   props->width = m_width;
   props->height = m_height;
-  props->device = winSystem->GetGfxContext().Get3DDevice();
+  props->device = winSystem->GetHWContext();
   props->pixelRatio = winSystem->GetGfxContext().GetResInfo().fPixelRatio;
 }

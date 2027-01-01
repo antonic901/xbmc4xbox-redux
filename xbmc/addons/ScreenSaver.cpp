@@ -78,7 +78,7 @@ void CScreenSaver::GetProperties(struct KODI_ADDON_SCREENSAVER_PROPS* props)
 
   props->x = 0;
   props->y = 0;
-  props->device = winSystem->GetGfxContext().Get3DDevice();
+  props->device = winSystem->GetHWContext();
   props->width = winSystem->GetGfxContext().GetWidth();
   props->height = winSystem->GetGfxContext().GetHeight();
   props->pixelRatio = winSystem->GetGfxContext().GetResInfo().fPixelRatio;

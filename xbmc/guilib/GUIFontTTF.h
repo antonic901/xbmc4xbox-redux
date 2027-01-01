@@ -22,6 +22,7 @@
 
 class CGraphicContext;
 class CTexture;
+class CRenderSystemBase;
 
 struct FT_FaceRec_;
 struct FT_LibraryRec_;
@@ -167,6 +168,8 @@ protected:
   float m_textureScaleY;
 
   const std::string m_fontIdent;
+
+  CRenderSystemBase* m_renderSystem;
 
 private:
   float GetTabSpaceLength();

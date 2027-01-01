@@ -415,8 +415,10 @@ bool CGUIDialogVideoBookmarks::AddBookmark(CVideoInfoTag* tag)
   }
 
   CSingleLock lock(CServiceBroker::GetWinSystem()->GetGfxContext());
+  LPDIRECT3DDEVICE8 device =
+      static_cast<LPDIRECT3DDEVICE8>(CServiceBroker::GetWinSystem()->GetHWContext());
   LPDIRECT3DTEXTURE8 texture = NULL;
-  if (D3D_OK == D3DXCreateTexture(CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice(), width, height, 1, 0, D3DFMT_LIN_A8R8G8B8, D3DPOOL_MANAGED, &texture))
+  if (D3D_OK == device->CreateTexture(width, height, 1, 0, D3DFMT_LIN_A8R8G8B8, D3DPOOL_MANAGED, &texture))
   {
     LPDIRECT3DSURFACE8 surface = NULL;
     texture->GetSurfaceLevel(0, &surface);

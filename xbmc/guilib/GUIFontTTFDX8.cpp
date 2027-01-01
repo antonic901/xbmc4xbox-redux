@@ -11,7 +11,7 @@
 
 #include "ServiceBroker.h"
 #include "TextureDX8.h"
-#include "windowing/GraphicContext.h"
+#include "windowing/WinSystem.h"
 
 #include FT_GLYPH_H
 
@@ -32,7 +32,8 @@ CGUIFontTTFDX8::CGUIFontTTFDX8(const std::string& fontIdent)
 
 bool CGUIFontTTFDX8::FirstBegin()
 {
-  LPDIRECT3DDEVICE8 m_pD3DDevice = CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice();
+  LPDIRECT3DDEVICE8 m_pD3DDevice =
+      static_cast<LPDIRECT3DDEVICE8>(CServiceBroker::GetWinSystem()->GetHWContext());
 
   // just have to blit from our texture.
   m_texture->BindToUnit(0);
@@ -76,7 +77,8 @@ void CGUIFontTTFDX8::Draw(const float* x,
 {
   m_numCharactersRendered++;
 
-  LPDIRECT3DDEVICE8 m_pD3DDevice = CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice();
+  LPDIRECT3DDEVICE8 m_pD3DDevice =
+      static_cast<LPDIRECT3DDEVICE8>(CServiceBroker::GetWinSystem()->GetHWContext());
   if (m_numCharactersRendered >= MAX_GLYPHS_PER_TEXT_LINE)
   { // we're pushing the (undocumented) limits of xbox here
     m_pD3DDevice->End();
@@ -100,7 +102,8 @@ void CGUIFontTTFDX8::LastEnd()
   if (!m_texture)
     return;
 
-  LPDIRECT3DDEVICE8 m_pD3DDevice = CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice();
+  LPDIRECT3DDEVICE8 m_pD3DDevice =
+      static_cast<LPDIRECT3DDEVICE8>(CServiceBroker::GetWinSystem()->GetHWContext());
 
   m_pD3DDevice->End();
   m_pD3DDevice->SetScreenSpaceOffset(0, 0);
@@ -122,7 +125,8 @@ boost::movelib::unique_ptr<CTexture> CGUIFontTTFDX8::ReallocTexture(unsigned int
 
   if (m_texture)
   { // copy across from our current one using gpu
-    LPDIRECT3DDEVICE8 m_pD3DDevice = CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice();
+    LPDIRECT3DDEVICE8 m_pD3DDevice =
+        static_cast<LPDIRECT3DDEVICE8>(CServiceBroker::GetWinSystem()->GetHWContext());
     LPDIRECT3DTEXTURE8 target = static_cast<CDX8Texture*>(newTexture.get())->GetTextureObject();
     LPDIRECT3DTEXTURE8 source = static_cast<CDX8Texture*>(m_texture.get())->GetTextureObject();
     LPDIRECT3DSURFACE8 pTarget = NULL, pSource = NULL;

@@ -23,6 +23,8 @@
 
 #include "windowing/GraphicContext.h"
 
+#include <xgraphics.h>
+
 //#define MP_DIRECTRENDERING
 
 #ifdef MP_DIRECTRENDERING
@@ -176,6 +178,7 @@ protected:
   virtual void ManageTextures();
   void DeleteOSDTextures(int index);
   void Setup_Y8A8Render();
+  CRect ClipToViewWindow();
   void RenderOSD();
   void DeleteYV12Texture(int index);
   void ClearYV12Texture(int index);

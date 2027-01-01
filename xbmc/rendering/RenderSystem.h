@@ -35,6 +35,23 @@ public:
   virtual bool BeginRender() = 0;
   virtual bool EndRender() = 0;
   virtual void PresentRender(bool rendered, bool videoLayer) = 0;
+  virtual bool ClearBuffers(UTILS::COLOR::Color color) = 0;
+
+  virtual void SetViewPort(const CRect& viewPort) = 0;
+
+  virtual void SetScissors(const CRect& rect) = 0;
+
+  virtual void CaptureStateBlock() = 0;
+  virtual void ApplyStateBlock() = 0;
+
+  virtual void SetCameraPosition(const CPoint& camera, int screenWidth, int screenHeight) = 0;
+
+  /**
+   * Project (x,y,z) 3d scene coordinates to (x,y) 2d screen coordinates
+   */
+  virtual void Project(float& x, float& y, float& z) = 0;
+
+  unsigned int GetMaxTextureSize() const { return m_maxTextureSize; }
 
   virtual void ShowSplash(const std::string& message);
 

@@ -57,6 +57,7 @@ void VBlankCallback(D3DVBLANKDATA *pData)
 CXBoxRenderManager::CXBoxRenderManager() : CThread("AsyncRenderer")
 {
   m_pRenderer = NULL;
+  m_pD3DDevice = NULL;
   m_bPauseDrawing = false;
   m_bIsStarted = false;
 
@@ -138,11 +139,12 @@ unsigned int CXBoxRenderManager::PreInit()
   // UnInit() leaves the stop flag set, and FlipPage() uses it before the async renderer thread is recreated.
   m_bStop = false;
 
+  m_pD3DDevice = static_cast<LPDIRECT3DDEVICE8>(CServiceBroker::GetWinSystem()->GetHWContext());
   if(!g_eventVBlank)
   {
     //Only do this on first run
     g_eventVBlank = CreateEvent(NULL,FALSE,FALSE,NULL);
-    D3DDevice::SetVerticalBlankCallback((D3DVBLANKCALLBACK)VBlankCallback);
+    m_pD3DDevice->SetVerticalBlankCallback((D3DVBLANKCALLBACK)VBlankCallback);
   }
 
   /* no pedning present */
@@ -158,22 +160,22 @@ unsigned int CXBoxRenderManager::PreInit()
     if (m_rendermethod == RENDER_OVERLAYS)
     {
       CLog::Log(LOGDEBUG, __FUNCTION__" - Selected Overlay-Renderer");
-      m_pRenderer = new CComboRenderer(CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice());
+      m_pRenderer = new CComboRenderer(m_pD3DDevice);
     }
     else if (m_rendermethod == RENDER_HQ_RGB_SHADER)
     {
       CLog::Log(LOGDEBUG, __FUNCTION__" - Selected RGB-Renderer");
-      m_pRenderer = new CRGBRenderer(CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice());
+      m_pRenderer = new CRGBRenderer(m_pD3DDevice);
     }
     else if (m_rendermethod == RENDER_HQ_RGB_SHADERV2)
     {
       CLog::Log(LOGDEBUG, __FUNCTION__" - Selected RGB-Renderer V2");
-      m_pRenderer = new CRGBRendererV2(CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice());
+      m_pRenderer = new CRGBRendererV2(m_pD3DDevice);
     }
     else // if (CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt("videoplayer.rendermethod") == RENDER_LQ_RGB_SHADER)
     {
       CLog::Log(LOGDEBUG, __FUNCTION__" - Selected LQShader-Renderer");
-      m_pRenderer = new CPixelShaderRenderer(CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice());
+      m_pRenderer = new CPixelShaderRenderer(m_pD3DDevice);
     }
   }
 
@@ -197,6 +199,7 @@ void CXBoxRenderManager::UnInit()
     delete m_pRenderer;
     m_pRenderer = NULL;
   }
+  m_pD3DDevice = NULL;
 }
 
 void CXBoxRenderManager::SetupScreenshot()
@@ -345,7 +348,7 @@ void CXBoxRenderManager::PresentSingle()
 
   while( m_presenttime > GetTickCount() && !CThread::m_bStop ) Sleep(1);
 
-  D3DDevice::Present( NULL, NULL, NULL, NULL );
+  m_pD3DDevice->Present( NULL, NULL, NULL, NULL );
 }
 
 /* new simpler method of handling interlaced material, *
@@ -363,17 +366,17 @@ void CXBoxRenderManager::PresentBob()
   {
     /* wait for timestamp */
     while( m_presenttime > GetTickCount() && !CThread::m_bStop ) Sleep(1);
-    D3DDevice::Present( NULL, NULL, NULL, NULL );
+    m_pD3DDevice->Present( NULL, NULL, NULL, NULL );
   }
   else
   {
     /* if no present time, assume we are in a hurry */
     /* try to present first field directly          */
     DWORD interval;
-    D3DDevice::GetRenderState(D3DRS_PRESENTATIONINTERVAL, &interval);
-    D3DDevice::SetRenderState(D3DRS_PRESENTATIONINTERVAL, D3DPRESENT_INTERVAL_IMMEDIATE);
-    D3DDevice::Present( NULL, NULL, NULL, NULL );
-    D3DDevice::SetRenderState(D3DRS_PRESENTATIONINTERVAL, interval);
+    m_pD3DDevice->GetRenderState(D3DRS_PRESENTATIONINTERVAL, &interval);
+    m_pD3DDevice->SetRenderState(D3DRS_PRESENTATIONINTERVAL, D3DPRESENT_INTERVAL_IMMEDIATE);
+    m_pD3DDevice->Present( NULL, NULL, NULL, NULL );
+    m_pD3DDevice->SetRenderState(D3DRS_PRESENTATIONINTERVAL, interval);
   }
 
   /* render second field */
@@ -382,7 +385,7 @@ void CXBoxRenderManager::PresentBob()
   else
     m_pRenderer->RenderUpdate(true, RENDER_FLAG_EVEN | RENDER_FLAG_NOLOCK, 255);
 
-  D3DDevice::Present( NULL, NULL, NULL, NULL );
+  m_pD3DDevice->Present( NULL, NULL, NULL, NULL );
 }
 
 void CXBoxRenderManager::PresentBlend()
@@ -404,7 +407,7 @@ void CXBoxRenderManager::PresentBlend()
   /* wait for timestamp */
   while( m_presenttime > GetTickCount() && !CThread::m_bStop ) Sleep(1);
 
-  D3DDevice::Present( NULL, NULL, NULL, NULL );
+  m_pD3DDevice->Present( NULL, NULL, NULL, NULL );
 }
 
 /* renders the two fields as one, but doing fieldbased *
@@ -420,7 +423,7 @@ void CXBoxRenderManager::PresentWeave()
 
   //If we have interlaced video, we have to sync to only render on even fields
   D3DFIELD_STATUS mStatus;
-  D3DDevice::GetDisplayFieldStatus(&mStatus);
+  m_pD3DDevice->GetDisplayFieldStatus(&mStatus);
 
 #ifdef PROFILE
   m_presentfield = FS_NONE;
@@ -433,7 +436,7 @@ void CXBoxRenderManager::PresentWeave()
     if( WaitForSingleObject(g_eventVBlank, 500) == WAIT_TIMEOUT )
       CLog::Log(LOGERROR, __FUNCTION__" - Waiting for vertical-blank timed out");
   }
-  D3DDevice::Present( NULL, NULL, NULL, NULL );
+  m_pD3DDevice->Present( NULL, NULL, NULL, NULL );
 }
 
 void CXBoxRenderManager::Process()

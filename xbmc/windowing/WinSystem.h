@@ -31,6 +31,7 @@ public:
   virtual bool DestroyWindowSystem();
   virtual bool CreateNewWindow(const std::string& name, bool fullScreen, RESOLUTION_INFO& res) = 0;
   virtual bool DestroyWindow() { return false; }
+  virtual bool SetFullScreen(RESOLUTION res, bool forceClear, bool& reset) = 0;
 
   // render loop
   void DriveRenderLoop();
@@ -40,6 +41,17 @@ public:
 
   // Access render system interface
   virtual CGraphicContext& GetGfxContext() const;
+
+  /*!
+   * \brief Get OS specific hardware context
+   *
+   * \return OS specific context or NULL if OS not have
+   *
+   * \note This function is currently only related to Windows with DirectX,
+   * all other OS where use GL returns NULL.
+   * Returned Windows class pointer is ID3D11DeviceContext1.
+   */
+  virtual void* GetHWContext() { return NULL; }
 
 protected:
   boost::movelib::unique_ptr<CGraphicContext> m_gfxContext;

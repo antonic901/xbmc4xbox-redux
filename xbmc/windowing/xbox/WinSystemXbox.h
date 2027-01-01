@@ -22,6 +22,8 @@ public:
   // Implementation of CWinSystemBase
   virtual CRenderSystemBase *GetRenderSystem() { return this; }
   virtual bool CreateNewWindow(const std::string& name, bool fullScreen, RESOLUTION_INFO& res);
+  virtual bool SetFullScreen(RESOLUTION res, bool forceClear, bool& reset);
+  virtual void* GetHWContext() { return m_pd3dDevice; }
 
 protected:
   // Implementation of CRenderSystemXbox

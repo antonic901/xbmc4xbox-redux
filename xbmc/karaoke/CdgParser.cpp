@@ -416,7 +416,7 @@ bool CCdgRenderer::InitGraphics()
 {
   CSingleLock lock (m_CritSection);
   if (!m_pd3dDevice)
-    m_pd3dDevice = CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice();
+    m_pd3dDevice = static_cast<LPDIRECT3DDEVICE8>(CServiceBroker::GetWinSystem()->GetHWContext());
   if (!m_pd3dDevice) return false;
 
   // set the colours

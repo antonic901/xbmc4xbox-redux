@@ -459,10 +459,7 @@ void CComboRenderer::SetupScreenshot()
   m_pD3DDevice->SetTextureStageState( 0, D3DTSS_MINFILTER, D3DTEXF_LINEAR );
 
   // set scissors if we are not in fullscreen video
-  if ( !(CServiceBroker::GetWinSystem()->GetGfxContext().IsFullScreenVideo() || CServiceBroker::GetWinSystem()->GetGfxContext().IsCalibrating() ))
-  {
-    CServiceBroker::GetWinSystem()->GetGfxContext().ClipToViewWindow();
-  }
+  const CRect scissors = ClipToViewWindow();
 
   m_pD3DDevice->SetRenderState( D3DRS_ZENABLE, FALSE );
   m_pD3DDevice->SetRenderState( D3DRS_FOGENABLE, FALSE );
@@ -492,7 +489,7 @@ void CComboRenderer::SetupScreenshot()
   m_pD3DDevice->SetScreenSpaceOffset(0, 0);
 
   m_pD3DDevice->SetTexture(0, NULL);
-  m_pD3DDevice->SetScissors(0, FALSE, NULL );
+  CServiceBroker::GetWinSystem()->GetGfxContext().SetScissors(scissors);
 
   RenderOSD();
 

@@ -21,6 +21,7 @@
 #include "system.h"
 #include "XBVideoConfig.h"
 
+#include "ServiceBroker.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "utils/log.h"

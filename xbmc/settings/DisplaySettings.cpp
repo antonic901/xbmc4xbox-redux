@@ -393,7 +393,7 @@ void CDisplaySettings::SettingOptionsResolutionsFiller(const SettingConstPtr& se
   list.push_back(IntegerSettingOption(g_localizeStrings.Get(16316), RES_AUTORES));
 
   std::vector<RESOLUTION> resolutions;
-  CServiceBroker::GetWinSystem()->GetGfxContext().GetAllowedResolutions(resolutions, false);
+  CServiceBroker::GetWinSystem()->GetGfxContext().GetAllowedResolutions(resolutions);
   for (std::vector<RESOLUTION>::const_iterator resolution = resolutions.begin(); resolution != resolutions.end(); ++resolution)
   {
     RESOLUTION_INFO res2 = CDisplaySettings::GetInstance().GetResolutionInfo(*resolution);
